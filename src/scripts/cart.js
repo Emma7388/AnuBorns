@@ -47,6 +47,37 @@ const formatPrice = (value) => {
   return safe.toLocaleString("es-AR");
 };
 
+/* Al retirar un producto, invalida primero cualquier preferencia pendiente y
+   sin pago. La API vuelve a validar sesión y propiedad de la orden. */
+const cancelPendingCheckoutForCartProduct = async (productId) => {
+  const safeProductId = String(productId ?? "").trim();
+  if (!safeProductId) return 0;
+
+  const { data } = await supabase.auth.getSession();
+  const token = data?.session?.access_token ?? "";
+  if (!token) return 0;
+
+  const response = await fetch("/api/checkout-pending-cancel", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ product_ids: [safeProductId] }),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(String(payload?.error ?? "No se pudo cancelar el intento de pago pendiente."));
+  }
+  return Math.max(0, Number(payload?.cancelled ?? 0) || 0);
+};
+
+const removeCartProductAndCancelPendingCheckout = async (productId) => {
+  const cancelled = await cancelPendingCheckoutForCartProduct(productId);
+  await removeFromCart(productId);
+  return cancelled;
+};
+
 const getProviderKey = (item) => {
   const product = item.product ?? null;
   const providerId = String(product?.user_id ?? "").trim();
@@ -348,18 +379,32 @@ const initCartPage = () => {
     const delta = action === "increase" ? 1 : action === "decrease" ? -1 : 0;
     if (!delta) return;
     button.disabled = true;
-    await updateQuantity(id, Number(item.quantity ?? 1) + delta);
+    const nextQuantity = Number(item.quantity ?? 1) + delta;
+    if (nextQuantity <= 0) {
+      await removeCartProductAndCancelPendingCheckout(id);
+    } else {
+      await updateQuantity(id, nextQuantity);
+    }
     await renderCart();
   });
 
   /* Vaciar carrito completo. */
   clearButton.addEventListener("click", async () => {
-    const items = await getCart();
-    for (const item of items) {
-      await removeFromCart(item.product_id);
+    try {
+      const items = await getCart();
+      let cancelledCount = 0;
+      for (const item of items) {
+        cancelledCount += await removeCartProductAndCancelPendingCheckout(item.product_id);
+      }
+      feedback.textContent = cancelledCount > 0
+        ? "Carrito vaciado y compra(s) pendiente(s) cancelada(s)."
+        : "Carrito vaciado.";
+      await renderCart();
+    } catch (error) {
+      feedback.textContent = error instanceof Error
+        ? error.message
+        : "No se pudo vaciar el carrito.";
     }
-    feedback.textContent = "Carrito vaciado.";
-    renderCart();
   });
 
   /* Validar sesión antes de pasar a checkout. */
@@ -432,15 +477,23 @@ const initCartPage = () => {
       removeModalConfirm.setAttribute("aria-busy", "true");
     }
 
-    await removeFromCart(productId);
-    await renderCart();
+    try {
+      const cancelledCount = await removeCartProductAndCancelPendingCheckout(productId);
+      await renderCart();
+      if (cancelledCount > 0) {
+        feedback.textContent = "Producto quitado y compra pendiente cancelada.";
+      }
+      closeRemoveModal();
+    } catch (error) {
+      feedback.textContent = error instanceof Error
+        ? error.message
+        : "No se pudo quitar el producto.";
+    }
 
     if (removeModalConfirm instanceof HTMLButtonElement) {
       removeModalConfirm.disabled = false;
       removeModalConfirm.removeAttribute("aria-busy");
     }
-
-    closeRemoveModal();
   });
 
   renderCart();

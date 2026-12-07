@@ -44,6 +44,7 @@ import ConfirmationModal from "../components/ConfirmationModal.astro";
     closeAttribute="data-cart-modal-close"
   >
       <p>¿Seguro que querés quitar este producto del carrito?</p>
+      <p class="ab-muted-text">Si tiene un intento de pago pendiente y sin pagar, también se cancelará.</p>
       <Fragment slot="actions">
         <button type="button" class="ab-orders-delete-btn ab-orders-delete-btn--ghost ab-cart-action ab-cart-action--clear" data-cart-modal-cancel>
           <img src="/icons/atras.svg" alt="" aria-hidden="true" />

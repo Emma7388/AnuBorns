@@ -1,6 +1,6 @@
 # Guía de arquitectura
 
-Actualizado el 24 de octubre de 2026.
+Actualizado el 7 de diciembre de 2026.
 
 AnuBorns es una aplicación Astro 7 desplegada en Vercel. Supabase provee autenticación, base de datos y almacenamiento; Mercado Pago procesa cobros de productos por medio de OAuth por vendedor.
 
@@ -29,7 +29,7 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 - `src/lib/adminAuth.js`, `src/lib/adminAccess.js` y `src/lib/adminAudit.js` separan autenticación, reglas de rol/suspensión y escritura auditada. Los permisos pueden venir de `admin_users` o Vercel, pero sólo los roles persistidos en base son removibles desde el panel. Un usuario autenticado sin rol conserva la respuesta 403; cada instancia intenta generar como máximo un evento `admin_permission_denied` por ruta cada cinco minutos, y un fallo de auditoría nunca habilita el acceso. `src/lib/adminPageAccess.js` unifica la respuesta visual de las cinco vistas administrativas y retira sus controles y datos vacíos cuando la sesión no existe o el rol es insuficiente.
 - `security.csp` en `astro.config.mjs` hace que el render SSR entregue una política por encabezado HTTP. Astro 7 calcula hashes SHA-256 y separa estilos de elementos y atributos: `unsafe-inline` se concede únicamente a `style-src-attr`. Google Fonts, Supabase y Cloudflare Turnstile son los únicos orígenes remotos admitidos; Turnstile queda limitado a script, frame y conexión.
 - El checkout permite un vendedor por orden y la preferencia se crea con su conexión Mercado Pago.
-- La preferencia recibe una vigencia explícita igual al TTL local de la reserva. La migración `supabase-abandoned-checkouts-cron.sql`, aplicada y auditada el 12 de octubre, programa una cancelación horaria de órdenes vencidas sin `payment_id`; el cambio de estado libera stock mediante los triggers existentes y conserva el historial.
+- La preferencia recibe una vigencia explícita igual al TTL local de la reserva. La migración `supabase-abandoned-checkouts-cron.sql`, aplicada y auditada el 12 de octubre, programa una cancelación horaria de órdenes vencidas sin `payment_id`; el cambio de estado libera stock mediante los triggers existentes y conserva el historial. Si el comprador quita del carrito un producto de un checkout pendiente y sin pago, `/api/checkout-pending-cancel` cancela de inmediato la orden correspondiente, conserva su traza y libera su reserva.
 - `src/pages/api/my-sales-list.js` usa la RPC `get_seller_sales_page(...)` si existe en Supabase para paginar ventas desde Postgres, con fallback al camino anterior.
 - El webhook firmado y la sincronización de retorno actualizan el pago de forma idempotente, incluyendo reembolsos y cancelaciones informados por Mercado Pago.
 

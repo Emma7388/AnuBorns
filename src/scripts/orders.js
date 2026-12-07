@@ -712,7 +712,12 @@ const renderHistory = (history = [], providerMetaMap = {}, fulfillmentMap = {}) 
         : "";
       const waLink = buildWhatsappUrl(provider, providerPhone);
       const card = document.createElement("article");
-      card.className = "ab-provider-product-card ab-order-product-card ab-sale-summary-card";
+      card.className = [
+        "ab-provider-product-card",
+        "ab-order-product-card",
+        "ab-sale-summary-card",
+        normalizedOrderStatus === "cancelled" ? "ab-order-product-card--cancelled" : "",
+      ].filter(Boolean).join(" ");
       const coverImage = escapeHtml(String(providerItems[0]?.image ?? "").trim() || "/logo2.svg");
       const pickupProductIds = providerItems
         .filter((item) =>
@@ -771,7 +776,7 @@ const renderHistory = (history = [], providerMetaMap = {}, fulfillmentMap = {}) 
           </div>
         </div>
         <div class="ab-sale-summary-card__status">
-          <p class="ab-provider-product-card__label">Compra #${escapeHtml(orderId.slice(0, 8).toUpperCase() || "N/A")}</p>
+          <p class="ab-provider-product-card__label">${normalizedOrderStatus === "cancelled" ? "Compra cancelada" : "Compra"} #${escapeHtml(orderId.slice(0, 8).toUpperCase() || "N/A")}</p>
           <p class="ab-provider-product-card__code">Fecha: ${orderDate || "Sin fecha"}</p>
           <p class="ab-provider-product-card__description">Pago: <span class="ab-card-status-highlight">${escapeHtml(orderPaymentStatus)}</span></p>
           <ul class="ab-provider-product-card__details">

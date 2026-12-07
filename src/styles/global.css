@@ -3383,6 +3383,16 @@ input[type="submit"] {
   box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
 }
 
+#orders-list .ab-order-product-card--cancelled {
+  border-color: rgba(148, 163, 184, 0.48);
+  opacity: 0.72;
+}
+
+#orders-list .ab-order-product-card--cancelled:hover {
+  border-color: rgba(148, 163, 184, 0.76);
+  box-shadow: none;
+}
+
 #orders-list .ab-sale-summary-card .ab-category-product-heading {
   align-self: stretch;
   padding-bottom: 8px;
@@ -3417,8 +3427,19 @@ input[type="submit"] {
 
 #orders-list .ab-sale-summary-card .ab-sale-summary-card__status {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 2px;
+}
+
+/* Los datos dentro de estado son hijos de esta grilla interna, no de la card.
+   Restablecer grid-area evita que las reglas del catálogo los envíen a celdas
+   inexistentes y se superpongan entre sí. */
+#orders-list .ab-sale-summary-card__status > :is(
+  .ab-provider-product-card__description,
+  .ab-provider-product-card__details
+) {
+  grid-area: auto;
 }
 
 #orders-list .ab-sale-summary-card :is(.ab-provider-product-card__label, .ab-provider-product-card__code) {

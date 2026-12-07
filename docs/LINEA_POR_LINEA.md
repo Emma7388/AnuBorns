@@ -65,7 +65,7 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 - `tests/browserStorage.test.mjs` y `tests/displayFormat.test.mjs`: regresiones de las utilidades transversales incorporadas en la estabilización.
 - `src/lib/checkoutServer.js`: valida productos, vendedor, moneda, disponibilidad y entrega con datos del servidor; calcula el total final.
 - `src/lib/atomicOrders.js`: crea órdenes mediante la RPC de reserva atómica y traduce conflictos de PostgreSQL a respuestas controladas.
-- `src/lib/checkoutPendingOrders.js`: define el TTL común, genera la vigencia explícita de la preferencia y cancela por actividad checkouts abandonados; el webhook conserva la recuperación controlada de aprobaciones tardías.
+- `src/lib/checkoutPendingOrders.js`: define el TTL común, genera la vigencia explícita de la preferencia y cancela por vencimiento o al quitar del carrito checkouts pendientes sin pago; el webhook conserva la recuperación controlada de aprobaciones tardías.
 - `src/lib/marketplaceFee.js`: calcula importe fijo o porcentaje sobre la base comisionable que checkout limita a publicaciones permanentes, con redondeo al peso entero.
 - `src/lib/productLocation.js`: normaliza la ciudad de publicación y la opción conjunta Campana, Zárate y Lima.
 - `src/lib/shippingPreference.js`: persiste la preferencia de entrega por vendedor y resuelve retiro/envío como modalidades excluyentes.
@@ -87,11 +87,11 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 - `src/scripts/auth-callback.js`: intercambio de `code` por sesión en Supabase y redirección segura post-verificación.
 - `src/scripts/profile.js`: carga/edita metadata de perfil, sube avatar y procesa avatar pendiente guardado en registro.
 - `src/scripts/comprar-productos.js`: binding de botones para agregar productos al carrito desde tarjetas de catálogo.
-- `src/scripts/cart.js`: render deduplicado por vendedor, cantidades, subtotal por unidades, vaciado, entrega y checkout independiente por vendedor.
+- `src/scripts/cart.js`: render deduplicado por vendedor, cantidades, subtotal por unidades, vaciado, entrega y checkout independiente por vendedor; al quitar un producto también cancela su checkout pendiente sin pago mediante API autenticada.
 - `src/scripts/publication-confirmation.js`: sincroniza el pago de publicación mensual al regresar de Mercado Pago.
 - `src/scripts/checkout.js`: resumen final, datos de retiro/envío por vendedor sin sumar costo logístico al comprador y redirección a Mercado Pago.
 - `src/scripts/confirmation.js`: estado visual del pago, sincronización de respaldo con Mercado Pago, estados de reembolso y limpieza del carrito aprobado.
-- `src/scripts/orders.js`: historial de compras, render por orden, estados de pago/reembolso, acciones de entrega sólo cuando corresponden y borrado con modal.
+- `src/scripts/orders.js`: historial de compras, render por orden, estados de pago/reembolso, acciones de entrega sólo cuando corresponden y presentación atenuada de compras canceladas.
 - `src/scripts/product-create.js`: formulario de publicación, categorías dinámicas, ubicación única o cobertura de tres ciudades, retiro predeterminado/envío excluyente, validación JPG/JPEG/PNG/WebP, optimización de imagen, extensión normalizada y alta en Supabase.
 - `src/scripts/mis-ventas.js`: carga ventas y publicaciones del usuario autenticado; distingue el tipo y estado del contrato de publicación, muestra estados de pago/reembolso y habilita despacho sólo para pagos aprobados.
 - `src/scripts/mercadopago-connect.js`: consulta, conecta, reconecta y desconecta la cuenta Mercado Pago del vendedor.
@@ -107,6 +107,7 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 - `src/pages/api/checkout.js`: valida un checkout de vendedor único, crea orden + `order_items` y genera una preferencia con token OAuth, comisión de AnuBorns y vencimiento alineado al TTL local.
 - `src/pages/api/checkout-manual.js`: crea una orden manual para escenarios controlados de desarrollo o respaldo.
 - `src/pages/api/checkout-pending-cleanup.js`: solicita la limpieza de órdenes pendientes abandonadas.
+- `src/pages/api/checkout-pending-cancel.js`: cancela de forma autenticada una orden pendiente sin pago al retirar sus productos del carrito; conserva la traza y libera stock mediante el trigger existente.
 - `src/pages/api/products.js` y `src/pages/api/products/[id].js`: CRUD seguro de publicaciones propias.
 - `src/pages/api/publication-checkout.js`: preferencia ARS 2.000 con el token de plataforma.
 - `src/pages/api/publication-payment-sync.js`: consulta y aplica el estado de la publicación mensual.
@@ -157,7 +158,7 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 - `src/pages/comprar/productos.astro`: grilla de categorías para comprar productos.
 - `src/pages/comprar/productos/[categoria].astro`: catálogo por categoría consumiendo Supabase REST + botón agregar al carrito (`comprar-productos.js`).
 
-- `src/pages/carrito.astro`: UI del carrito conectado a `src/lib/cart.js`.
+- `src/pages/carrito.astro`: UI del carrito conectado a `src/lib/cart.js`, con modal que informa la cancelación de un intento de pago pendiente.
 - `src/pages/finalizar-compra.astro`: checkout local (resumen + datos de envío) con `checkout.js`.
 - `src/pages/compra-confirmada.astro`: estado final de compra/pago con `confirmation.js`.
 

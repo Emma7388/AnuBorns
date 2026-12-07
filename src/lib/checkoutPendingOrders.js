@@ -110,3 +110,57 @@ export const cancelAbandonedCheckoutOrdersForProducts = async (
 
   return { ok: true, count: Array.isArray(data) ? data.length : 0 };
 };
+
+/* Cancela de inmediato un checkout sin pago cuando el comprador quita uno de
+   sus productos del carrito. La orden se conserva como historial y el trigger
+   de la base libera la reserva de stock al pasar a cancelled. */
+export const cancelPendingCheckoutOrdersForCartProducts = async (
+  supabaseAdmin,
+  { userId, productIds = [] } = {},
+) => {
+  const safeUserId = String(userId ?? "").trim();
+  const ids = [
+    ...new Set(
+      (Array.isArray(productIds) ? productIds : [])
+        .map((productId) => String(productId ?? "").trim())
+        .filter(Boolean),
+    ),
+  ];
+  if (!supabaseAdmin || !safeUserId || ids.length === 0) return { ok: true, count: 0 };
+
+  const { data: pendingRows, error: lookupError } = await supabaseAdmin
+    .from("order_items")
+    .select("order_id, orders!inner(id)")
+    .in("product_id", ids)
+    .eq("orders.user_id", safeUserId)
+    .eq("orders.status", "pending")
+    .is("orders.payment_id", null);
+
+  if (lookupError) return { ok: false, count: 0, error: lookupError.message };
+
+  const orderIds = [
+    ...new Set(
+      (pendingRows ?? [])
+        .map((row) => String(row?.order_id ?? "").trim())
+        .filter(Boolean),
+    ),
+  ];
+  if (orderIds.length === 0) return { ok: true, count: 0 };
+
+  const { data, error } = await supabaseAdmin
+    .from("orders")
+    .update({
+      status: "cancelled",
+      payment_status: "cancelled",
+      // El webhook reconoce este valor si Mercado Pago confirma tarde.
+      payment_detail: "checkout_abandoned",
+    })
+    .eq("user_id", safeUserId)
+    .in("id", orderIds)
+    .eq("status", "pending")
+    .is("payment_id", null)
+    .select("id");
+
+  if (error) return { ok: false, count: 0, error: error.message };
+  return { ok: true, count: Array.isArray(data) ? data.length : 0 };
+};
