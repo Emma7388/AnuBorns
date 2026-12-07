@@ -3347,14 +3347,14 @@ input[type="submit"] {
   font-weight: 800;
 }
 
-:is(#my-sold-products-list, #orders-list) .ab-sale-summary-card .ab-provider-product-card__details {
+:is(#my-sold-products-list, #orders-list) .ab-sale-summary-card > .ab-provider-product-card__details {
   grid-area: details;
   min-width: 0;
   margin: 0;
   padding-bottom: 0;
 }
 
-:is(#my-sold-products-list, #orders-list) .ab-sale-summary-card .ab-provider-product-card__details::after {
+:is(#my-sold-products-list, #orders-list) .ab-sale-summary-card > .ab-provider-product-card__details::after {
   display: none;
 }
 
@@ -3425,7 +3425,7 @@ input[type="submit"] {
   margin: 0;
 }
 
-#orders-list .ab-sale-summary-card .ab-provider-product-card__details {
+#orders-list .ab-sale-summary-card > .ab-provider-product-card__details {
   display: grid;
   align-content: start;
   gap: 3px;
