@@ -1,12 +1,20 @@
 /* Menú desplegable para alternar categorías/acciones de compra. */
+const notifyBuySwitchState = (switchEl) => {
+  document.dispatchEvent(new CustomEvent("ab:buy-switch-change", {
+    detail: { open: switchEl.classList.contains("is-open") },
+  }));
+};
+
 const closeProductMenus = (exceptSwitch = null) => {
   document.querySelectorAll("[data-buy-switch]").forEach((switchEl) => {
     if (switchEl === exceptSwitch) return;
+    const wasOpen = switchEl.classList.contains("is-open");
     switchEl.classList.remove("is-open");
     switchEl.querySelectorAll(".ab-buy-switch__item.is-open").forEach((item) => {
       item.classList.remove("is-open");
       item.querySelector("[data-buy-switch-trigger]")?.setAttribute("aria-expanded", "false");
     });
+    if (wasOpen) notifyBuySwitchState(switchEl);
   });
 };
 
@@ -26,6 +34,7 @@ const initBuySwitchMenus = () => {
       switchEl.classList.toggle("is-open", willOpen);
       item.classList.toggle("is-open", willOpen);
       trigger.setAttribute("aria-expanded", String(willOpen));
+      notifyBuySwitchState(switchEl);
     });
 
     trigger.dataset.buySwitchBound = "true";

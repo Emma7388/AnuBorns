@@ -41,7 +41,7 @@ El usuario confirmó la creación/configuración del widget, la site key públic
 
 ### 4. Separación de ambientes Vercel — verificada
 
-El proyecto `anuborns` utiliza Node `24.x`. La enumeración remota confirmó que Preview no tiene variables de entorno y Production concentra la configuración operativa. El despliegue productivo inspeccionado quedó `Ready` desde la rama `V0.8`, commit `7c03326`.
+El contrato local de `anuborns` utiliza Node `26.x` y `.nvmrc` fija `26.13.1`. La enumeración remota histórica confirmó Node `24.x`, Preview sin variables de entorno y Production con la configuración operativa; antes del próximo despliegue el usuario debe actualizar Node a `26.x` en Vercel. El despliegue productivo inspeccionado quedó `Ready` desde la rama `V0.8`, commit `7c03326`.
 
 El usuario también reemplazó el PAT sin vencimiento usado por `VERCEL_ANALYTICS_TOKEN` por uno nuevo con caducidad, conservó la variable como Secret limitada a Production, redesplegó, comprobó la consulta de Analytics y eliminó el token anterior. Los valores no se registran en el repositorio.
 

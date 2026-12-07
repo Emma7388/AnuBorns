@@ -1,0 +1,35 @@
+---
+import TitleBadge from "./TitleBadge.astro";
+
+const {
+  title = "Nuestras firmas",
+  advertisements = [
+    {
+      image: "/ads/axion-energy.webp",
+      alt: "Axion energy",
+    },
+  ],
+} = Astro.props;
+---
+
+<section
+  class="ab-dark-panel ab-provider-products-panel ab-advertising-panel"
+  data-buy-content="signatures"
+  aria-label={title}
+  aria-hidden="true"
+  hidden
+>
+  <TitleBadge title={title} icon="/icons/destacado.svg" level={2} tone="warning" />
+  <div class="ab-advertising-slots">
+    {advertisements.map((advertisement) => (
+      <article class="ab-advertising-slot">
+        <img
+          src={advertisement.image}
+          alt={advertisement.alt}
+          loading="lazy"
+          decoding="async"
+        />
+      </article>
+    ))}
+  </div>
+</section>

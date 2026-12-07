@@ -4,7 +4,6 @@ export const categories = [
   { name: "Electrodomésticos", slug: "electrodomesticos", icon: "/icons/cocina.svg" },
   { name: "Tecnología", slug: "tecnologia", icon: "/icons/dispositivo.svg" },
   { name: "Automóviles y accesorios", slug: "automoviles-y-accesorios", icon: "/icons/vehiculos.svg" },
-  { name: "Moda", slug: "moda", icon: "/icons/moda.svg" },
   { name: "Belleza y cuidado personal", slug: "belleza-y-cuidado-personal", icon: "/icons/cuidadopersonal.svg" },
   { name: "Artículos para mascotas", slug: "articulos-para-mascotas", icon: "/icons/mascotas.svg" },
   { name: "Deportes", slug: "deportes", icon: "/icons/deporte.svg" },

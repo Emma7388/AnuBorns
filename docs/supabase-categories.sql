@@ -46,7 +46,6 @@ values
   ('Electrodomésticos', 'electrodomesticos', '/icons/cocina.svg'),
   ('Tecnología', 'tecnologia', '/icons/dispositivo.svg'),
   ('Automóviles y accesorios', 'automoviles-y-accesorios', '/icons/vehiculos.svg'),
-  ('Moda', 'moda', '/icons/moda.svg'),
   ('Belleza y cuidado personal', 'belleza-y-cuidado-personal', '/icons/cuidadopersonal.svg'),
   ('Artículos para mascotas', 'articulos-para-mascotas', '/icons/mascotas.svg'),
   ('Deportes', 'deportes', '/icons/deporte.svg'),

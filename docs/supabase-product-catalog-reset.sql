@@ -47,7 +47,6 @@ values
   ('Electrodomésticos', 'electrodomesticos', '/icons/cocina.svg'),
   ('Tecnología', 'tecnologia', '/icons/dispositivo.svg'),
   ('Automóviles y accesorios', 'automoviles-y-accesorios', '/icons/vehiculos.svg'),
-  ('Moda', 'moda', '/icons/moda.svg'),
   ('Belleza y cuidado personal', 'belleza-y-cuidado-personal', '/icons/cuidadopersonal.svg'),
   ('Artículos para mascotas', 'articulos-para-mascotas', '/icons/mascotas.svg'),
   ('Deportes', 'deportes', '/icons/deporte.svg'),
@@ -56,7 +55,7 @@ values
 
 commit;
 
--- Paso 3: verificar que quedaron exactamente las diez categorias.
+-- Paso 3: verificar que quedaron exactamente las nueve categorias.
 select name, slug, icon
 from public.categories
 order by created_at;

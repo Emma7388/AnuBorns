@@ -3,6 +3,7 @@
 import MainLayout from "../layouts/MainLayout.astro";
 import { categories } from "../data/categories.js";
 import ActionSwitch from "../components/ActionSwitch.astro";
+import AdvertisingSection from "../components/AdvertisingSection.astro";
 import FeaturedProductsSection from "../components/FeaturedProductsSection.astro";
 ---
 
@@ -11,8 +12,13 @@ import FeaturedProductsSection from "../components/FeaturedProductsSection.astro
     <h1 class="ab-buy-page-title">Tu mundo, tus soluciones.</h1>
     <ActionSwitch mode="buy" categories={categories} />
     <FeaturedProductsSection />
+    <AdvertisingSection />
   </div>
 </MainLayout>
+
+<script>
+  import "../scripts/buy-content-switch.js";
+</script>
 
 <style>
   :global(main[data-ab-pathname="/comprar"]) {
@@ -30,8 +36,19 @@ import FeaturedProductsSection from "../components/FeaturedProductsSection.astro
     margin-block: 0;
   }
 
-  .ab-buy-choice-page :global(.ab-featured-products-panel) {
-    margin: 0;
+  .ab-buy-choice-page :global(:is(.ab-featured-products-panel, .ab-advertising-panel)) {
+    margin-block: 0;
+    margin-inline: auto;
+    transition:
+      opacity 0.16s ease,
+      transform 0.16s ease;
+  }
+
+  .ab-buy-choice-page :global([data-buy-content].is-entering),
+  .ab-buy-choice-page :global([data-buy-content].is-leaving) {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
   }
 
   .ab-buy-page-title {

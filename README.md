@@ -4,7 +4,7 @@ Marketplace argentino desarrollado con Astro para comprar y vender productos y g
 
 ## Estado actual
 
-Actualizado al 29 de octubre de 2026 — rama `V0.8`.
+Actualizado al 6 de diciembre de 2026 — rama `V0.8`.
 
 El proyecto se encuentra en etapa de MVP avanzado/beta técnica. Los flujos principales de productos ya utilizan Supabase y el cobro se integra con Mercado Pago Checkout Pro. Una compra real posterior al reinicio comercial confirmó nuevamente la creación de la preferencia con OAuth del vendedor, el pago aprobado, la persistencia local y el split 1:1 con la comisión objetivo configurada al 1,5%. La experiencia multiproveedor quedó definida como un checkout independiente por vendedor. El principal pendiente de pagos es validar un reembolso real de punta a punta.
 
@@ -23,6 +23,8 @@ El 17 de octubre se unificó la navegación de las cinco superficies administrat
 El 20 de octubre se cerró una revisión local integral de seguridad. Astro, el adaptador Vercel, Supabase JS y Mercado Pago SDK se actualizaron a sus líneas corregidas; `pnpm audit --prod` pasó de 53 avisos a 0 sobre 369 dependencias y el historial alcanzable no mostró secretos reconocibles. La CSP nativa de Astro 7 conserva scripts por hash/origen, limita `unsafe-inline` a atributos visuales y habilita Cloudflare sólo para Turnstile. También se agregaron PKCE, CAPTCHA de Auth, hardening de avatar, cifrado AES-256-GCM para tokens OAuth y auditoría cerrada de HTML dinámico. La suite quedó en 179 pruebas aprobadas y el build Vercel finalizó correctamente. Commit, push, SQL, variables y despliegue permanecen bajo control del usuario.
 
 El 24 de octubre se aplicó y desplegó el refuerzo posterior a los avisos de seguridad de Node.js: el entorno local y `.nvmrc` quedaron en Node 24.22.1 y Vercel confirmó la línea `24.x`. También se resolvió la alerta alta de `zod < 4.6.6` mediante una resolución reproducible a `4.6.7`, Astro se actualizó a `7.4.2` y Prism a `4.1.1`. El lockfile conserva una sola versión de `zod`, `pnpm audit --prod` no informa vulnerabilidades conocidas y las 179 pruebas más el build completo continúan aprobados. Producción quedó `Ready` desde `V0.8`/`7c03326`; Preview no contiene variables de entorno.
+
+El 6 de diciembre el contrato local se actualizó a Node 26: `.nvmrc` fija `26.13.1`, la versión LTS instalada durante el desarrollo, y `package.json` acepta la línea `26.x`. Antes del próximo despliegue el usuario debe seleccionar Node `26.x` en la configuración remota de Vercel; este cambio local no modifica esa configuración por sí solo.
 
 El usuario confirmó después la activación de Turnstile en Vercel/Supabase y ejecutó el hardening remoto del bucket `avatar`. Su auditoría final informó límite de 5 MB, MIME JPEG/PNG/WebP, cuatro políticas propias para `authenticated`, 12 objetos históricos compatibles, cero extensiones o profundidades inesperadas y cero políticas sobrantes. El cifrado OAuth también quedó confirmado en producción mediante una lectura agregada: 2 cuentas, 4 tokens cifrados y `legacy: 0`, sin exponer credenciales.
 
@@ -94,7 +96,7 @@ El módulo de servicios no está expuesto en la aplicación. La decisión, el es
 - Supabase Auth, Database, Storage y Realtime.
 - Mercado Pago SDK y Checkout Pro.
 - CSS propio compartido y estilos locales.
-- pnpm y Node.js 24; para desarrollo local, `.nvmrc` fija la versión segura 24.22.1.
+- pnpm y Node.js 26; para desarrollo local, `.nvmrc` fija la versión LTS 26.13.1.
 
 ## Scripts
 
@@ -105,7 +107,7 @@ El módulo de servicios no está expuesto en la aplicación. La decisión, el es
 
 ## Configuración local
 
-1. Instalar Node.js 24.22.1 o una versión posterior de la línea 24, y pnpm.
+1. Instalar Node.js 26.13.1 o una versión posterior de la línea 26, y pnpm.
 2. Ejecutar `pnpm install`.
 3. Copiar `.env.example` a `.env` y completar las variables.
 4. Revisar las migraciones ya aplicadas y ejecutar únicamente los scripts SQL pendientes que correspondan al ambiente. No ejecutar todos los archivos de `docs/` indiscriminadamente.
@@ -308,7 +310,7 @@ Después de esa validación quedan como mejoras comerciales: instrumentar un emb
 - Última ejecución local observada el 24 de octubre de 2026: 179 pruebas aprobadas, 0 fallos, auditoría de producción sin vulnerabilidades conocidas, control de secretos limpio y build Astro/Vercel correcto. La versión fue desplegada en producción desde `V0.8`/`7c03326`.
 - `git diff --check`: comprueba errores de formato en el diff.
 - `pnpm build`: ejecutar antes de publicar. El usuario gestiona build, commit, push, despliegues y SQL.
-- En Windows se había observado `EPERM` al crear un symlink durante el empaquetado del adaptador Vercel. El 16 de octubre `pnpm.cmd build` completó correctamente compilación, empaquetado y salida del adaptador; si reaparece, debe tratarse como un problema de permisos local y no como un fallo de Mercado Pago. `.nvmrc` fija Node 24.22.1, versión LTS que incorpora las correcciones de seguridad de octubre de 2026.
+- En Windows se había observado `EPERM` al crear un symlink durante el empaquetado del adaptador Vercel. El 16 de octubre `pnpm.cmd build` completó correctamente compilación, empaquetado y salida del adaptador; si reaparece, debe tratarse como un problema de permisos local y no como un fallo de Mercado Pago. `.nvmrc` fija Node 26.13.1, versión LTS usada por el proyecto desde el 6 de diciembre de 2026.
 - El despliegue remoto continúa bajo control del usuario. La versión funcional reforzada fue desplegada por el usuario desde `V0.8` y quedó verificada en producción el 24 de octubre de 2026.
 
 El contexto de Mercado Pago y las verificaciones pendientes se mantienen en [docs/CONTINUIDAD_MP_Y_PRODUCCION.md](docs/CONTINUIDAD_MP_Y_PRODUCCION.md).

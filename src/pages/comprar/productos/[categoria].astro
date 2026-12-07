@@ -16,6 +16,18 @@ Astro.response.headers.set("Pragma", "no-cache");
 
 // Parámetros y configuración de Supabase.
 const { categoria } = Astro.params;
+const legacyCategoryRedirects = {
+  moda: "moda-y-calzado",
+  "cuidado-personal": "belleza-y-cuidado-personal",
+  deporte: "deportes",
+  dispositivos: "tecnologia",
+  mascotas: "articulos-para-mascotas",
+  vehiculos: "automoviles-y-accesorios",
+};
+const replacementCategory = legacyCategoryRedirects[categoria ?? ""];
+if (replacementCategory) {
+  return Astro.redirect(`/comprar/productos/${replacementCategory}`, 308);
+}
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 
@@ -46,9 +58,18 @@ const currentCategoryName = Array.isArray(categoryRow) && categoryRow[0]?.name
   ? categoryRow[0].name
   : currentCategory?.name || categoria;
 const currentCategoryIcon = currentCategory?.icon || "";
-const currentCategoryTone = categories.findIndex((item) => item.slug === categoria);
-const categoryToneNames = ["success", "secondary", "success", "primary"];
-const categoryTone = categoryToneNames[((Math.max(currentCategoryTone, 0)) % 4)] || "primary";
+const categoryTones = {
+  hogar: "success",
+  electrodomesticos: "secondary",
+  tecnologia: "success",
+  "automoviles-y-accesorios": "primary",
+  "belleza-y-cuidado-personal": "secondary",
+  "articulos-para-mascotas": "success",
+  deportes: "primary",
+  "jardin-y-exteriores": "success",
+  "moda-y-calzado": "secondary",
+};
+const categoryTone = categoryTones[categoria] || "primary";
 
 const products = supabaseUrl && supabaseAnonKey
   ? await fetchJson(

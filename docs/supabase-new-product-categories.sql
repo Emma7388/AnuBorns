@@ -3,13 +3,7 @@
 insert into public.categories (name, slug, icon)
 values
   ('Plomería', 'plomeria', '/icons/Plomeria.svg'),
-  ('Cocina', 'cocina', '/icons/cocina.svg'),
-  ('Cuidado personal', 'cuidado-personal', '/icons/cuidadopersonal.svg'),
-  ('Deporte', 'deporte', '/icons/deporte.svg'),
-  ('Dispositivos', 'dispositivos', '/icons/dispositivo.svg'),
-  ('Mascotas', 'mascotas', '/icons/mascotas.svg'),
-  ('Moda', 'moda', '/icons/moda.svg'),
-  ('Vehículos', 'vehiculos', '/icons/vehiculos.svg')
+  ('Cocina', 'cocina', '/icons/cocina.svg')
 on conflict (slug) do update
 set name = excluded.name,
     icon = excluded.icon,

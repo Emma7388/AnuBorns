@@ -3,6 +3,8 @@
 Documento de traspaso del chat, actualizado el 29 de octubre de 2026.
 No contiene credenciales. Distingue resultados observados, reportes del usuario e hipótesis pendientes.
 
+Actualización local del 6 de diciembre de 2026: el contrato del repositorio pasó a Node `26.x` y `.nvmrc` a `26.13.1`, que es el runtime LTS instalado durante el desarrollo. La evidencia remota anterior sigue correspondiendo a Node `24.x`; el usuario debe seleccionar Node `26.x` en Vercel antes del próximo despliegue y contrastar allí build y producción.
+
 ## Retomar por aquí
 
 ### Transición de etapa — 11 de octubre de 2026
@@ -323,4 +325,4 @@ No declararlos cerrados en producción hasta desplegar el código compatible, pr
 
 ## Mensaje para abrir el próximo chat
 
-«Leé docs/CONTINUIDAD_MP_Y_PRODUCCION.md y docs/SECURITY_CHECKLIST.md. La etapa funcional y los veinte controles de seguridad quedaron cerrados en código y activación remota. La versión funcional verificada en producción proviene de `V0.8`/`7c03326`; el estado documental local llega a `b4a392d`. El proyecto usa Node `24.x`, Preview no tiene variables y el cifrado OAuth confirmó 4 tokens cifrados con `legacy: 0`. La última verificación completa aprobó 179 pruebas, auditoría de dependencias, secretos y build Astro/Vercel. 2A/2B/2C/2D/2E siguen documentadas según su evidencia. El QR interoperable está solamente definido como propuesta: no hay implementación. Continúan pendientes el reembolso real, las variantes controladas de pago no aprobado y las revisiones responsive indicadas. El usuario controla commit, push, SQL y despliegue.»
+«Leé docs/CONTINUIDAD_MP_Y_PRODUCCION.md y docs/SECURITY_CHECKLIST.md. La etapa funcional y los veinte controles de seguridad quedaron cerrados en código y activación remota. La versión funcional verificada en producción proviene de `V0.8`/`7c03326`; el estado documental local llega a `b4a392d`. El repositorio usa Node `26.x` con `.nvmrc` en `26.13.1`; la evidencia remota previa fue con Node `24.x`, por lo que antes del próximo despliegue hay que seleccionar Node `26.x` en Vercel. Preview no tiene variables y el cifrado OAuth confirmó 4 tokens cifrados con `legacy: 0`. La última verificación completa aprobó 179 pruebas, auditoría de dependencias, secretos y build Astro/Vercel. 2A/2B/2C/2D/2E siguen documentadas según su evidencia. El QR interoperable está solamente definido como propuesta: no hay implementación. Continúan pendientes el reembolso real, las variantes controladas de pago no aprobado y las revisiones responsive indicadas. El usuario controla commit, push, SQL y despliegue.»

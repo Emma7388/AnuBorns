@@ -37,6 +37,7 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 
 ### Layouts y componentes
 
+- `src/components/AdvertisingSection.astro`: panel reutilizable de Nuestras firmas en Compra, alimentado por recursos públicos del proyecto.
 - `src/layouts/BaseLayout.astro`: documento HTML y metadatos base.
 - `src/layouts/MainLayout.astro`: header, footer, estilos globales y navegación de regreso segura.
 - `src/components/Header.astro`: sesión, carrito, avatar y cierre de sesión.

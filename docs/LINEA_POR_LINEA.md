@@ -20,6 +20,8 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 
 ## Componentes
 
+- `src/components/AdvertisingSection.astro`: bloque reutilizable de Nuestras firmas en Compra; muestra recursos públicos sin depender de datos comerciales.
+- `src/scripts/buy-content-switch.js`: intercambia Productos destacados y Nuestras firmas según el estado del menú de categorías de Compra, con transición visual y semántica accesible.
 - `src/components/DeferredListControls.astro`: filtros compartidos de compras, ventas y publicaciones; habilitación de Buscar por fecha y mensaje inicial opcional.
 - `src/components/ConfirmationModal.astro`: contenedor compartido de confirmaciones de carrito, checkout y eliminación de publicaciones.
 
@@ -34,7 +36,7 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 - `src/lib/purchaseDetailStyles.js`: presentación del detalle de compra y venta, responsive e imprimible.
 - `tests/purchaseDetail.test.mjs`: regresiones del documento compartido; ejecutar con `node --test tests/purchaseDetail.test.mjs`.
 
-- `src/data/categories.js`: catálogo fuente de las diez categorías vigentes (nombre, slug, ícono).
+- `src/data/categories.js`: catálogo fuente de las nueve categorías vigentes (nombre, slug, ícono).
 - `src/lib/supabaseClient.js`: cliente Supabase browser con validación de variables públicas.
 - `src/components/TurnstileWidget.astro` y `src/lib/turnstile.js`: desafío anti-bot y entrega del `captchaToken` a Supabase Auth para registro, login y recuperación.
 - `src/lib/supabaseServer.js`: helper server-side para cliente admin (`service_role`) cacheado.
