@@ -33,6 +33,7 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 ## Datos y utilidades
 
 - `src/lib/purchaseDetail.js`: generación única del detalle imprimible de compra; formato de pago compartido con el historial.
+- `src/lib/productTitle.js`: normaliza la mayúscula inicial de títulos íntegramente en minúscula, sin alterar marcas o siglas.
 - `src/lib/purchaseDetailStyles.js`: presentación del detalle de compra y venta, responsive e imprimible.
 - `tests/purchaseDetail.test.mjs`: regresiones del documento compartido; ejecutar con `node --test tests/purchaseDetail.test.mjs`.
 

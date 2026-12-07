@@ -3366,6 +3366,82 @@ input[type="submit"] {
   grid-area: image;
 }
 
+/* Mis compras adopta la misma jerarquía visual limpia de las cards de Compra.
+   La información de la orden se conserva, pero sin los contenedores visuales
+   superpuestos de la variante histórica de ventas. */
+#orders-list .ab-sale-summary-card {
+  gap: 8px 12px;
+  padding: 12px;
+  border: 1px solid rgba(22, 199, 132, 0.35);
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+  box-shadow: none;
+}
+
+#orders-list .ab-sale-summary-card:hover {
+  border-color: rgba(22, 199, 132, 0.62);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+#orders-list .ab-sale-summary-card .ab-category-product-heading {
+  align-self: stretch;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+#orders-list .ab-sale-summary-card h2 {
+  font-size: 1.15rem;
+}
+
+#orders-list .ab-sale-summary-card .ab-order-card__provider-link {
+  color: var(--color-text);
+  font-weight: 850;
+  text-decoration: none;
+}
+
+#orders-list .ab-sale-summary-card .ab-order-card__provider-link:hover,
+#orders-list .ab-sale-summary-card .ab-order-card__provider-link:focus-visible {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#orders-list .ab-sale-summary-card .ab-provider-product-card__price {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 1.55rem;
+}
+
+#orders-list .ab-sale-summary-card .ab-sale-summary-card__status {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+#orders-list .ab-sale-summary-card :is(.ab-provider-product-card__label, .ab-provider-product-card__code) {
+  margin: 0;
+}
+
+#orders-list .ab-sale-summary-card .ab-provider-product-card__details {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+}
+
+#orders-list .ab-sale-summary-card .ab-provider-product-card__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+
+#orders-list .ab-sale-summary-card .ab-provider-product-card__button {
+  width: 100%;
+}
+
 @media (min-width: 560px) {
   :is(#my-sold-products-list, #orders-list) .ab-sale-summary-card {
     grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1.3fr);
@@ -3380,6 +3456,21 @@ input[type="submit"] {
     height: 140px;
     min-height: 0;
     margin: 0;
+  }
+}
+
+@media (max-width: 559px) {
+  #orders-list .ab-sale-summary-card .ab-provider-product-card__image {
+    height: 190px;
+    min-height: 190px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+  }
+
+  #orders-list .ab-sale-summary-card .ab-provider-product-card__actions {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

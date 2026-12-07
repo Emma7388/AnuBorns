@@ -193,8 +193,10 @@
   font-size: 0.9rem;
   line-height: 1.35;
   text-align: left;
-  max-height: none;
-  overflow: visible;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .ab-featured-products-track .ab-provider-product-card__details {
@@ -222,8 +224,9 @@
   display: flex;
   align-items: baseline;
   max-width: 100%;
-  margin-bottom: 12px;
-  padding: 0;
+  margin-bottom: 10px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--color-border-subtle);
   color: var(--color-text);
   font-size: 1rem;
   font-weight: 700;
@@ -244,7 +247,7 @@
 
 .ab-featured-seller-link:hover,
 .ab-featured-seller-link:focus-visible {
-  background: var(--color-surface-hover);
+  background: transparent;
   border-color: var(--color-accent-strong);
   text-decoration: underline;
   text-underline-offset: 3px;

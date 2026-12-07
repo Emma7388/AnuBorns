@@ -54,6 +54,7 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 ### Datos y lógica
 
 - `src/data/categories.js`: catálogo canónico de categorías.
+- `src/lib/productTitle.js`: normalización de presentación y persistencia para títulos de productos escritos íntegramente en minúscula.
 - `docs/supabase-product-catalog-reset.sql`: reinicio manual de datos comerciales y carga del catálogo vigente. El usuario confirmó el 10 de octubre de 2026 que este procedimiento ya se había ejecutado, aunque no quedó registrada la fecha exacta de ejecución. Elimina productos, carritos, órdenes, ítems, despachos, lecturas de estado y auditoría comercial; preserva Auth, perfiles, administradores y conexiones OAuth de Mercado Pago. Por eso la base actual no conserva trazabilidad local de pagos anteriores al reinicio.
 - `src/lib/supabaseClient.js`: cliente Supabase de navegador con validación de variables públicas.
 - `src/lib/turnstile.js` y `src/components/TurnstileWidget.astro`: protección anti-bot que entrega `captchaToken` a Supabase Auth para alta, ingreso y recuperación cuando la site key está configurada.

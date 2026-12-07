@@ -774,7 +774,6 @@ const renderHistory = (history = [], providerMetaMap = {}, fulfillmentMap = {}) 
           <p class="ab-provider-product-card__label">Compra #${escapeHtml(orderId.slice(0, 8).toUpperCase() || "N/A")}</p>
           <p class="ab-provider-product-card__code">Fecha: ${orderDate || "Sin fecha"}</p>
           <p class="ab-provider-product-card__description">Pago: <span class="ab-card-status-highlight">${escapeHtml(orderPaymentStatus)}</span></p>
-          <p class="ab-provider-product-card__description">${orderPaymentCancelled ? "Importe de la compra cancelada" : "Importe total de la orden"}</p>
           <ul class="ab-provider-product-card__details">
           ${providerItems
             .map((item) => {

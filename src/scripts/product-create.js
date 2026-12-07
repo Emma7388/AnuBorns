@@ -8,6 +8,7 @@ import {
   resizeProductImage,
 } from "../lib/imageResize";
 import { ALL_PRODUCT_LOCATIONS, formatProductLocation } from "../lib/productLocation";
+import { normalizeProductTitle } from "../lib/productTitle";
 import { fetchUserProfile } from "../lib/userProfile";
 
 /* Referencias DOM principales. */
@@ -753,7 +754,7 @@ const updatePublisherUi = () => {
   });
   if (progressCount) progressCount.setAttribute("aria-label", `Paso ${visibleStep} de ${total}`);
 
-  if (previewTitle) previewTitle.textContent = String(titleInput?.value ?? "").trim() || "Nombre del producto";
+  if (previewTitle) previewTitle.textContent = normalizeProductTitle(titleInput?.value) || "Nombre del producto";
   if (previewCategory) previewCategory.textContent = category || "Sin categoría";
   if (previewPrice) previewPrice.textContent = formatPrice(priceInput?.value);
   if (previewDescription) {

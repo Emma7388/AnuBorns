@@ -33,3 +33,11 @@ test("la edición parcial no exige campos ausentes", () => {
   assert.deepEqual(result, { ok: true, errors: [], data: { stock: 4 } });
 });
 
+test("normaliza solo la inicial de títulos escritos completamente en minúscula", () => {
+  const lowerCase = sanitizeProductInput({ ...validProduct, title: "cotorras" });
+  const branded = sanitizeProductInput({ ...validProduct, title: "iPhone USB-C" });
+
+  assert.equal(lowerCase.data.title, "Cotorras");
+  assert.equal(branded.data.title, "iPhone USB-C");
+});
+

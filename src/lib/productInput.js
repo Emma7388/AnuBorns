@@ -1,5 +1,6 @@
 import { normalizeProductLocation } from "./productLocation.js";
 import { normalizeDeliveryMethods } from "./shippingPreference.js";
+import { normalizeProductTitle } from "./productTitle.js";
 
 const normalizeSellerDeliveryMethods = (value) =>
   normalizeDeliveryMethods(value).includes("envio") ? ["envio"] : ["retiro"];
@@ -10,14 +11,14 @@ export const sanitizeProductInput = (value = {}, { partial = false } = {}) => {
   const input = value && typeof value === "object" ? value : {};
   const output = {};
   const errors = [];
-  const setRequiredText = (key, label, max) => {
+  const setRequiredText = (key, label, max, normalize = text) => {
     if (partial && !(key in input)) return;
-    const normalized = text(input[key], max);
+    const normalized = normalize(input[key], max);
     if (!normalized) errors.push(`${label} es obligatorio.`);
     else output[key] = normalized;
   };
 
-  setRequiredText("title", "El nombre", 120);
+  setRequiredText("title", "El nombre", 120, normalizeProductTitle);
   setRequiredText("description", "La descripción", 2000);
   setRequiredText("category_id", "La categoría", 80);
 
