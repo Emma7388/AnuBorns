@@ -779,7 +779,8 @@ const renderHistory = (history = [], providerMetaMap = {}, fulfillmentMap = {}) 
           <p class="ab-provider-product-card__label">${normalizedOrderStatus === "cancelled" ? "Compra cancelada" : "Compra"} #${escapeHtml(orderId.slice(0, 8).toUpperCase() || "N/A")}</p>
           <p class="ab-provider-product-card__code">Fecha: ${orderDate || "Sin fecha"}</p>
           <p class="ab-provider-product-card__description">Pago: <span class="ab-card-status-highlight">${escapeHtml(orderPaymentStatus)}</span></p>
-          <ul class="ab-provider-product-card__details">
+        </div>
+        <ul class="ab-provider-product-card__details">
           ${providerItems
             .map((item) => {
               const price = Number(item?.unit_price ?? 0);
@@ -801,9 +802,6 @@ const renderHistory = (history = [], providerMetaMap = {}, fulfillmentMap = {}) 
                  <li>Envío: <strong>${shippingCost > 0 ? `$${formatPrice(shippingCost)}` : "A cargo del vendedor"}</strong></li>`
               : `<li>Entrega: <strong class="ab-card-status-highlight">${escapeHtml(providerStatus)}</strong></li>`
           }
-          </ul>
-        </div>
-        <ul class="ab-provider-product-card__details">
           ${!orderPaymentPaused && providerShippingRequested
             ? `<li>Dirección: <strong>${escapeHtml([shippingAddress, shippingCity].filter(Boolean).join(", ") || "Sin dirección")}</strong></li>
                ${shippingPhone ? `<li>Teléfono: <strong>${escapeHtml(shippingPhone)}</strong></li>` : ""}`
