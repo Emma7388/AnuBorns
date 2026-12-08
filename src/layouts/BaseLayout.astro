@@ -29,7 +29,7 @@ const enableAnalytics = !Astro.url.pathname.startsWith("/admin");
       href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
     />
     <!-- Aplica tema antes de pintar para evitar flashes. Claro es el modo principal. -->
-    <script is:inline>
+    <script>
       try {
         const savedTheme = localStorage.getItem("ab_theme");
         const theme = ["light", "dark"].includes(savedTheme) ? savedTheme : "light";
@@ -41,7 +41,7 @@ const enableAnalytics = !Astro.url.pathname.startsWith("/admin");
       }
     </script>
     <!-- Marca transiciones al volver del perfil -->
-    <script is:inline>
+    <script>
       try {
         if (sessionStorage.getItem("ab_profile_enter") === "1") {
           document.documentElement.classList.add("ab-profile-enter");
@@ -51,8 +51,8 @@ const enableAnalytics = !Astro.url.pathname.startsWith("/admin");
       }
     </script>
     <title>{title}</title>
-    <script is:inline>
-      function webAnalyticsBeforeSend(event) {
+    <script>
+      window.webAnalyticsBeforeSend = (event) => {
         try {
           const url = new URL(event.url, window.location.origin);
           if (url.pathname.startsWith("/admin")) return null;
@@ -60,7 +60,7 @@ const enableAnalytics = !Astro.url.pathname.startsWith("/admin");
           if (String(event?.url ?? "").includes("/admin")) return null;
         }
         return event;
-      }
+      };
     </script>
     {enableAnalytics && <Analytics />}
   </head>
@@ -70,7 +70,7 @@ const enableAnalytics = !Astro.url.pathname.startsWith("/admin");
     </script>
     <slot />
     <!-- Script global: transiciones y utilidades internas -->
-    <script is:inline>
+    <script>
       (() => {
         const PROFILE_ENTER_KEY = "ab_profile_enter";
         const BASE_ENHANCEMENTS_BOUND_KEY = "__abBaseEnhancementsBound";

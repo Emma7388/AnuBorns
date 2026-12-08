@@ -36,7 +36,7 @@ const autoHideChrome = pathname === "/";
   <Footer showBack={showBack} backHref={backHref} autoHide={autoHideChrome} />
 
   <!-- Intercepta botón volver cuando se pide volver por history -->
-  <script is:inline>
+  <script>
     const bindBackLinks = () => {
       const backLinks = document.querySelectorAll("[data-ab-back]");
       if (backLinks.length) {

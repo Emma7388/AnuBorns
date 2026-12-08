@@ -24,3 +24,16 @@ test("la CSP sólo habilita el dominio de Turnstile para script, frame y conexi�
   assert.match(config, /resource:\s*"https:\/\/challenges\.cloudflare\.com"/);
   assert.doesNotMatch(config, /script-src[^\n]*'unsafe-inline'/);
 });
+
+test("los scripts propios que se renderizan en línea se procesan para CSP", async () => {
+  const files = [
+    "src/layouts/BaseLayout.astro",
+    "src/layouts/MainLayout.astro",
+    "src/pages/proveedor-publico/[userId].astro",
+  ];
+
+  for (const file of files) {
+    const source = await read(file);
+    assert.doesNotMatch(source, /<script\s+is:inline(?:\s|>)/, `${file} omite el hash CSP de Astro`);
+  }
+});
