@@ -1,3 +1,4 @@
+// Regresiones de agrupación y contacto de proveedores dentro de compras.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolvePurchaseProvider, purchaseProviderGroupKey } from "../src/lib/purchaseProvider.js";

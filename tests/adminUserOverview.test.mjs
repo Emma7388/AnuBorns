@@ -1,3 +1,4 @@
+// Regresiones de la ficha 360 administrativa de usuarios.
 import test from "node:test";
 import assert from "node:assert/strict";
 

@@ -1,3 +1,4 @@
+// Regresiones de firma, expiración y manipulación del estado OAuth Mercado Pago.
 import test from "node:test";
 import assert from "node:assert/strict";
 

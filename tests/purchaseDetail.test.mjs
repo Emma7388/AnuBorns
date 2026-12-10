@@ -1,3 +1,4 @@
+// Regresiones del comprobante escapado y legible de compras y ventas.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildPurchaseDetailHtml, formatOrderPaymentStatus } from "../src/lib/purchaseDetail.js";

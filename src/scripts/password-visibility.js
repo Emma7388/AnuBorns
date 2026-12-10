@@ -1,3 +1,4 @@
+/* Reutiliza el control accesible de mostrar u ocultar contraseña en formularios Auth. */
 const SHOW_ICON = "/icons/ojo.svg";
 const HIDE_ICON = "/icons/ojo-cerrado.svg";
 

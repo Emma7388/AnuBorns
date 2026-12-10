@@ -1,3 +1,4 @@
+/* Valida rutas, MIME y propiedad de imágenes antes de aceptar archivos de publicaciones. */
 export const PRODUCT_IMAGE_BUCKET = "product-images";
 
 const getSupabaseOrigin = () => {

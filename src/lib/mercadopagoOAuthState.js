@@ -1,3 +1,4 @@
+/* Firma y valida estados OAuth de corta vida para evitar callbacks manipulados. */
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 
 const STATE_TTL_MS = 10 * 60 * 1000;

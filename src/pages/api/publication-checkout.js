@@ -1,3 +1,4 @@
+/* Crea una preferencia de Mercado Pago para pagar la publicación mensual de un producto. */
 import { MercadoPagoConfig, Preference } from "mercadopago";
 import { jsonResponse } from "../../lib/apiResponse.js";
 import { MONTHLY_PUBLICATION_PRICE, PUBLICATION_REFERENCE_PREFIX } from "../../lib/publicationPayments.js";

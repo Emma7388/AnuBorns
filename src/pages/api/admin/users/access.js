@@ -1,3 +1,4 @@
+/* Endpoint administrativo auditado para administrar roles y suspensiones de cuentas. */
 import { jsonResponse } from "../../../../lib/apiResponse.js";
 import {
   ADMIN_ACCESS_ACTIONS,

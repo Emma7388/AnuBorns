@@ -1,3 +1,4 @@
+/* Endpoint autenticado para crear publicaciones con validación de contenido e imágenes propias. */
 import { jsonResponse } from "../../lib/apiResponse.js";
 import { sanitizeProductInput } from "../../lib/productInput.js";
 import { readJsonBody } from "../../lib/serverRequest.js";

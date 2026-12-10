@@ -1,3 +1,4 @@
+// Regresiones de entrega y costos de envío visibles del lado del vendedor.
 import test from "node:test";
 import assert from "node:assert/strict";
 import {

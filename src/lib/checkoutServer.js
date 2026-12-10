@@ -1,3 +1,4 @@
+/* Construye el checkout con datos confiables del servidor y valida reglas comerciales antes de cobrar. */
 import { cancelAbandonedCheckoutOrdersForProducts } from "./checkoutPendingOrders.js";
 
 export const sanitizeCheckoutItems = (items) =>

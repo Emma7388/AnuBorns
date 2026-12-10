@@ -1,3 +1,4 @@
+// Regresiones de reglas de roles, suspensión y protección del último administrador.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { validateAdminAccessRequest } from "../src/lib/adminAccess.js";

@@ -1,3 +1,4 @@
+// Regresiones de cobertura geográfica y filtros de ubicación de productos.
 import test from "node:test";
 import assert from "node:assert/strict";
 import {

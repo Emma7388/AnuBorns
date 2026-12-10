@@ -1,4 +1,5 @@
 ---
+// Desafío anti-bot opcional: sólo carga el script oficial cuando existe una site key pública.
 const { action = "auth" } = Astro.props;
 const siteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "").trim();
 const enabled = Boolean(siteKey);

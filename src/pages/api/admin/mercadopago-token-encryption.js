@@ -1,3 +1,4 @@
+/* Endpoint de mantenimiento administrativo para cifrar tokens OAuth legados de Mercado Pago. */
 import { jsonResponse } from "../../../lib/apiResponse.js";
 import { writeAdminAudit } from "../../../lib/adminAudit.js";
 import { requireAdmin } from "../../../lib/adminAuth.js";

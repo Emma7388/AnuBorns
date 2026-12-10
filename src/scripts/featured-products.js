@@ -1,3 +1,4 @@
+/* Construye y navega el carrusel de productos destacados sin interpolar datos externos inseguros. */
 import { formatProductLocation } from "../lib/productLocation.js";
 import { supabase } from "../lib/supabaseClient.js";
 

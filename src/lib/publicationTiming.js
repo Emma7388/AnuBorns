@@ -1,3 +1,4 @@
+/* Calcula vencimientos, renovaciones y tiempos restantes de publicaciones mensuales. */
 export const MONTHLY_RENEWAL_WINDOW_DAYS = 7;
 export const MONTHLY_RENEWAL_WINDOW_MS = MONTHLY_RENEWAL_WINDOW_DAYS * 24 * 60 * 60 * 1000;
 

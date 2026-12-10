@@ -1,3 +1,4 @@
+// Regresiones de sanitización y escritura de auditoría administrativa.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { writeAdminAudit } from "../src/lib/adminAudit.js";

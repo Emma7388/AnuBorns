@@ -1,3 +1,4 @@
+/* Adaptador de la RPC transaccional que reserva stock y crea una orden de checkout. */
 const RPC_NAME = "create_checkout_order_atomic";
 
 const toSafeText = (value) => String(value ?? "").trim();

@@ -1,3 +1,4 @@
+// Regresiones de acciones pendientes que ve un vendedor durante el cumplimiento.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getPendingSaleItems } from "../src/lib/salePendingAction.js";

@@ -1,3 +1,4 @@
+// Regresiones del escáner que evita secretos reales en el repositorio.
 import assert from "node:assert/strict";
 import test from "node:test";
 import {

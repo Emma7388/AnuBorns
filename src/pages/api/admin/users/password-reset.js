@@ -1,3 +1,4 @@
+/* Endpoint administrativo auditado para solicitar recuperación de contraseña de un usuario. */
 import { jsonResponse } from "../../../../lib/apiResponse.js";
 import { normalizeAdminActionReason } from "../../../../lib/adminAccess.js";
 import { requireAdmin } from "../../../../lib/adminAuth.js";

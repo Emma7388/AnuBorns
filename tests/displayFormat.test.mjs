@@ -1,3 +1,4 @@
+// Regresiones de escape HTML y formatos locales compartidos.
 import test from "node:test";
 import assert from "node:assert/strict";
 import {

@@ -1,3 +1,4 @@
+// Regresiones de las protecciones de diagnósticos externos de Mercado Pago.
 import assert from "node:assert/strict";
 import test from "node:test";
 import {

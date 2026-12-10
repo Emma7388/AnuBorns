@@ -1,3 +1,4 @@
+// Regresiones de almacenamiento del navegador ante SSR, cuotas y datos corruptos.
 import test from "node:test";
 import assert from "node:assert/strict";
 import {

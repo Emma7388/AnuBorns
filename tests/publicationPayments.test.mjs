@@ -1,3 +1,4 @@
+// Regresiones del cobro mensual, activación y renovación de publicaciones.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { applyPublicationPayment } from "../src/lib/publicationPayments.js";

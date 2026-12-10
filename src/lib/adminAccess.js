@@ -1,3 +1,4 @@
+/* Reglas puras para administrar roles y suspensiones sin desproteger al último administrador. */
 export const ADMIN_ACCESS_ACTIONS = new Set([
   "grant_admin",
   "revoke_admin",

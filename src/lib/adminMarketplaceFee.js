@@ -1,3 +1,4 @@
+/* Extrae y resume comisiones Marketplace sin exponer la traza técnica completa de pagos. */
 const FEE_TRACE_PREFIX = "mp_preference|";
 
 const parsePositiveNumber = (value) => {

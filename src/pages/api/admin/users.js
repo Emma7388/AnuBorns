@@ -1,3 +1,4 @@
+/* Endpoint administrativo paginado para buscar usuarios, estado de acceso y auditoría reciente. */
 import { jsonResponse } from "../../../lib/apiResponse.js";
 import { getConfiguredAdminSource, requireAdmin } from "../../../lib/adminAuth.js";
 import { checkRateLimit } from "../../../lib/serverRateLimit.js";

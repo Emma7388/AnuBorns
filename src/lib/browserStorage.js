@@ -1,3 +1,4 @@
+/* Acceso tolerante a localStorage y sessionStorage para SSR, cuotas agotadas o modo privado. */
 const getStorageArea = (kind) => {
   if (typeof window === "undefined") return null;
   try {

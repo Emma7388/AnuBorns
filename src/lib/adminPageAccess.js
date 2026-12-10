@@ -1,3 +1,4 @@
+/* Traduce respuestas de acceso administrativo en un estado visual seguro y consistente. */
 const AUTHENTICATION_REQUIRED = 401;
 const ACCESS_FORBIDDEN = 403;
 

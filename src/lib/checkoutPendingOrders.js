@@ -1,3 +1,4 @@
+/* Gestiona vencimiento y cancelación segura de órdenes pendientes sin eliminar su trazabilidad. */
 const DEFAULT_PENDING_ORDER_TTL_MINUTES = 24 * 60;
 
 export const getPendingOrderTtlMinutes = () => {

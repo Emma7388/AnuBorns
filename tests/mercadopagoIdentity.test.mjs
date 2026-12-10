@@ -1,3 +1,4 @@
+// Regresiones de comparación de identidad entre perfil y Mercado Pago.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { compareMercadoPagoIdentity } from "../src/lib/mercadopagoIdentity.js";

@@ -1,3 +1,4 @@
+/* Lee cuerpos JSON del servidor con límite explícito y errores controlados. */
 const DEFAULT_MAX_JSON_BODY_BYTES = 64 * 1024;
 
 const parseContentLength = (value) => {

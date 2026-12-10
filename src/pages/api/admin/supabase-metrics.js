@@ -1,3 +1,4 @@
+/* Endpoint administrativo read-only que expone métricas agregadas y sanitizadas de Supabase. */
 import { jsonResponse } from "../../../lib/apiResponse.js";
 import { requireAdmin } from "../../../lib/adminAuth.js";
 import { buildHealthCheck, summarizeHealth } from "../../../lib/adminHealth.js";

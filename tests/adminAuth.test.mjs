@@ -1,3 +1,4 @@
+// Regresiones de autenticación y autorización del área administrativa.
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { requireAdmin } from "../src/lib/adminAuth.js";

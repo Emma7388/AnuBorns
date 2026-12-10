@@ -1,3 +1,4 @@
+// Regresiones de la migración y consumo del rate limit distribuido.
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";

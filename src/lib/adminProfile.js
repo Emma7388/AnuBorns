@@ -1,3 +1,4 @@
+/* Valida, normaliza y compara los campos de perfil editables desde Administración. */
 import { buildProfileAuthMetadata } from "./profileAuthMetadata.js";
 
 export const ADMIN_PROFILE_FIELDS = [

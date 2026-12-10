@@ -1,3 +1,4 @@
+/* Valida el contrato de variables de entorno antes de compilar y desplegar la aplicación. */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 

@@ -1,3 +1,4 @@
+/* Sincroniza las notificaciones de categorías con publicaciones nuevas para el menú de Compra. */
 import { supabase } from "../lib/supabaseClient";
 import { readStorageJson, writeStorageJson } from "../lib/browserStorage.js";
 

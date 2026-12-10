@@ -1,3 +1,4 @@
+/* Encierra sesiones de recuperación en la pantalla de nueva contraseña y evita redirecciones abiertas. */
 import { supabase } from "../lib/supabaseClient";
 import { readStorageValue, removeStorageValue, writeStorageValue } from "../lib/browserStorage.js";
 

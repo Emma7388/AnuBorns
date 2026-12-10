@@ -1,3 +1,4 @@
+// Regresiones de parsing y resumen de métricas técnicas de Supabase.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

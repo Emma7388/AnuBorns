@@ -1,3 +1,4 @@
+/* Construye el resumen de salud de servicios e infraestructura para el panel administrativo. */
 import {
   getMercadoPagoDiagnosticsConfig,
   isTruthyEnv,

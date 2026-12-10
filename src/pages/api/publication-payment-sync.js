@@ -1,3 +1,4 @@
+/* Sincroniza de forma idempotente el resultado de un pago mensual de publicación. */
 import { jsonResponse } from "../../lib/apiResponse.js";
 import { applyPublicationPayment, PUBLICATION_REFERENCE_PREFIX } from "../../lib/publicationPayments.js";
 import { readJsonBody } from "../../lib/serverRequest.js";

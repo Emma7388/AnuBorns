@@ -1,3 +1,4 @@
+/* Endpoint read-only de comisiones y pagos para el resumen financiero administrativo. */
 import { jsonResponse } from "../../../lib/apiResponse.js";
 import { requireAdmin } from "../../../lib/adminAuth.js";
 import { summarizeMarketplaceFeeOrders } from "../../../lib/adminMarketplaceFee.js";

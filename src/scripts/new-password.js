@@ -1,3 +1,4 @@
+/* Completa el cambio de contraseña únicamente cuando existe una sesión de recuperación válida. */
 import { supabase } from "../lib/supabaseClient";
 import { isSafeInternalPath } from "../lib/internalNavigation";
 

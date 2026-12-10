@@ -1,3 +1,4 @@
+/* Endpoint autenticado de lectura, edición y baja de una publicación propiedad del usuario. */
 import { jsonResponse } from "../../../lib/apiResponse.js";
 import { sanitizeProductInput } from "../../../lib/productInput.js";
 import { readJsonBody } from "../../../lib/serverRequest.js";

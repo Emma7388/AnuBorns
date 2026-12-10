@@ -1,3 +1,4 @@
+/* Normaliza y valida el payload de publicaciones antes de persistirlo en el servidor. */
 import { normalizeProductLocation } from "./productLocation.js";
 import { normalizeDeliveryMethods } from "./shippingPreference.js";
 import { normalizeProductTitle } from "./productTitle.js";

@@ -1,3 +1,4 @@
+/* Controlador del panel administrativo de usuarios: búsqueda, ficha, permisos y auditoría. */
 import { supabase } from "../lib/supabaseClient";
 import { renderAdminAccessState } from "../lib/adminPageAccess.js";
 import { escapeHtml, formatCurrency, formatDateTime } from "../lib/displayFormat.js";

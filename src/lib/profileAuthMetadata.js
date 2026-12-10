@@ -1,3 +1,4 @@
+/* Sincroniza los datos visuales permitidos del perfil con user_metadata de Supabase Auth. */
 const normalizeMetadataName = (value) => String(value ?? "").trim();
 
 export const buildProfileAuthMetadata = (profile = {}) => {

@@ -1,3 +1,4 @@
+/* Mantiene el contrato de precio, duración y referencias de pagos mensuales de publicaciones. */
 export const MONTHLY_PUBLICATION_PRICE = 2000;
 export const MONTHLY_PUBLICATION_DAYS = 30;
 export const PUBLICATION_REFERENCE_PREFIX = "publication:";

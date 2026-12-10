@@ -1,3 +1,4 @@
+// Regresiones de clasificación de órdenes, pagos y alertas operativas.
 import assert from "node:assert/strict";
 import test from "node:test";
 

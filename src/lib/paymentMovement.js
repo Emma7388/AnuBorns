@@ -1,3 +1,4 @@
+/* Registra cambios materiales de pago en auditoría sin replicar eventos idénticos. */
 const trimValue = (value, maxLength = 500) =>
   String(value ?? "").trim().slice(0, maxLength);
 

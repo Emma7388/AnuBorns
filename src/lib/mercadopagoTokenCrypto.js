@@ -1,3 +1,4 @@
+/* Cifra, descifra y valida tokens OAuth de Mercado Pago exclusivamente en el servidor. */
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 const TOKEN_PREFIX = "mpenc:v1";

@@ -1,3 +1,4 @@
+/* Presentación compartida del carrusel de productos destacados y del panel de firmas. */
 .ab-main-choice-page :is(.ab-featured-products-panel, .ab-advertising-panel) {
   margin-top: 18px;
   margin-inline: auto;

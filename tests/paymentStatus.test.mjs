@@ -1,3 +1,4 @@
+// Regresiones de estados de pago, bloqueos de producto y despacho.
 import test from "node:test";
 import assert from "node:assert/strict";
 import {

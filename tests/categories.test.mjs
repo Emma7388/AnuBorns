@@ -1,3 +1,4 @@
+// Regresiones del catálogo canónico de categorías visibles en Compra.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { categories } from "../src/data/categories.js";

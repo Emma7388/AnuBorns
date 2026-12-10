@@ -1,3 +1,4 @@
+/* Sanitiza y escribe eventos administrativos sin guardar secretos ni datos de más. */
 const cleanAuditText = (value, maxLength = 240) =>
   String(value ?? "")
     .replace(/[\u0000-\u001f\u007f]/g, " ")

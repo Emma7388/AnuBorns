@@ -1,3 +1,4 @@
+/* Intercambia el código PKCE de Auth y dirige confirmaciones o recuperaciones a su destino seguro. */
 import { supabase } from "../lib/supabaseClient";
 import { writeStorageValue } from "../lib/browserStorage.js";
 import { isSafeInternalPath } from "../lib/internalNavigation";

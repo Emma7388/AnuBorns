@@ -1,3 +1,4 @@
+/* Endpoint privado para que un vendedor consulte pagos pendientes asociados a sus publicaciones. */
 import { jsonResponse } from "../../../lib/apiResponse.js";
 import { checkRateLimit } from "../../../lib/serverRateLimit.js";
 import { getAuthenticatedUser } from "../../../lib/serverAuth.js";

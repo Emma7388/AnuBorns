@@ -1,3 +1,4 @@
+/* Endpoint administrativo read-only que reúne la ficha operativa y comercial de un usuario. */
 import { jsonResponse } from "../../../../../lib/apiResponse.js";
 import { requireAdmin } from "../../../../../lib/adminAuth.js";
 import { buildAdminUserOverview, getAdminMercadoPagoDiagnostic } from "../../../../../lib/adminUserOverview.js";

@@ -1,3 +1,4 @@
+/* Carga y presenta el resumen de salud, métricas y analítica del panel administrativo. */
 import { supabase } from "../lib/supabaseClient";
 import { renderAdminAccessState } from "../lib/adminPageAccess.js";
 import { escapeHtml } from "../lib/displayFormat.js";

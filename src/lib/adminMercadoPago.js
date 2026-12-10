@@ -1,3 +1,4 @@
+/* Resume el estado local y diagnóstico controlado de las conexiones Mercado Pago. */
 import { compareMercadoPagoIdentity } from "./mercadopagoIdentity.js";
 import { normalizePaymentStatus } from "./paymentStatus.js";
 

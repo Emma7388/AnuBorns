@@ -1,3 +1,4 @@
+/* Valida de forma liviana una sesión antes de iniciar solicitudes privadas desde el navegador. */
 const DEFAULT_SESSION_EXPIRY_SAFETY_MS = 30_000;
 
 export const getSessionAccessToken = (session) => String(session?.access_token ?? "").trim();

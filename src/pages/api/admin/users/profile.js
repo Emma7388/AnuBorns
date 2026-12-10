@@ -1,3 +1,4 @@
+/* Endpoint administrativo que valida, actualiza y audita campos editables del perfil. */
 import { jsonResponse } from "../../../../lib/apiResponse.js";
 import { requireAdmin } from "../../../../lib/adminAuth.js";
 import { writeAdminAudit } from "../../../../lib/adminAudit.js";

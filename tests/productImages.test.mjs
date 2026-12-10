@@ -1,3 +1,4 @@
+// Regresiones de validación de rutas, tipo y propiedad de imágenes de productos.
 import assert from "node:assert/strict";
 import test from "node:test";
 import {

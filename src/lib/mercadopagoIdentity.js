@@ -1,3 +1,4 @@
+/* Compara identidad de perfil con Mercado Pago y conserva excepciones explícitas auditadas. */
 import { decryptMercadoPagoAccount } from "./mercadopagoTokenCrypto.js";
 
 const IDENTITY_EXCEPTION_MP_USER_IDS = new Set(["1157622469"]);

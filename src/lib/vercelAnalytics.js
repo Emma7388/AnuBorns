@@ -1,3 +1,4 @@
+/* Consulta y normaliza Web Analytics de Vercel para el panel administrativo, sin exponer el token. */
 import { buildHealthCheck } from "./adminHealth.js";
 
 const VERCEL_WEB_ANALYTICS_BASE = "https://api.vercel.com/v1/query/web-analytics";

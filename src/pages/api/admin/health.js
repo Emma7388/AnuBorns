@@ -1,3 +1,4 @@
+/* Endpoint administrativo de salud que agrega servicios, límites y diagnósticos permitidos. */
 import { jsonResponse } from "../../../lib/apiResponse.js";
 import { requireAdmin } from "../../../lib/adminAuth.js";
 import {

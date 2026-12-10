@@ -1,3 +1,4 @@
+// Regresiones de TTL y cancelación de checkouts pendientes.
 import assert from "node:assert/strict";
 import test from "node:test";
 

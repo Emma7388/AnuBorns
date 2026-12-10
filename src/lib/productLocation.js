@@ -1,3 +1,4 @@
+/* Normaliza la cobertura geográfica permitida y resuelve coincidencias de filtros por ciudad. */
 export const ALL_PRODUCT_LOCATIONS = "TODAS";
 
 export const PRODUCT_LOCATION_OPTIONS = [

@@ -1,3 +1,4 @@
+// Regresiones de validación por vendedor, entrega y subtotal comisionable del checkout.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildCheckoutContext } from "../src/lib/checkoutServer.js";
@@ -173,10 +174,12 @@ test("acepta el envío obligatorio cuando incluye destino válido", async () => 
 });
 
 test("la comisión porcentual sólo toma publicaciones permanentes", async () => {
+  // La publicación mensual debe seguir vigente independientemente de cuándo corra la suite.
+  const futureMonthlyExpiration = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   const result = await buildCheckoutContext(createSupabaseMock({
     products: [
       { ...product("p1", "seller-a"), price: 500, publication_type: "permanent" },
-      { ...product("p2", "seller-a"), price: 2000, publication_type: "monthly", publication_expires_at: "2026-11-01T00:00:00.000Z" },
+      { ...product("p2", "seller-a"), price: 2000, publication_type: "monthly", publication_expires_at: futureMonthlyExpiration },
     ],
   }), {
     rawItems: [{ product_id: "p1", qty: 2 }, { product_id: "p2", qty: 3 }],

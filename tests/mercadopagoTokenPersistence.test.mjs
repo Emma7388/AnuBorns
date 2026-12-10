@@ -1,3 +1,4 @@
+// Regresiones que impiden persistir tokens OAuth de Mercado Pago en texto plano.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";

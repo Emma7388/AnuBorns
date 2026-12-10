@@ -1,3 +1,4 @@
+/* Escáner local de secretos versionados: informa hallazgos sin imprimir sus valores. */
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";

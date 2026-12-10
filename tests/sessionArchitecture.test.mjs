@@ -1,3 +1,4 @@
+// Regresiones de PKCE y la arquitectura sin cookies propias de sesión.
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";

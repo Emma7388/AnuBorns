@@ -1,3 +1,4 @@
+// Regresiones de metadata Auth generada desde el perfil público.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

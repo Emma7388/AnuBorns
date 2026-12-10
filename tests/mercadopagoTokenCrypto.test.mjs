@@ -1,3 +1,4 @@
+// Regresiones de cifrado autenticado y compatibilidad de tokens OAuth Mercado Pago.
 import assert from "node:assert/strict";
 import test from "node:test";
 import {

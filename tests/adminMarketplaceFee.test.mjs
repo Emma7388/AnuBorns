@@ -1,3 +1,4 @@
+// Regresiones del resumen administrativo de comisiones Marketplace.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

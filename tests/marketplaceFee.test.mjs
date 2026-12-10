@@ -1,3 +1,4 @@
+// Regresiones del cálculo de comisión Marketplace sobre subtotales confiables.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateMarketplaceFee } from "../src/lib/marketplaceFee.js";

@@ -1,3 +1,4 @@
+// Regresiones de normalización y resumen de Web Analytics de Vercel.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

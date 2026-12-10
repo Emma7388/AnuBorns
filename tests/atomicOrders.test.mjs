@@ -1,3 +1,4 @@
+// Regresiones de reserva atómica, conflictos y creación de órdenes de checkout.
 import assert from "node:assert/strict";
 import test from "node:test";
 import {

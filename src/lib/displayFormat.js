@@ -1,3 +1,4 @@
+/* Formateadores y escape HTML compartidos por las vistas renderizadas en navegador. */
 const DEFAULT_LOCALE = "es-AR";
 const CURRENCY_CODE_PATTERN = /^[A-Z]{3}$/;
 const dateTimeFormatters = new Map();

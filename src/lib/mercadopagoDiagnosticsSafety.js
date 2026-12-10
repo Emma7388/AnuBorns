@@ -1,3 +1,4 @@
+/* Restringe las verificaciones externas de Mercado Pago a configuraciones y cuentas autorizadas. */
 const TRUE_VALUES = new Set(["1", "true", "yes", "on"]);
 
 const splitList = (value) =>

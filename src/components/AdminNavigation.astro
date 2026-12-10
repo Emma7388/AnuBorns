@@ -1,4 +1,5 @@
 ---
+// Navegación única del área administrativa; centraliza rutas, etiqueta activa y recarga segura.
 const normalizePath = (value) => {
   const normalized = String(value ?? "").replace(/\/+$/, "");
   return normalized || "/";

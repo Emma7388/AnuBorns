@@ -1,3 +1,4 @@
+/* Endpoint administrativo que resume vendedores, OAuth e intentos de pago sin devolver secretos. */
 import { jsonResponse } from "../../../lib/apiResponse.js";
 import { requireAdmin } from "../../../lib/adminAuth.js";
 import { buildAdminMercadoPagoSnapshot } from "../../../lib/adminMercadoPago.js";

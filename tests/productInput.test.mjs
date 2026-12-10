@@ -1,3 +1,4 @@
+// Regresiones de normalización y validación server-side de publicaciones.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { sanitizeProductInput } from "../src/lib/productInput.js";

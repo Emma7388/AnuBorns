@@ -1,3 +1,4 @@
+// Regresiones del lector JSON server-side con límites de tamaño.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readJsonBody } from "../src/lib/serverRequest.js";

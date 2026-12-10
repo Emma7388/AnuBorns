@@ -1,3 +1,4 @@
+/* Centraliza estados de Mercado Pago y sus efectos sobre stock, historial y despacho. */
 export const PRODUCT_CONFIRMED_LOCKING_ORDER_STATUSES = new Set([
   "approved",
   "partially_refunded",

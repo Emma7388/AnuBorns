@@ -1,3 +1,4 @@
+/* Confirma en cliente el resultado del pago de publicación recibido desde Mercado Pago. */
 import { supabase } from "../lib/supabaseClient";
 
 const initPublicationConfirmation = async () => {

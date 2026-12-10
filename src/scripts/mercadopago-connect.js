@@ -1,3 +1,4 @@
+/* Gestiona en cliente la conexión y desconexión OAuth de la cuenta Mercado Pago del vendedor. */
 import { supabase } from "../lib/supabaseClient";
 
 const initMercadoPagoConnect = () => {

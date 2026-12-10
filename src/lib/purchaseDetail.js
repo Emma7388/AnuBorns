@@ -1,3 +1,4 @@
+/* Genera el comprobante HTML escapado y compartido entre compras y ventas. */
 import { purchaseDetailStyles } from "./purchaseDetailStyles.js";
 import { getPaymentStatusLabel, getReadablePaymentDetail, normalizePaymentStatus } from "./paymentStatus.js";
 

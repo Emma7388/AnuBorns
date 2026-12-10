@@ -1,3 +1,4 @@
+/* Controlador del diagnóstico administrativo de Mercado Pago y sus verificaciones explícitas. */
 import { supabase } from "../lib/supabaseClient";
 import { renderAdminAccessState } from "../lib/adminPageAccess.js";
 import {

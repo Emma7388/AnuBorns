@@ -1,3 +1,4 @@
+// Regresiones de validación, diferencias y metadata del perfil administrable.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

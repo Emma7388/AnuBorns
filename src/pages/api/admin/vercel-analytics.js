@@ -1,3 +1,4 @@
+/* Endpoint administrativo read-only para el resumen de tráfico de Vercel Web Analytics. */
 import { jsonResponse } from "../../../lib/apiResponse.js";
 import { requireAdmin } from "../../../lib/adminAuth.js";
 import { summarizeHealth } from "../../../lib/adminHealth.js";

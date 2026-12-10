@@ -1,3 +1,4 @@
+/* Consulta y normaliza métricas privilegiadas de Supabase para el diagnóstico administrativo. */
 import { getSupabaseAdminConfigStatus } from "./supabaseServer.js";
 
 const METRICS_PATH = "/customer/v1/privileged/metrics";

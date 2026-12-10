@@ -1,3 +1,4 @@
+/* Agrega diagnóstico, actividad y visibilidad para la ficha administrativa de un usuario. */
 import { compareMercadoPagoIdentity } from "./mercadopagoIdentity.js";
 import { normalizePaymentStatus } from "./paymentStatus.js";
 

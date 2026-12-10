@@ -1,3 +1,4 @@
+// Regresiones de normalización de modalidades retiro y envío.
 import test from "node:test";
 import assert from "node:assert/strict";
 import {

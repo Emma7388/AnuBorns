@@ -1,3 +1,4 @@
+/* Deriva la próxima acción logística visible para el vendedor según pago y modalidad de entrega. */
 import { isSaleDispatchable } from "./paymentStatus.js";
 
 export const getNextFulfillmentAction = (status, shippingRequested) => {

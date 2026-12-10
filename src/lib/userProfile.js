@@ -1,3 +1,4 @@
+/* Lee, cachea e invalida el perfil privado del usuario sin persistir datos sensibles adicionales. */
 import { supabase } from "./supabaseClient";
 import { readStorageJson, removeStorageValue, writeStorageJson } from "./browserStorage.js";
 

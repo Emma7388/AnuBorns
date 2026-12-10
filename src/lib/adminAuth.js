@@ -1,3 +1,4 @@
+/* Exige rol administrativo y conserva la auditoría de accesos permitidos o rechazados. */
 import { getAuthenticatedUser } from "./serverAuth.js";
 import { writeAdminAudit } from "./adminAudit.js";
 

@@ -1,3 +1,4 @@
+/* Renderiza filtros, métricas y alertas del tablero administrativo de operaciones. */
 import { supabase } from "../lib/supabaseClient";
 import { renderAdminAccessState } from "../lib/adminPageAccess.js";
 import {
