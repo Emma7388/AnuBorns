@@ -949,14 +949,11 @@ const renderMyProducts = (products) => {
   productsEmpty.classList.add("ab-is-hidden");
   products.forEach((product) => {
     const card = document.createElement("article");
-    card.className = "ab-provider-product-card ab-sales-product-card";
-    const shortId = (product.id || "").toString().replace(/-/g, "").slice(0, 6).toUpperCase() || "N/A";
+    card.className = "ab-provider-product-card ab-sales-product-card ab-published-summary-card";
     const safeImageUrl = escapeHtml(product.image_url || "/logo2.svg");
     const safeTitle = escapeHtml(product.title || "Sin título");
-    const safeDescription = escapeHtml(product.description || "Sin descripción");
     const safeCurrency = escapeHtml(product.currency || "ARS");
     const safeLocation = escapeHtml(formatProductLocation(product.location));
-    const safePickupAddress = escapeHtml(product.pickup_address || "");
     const safeProductId = String(product.id || "").trim();
     const monthly = product.publication_type === "monthly";
     const monthlyTiming = getMonthlyPublicationTiming({
@@ -993,18 +990,14 @@ const renderMyProducts = (products) => {
           </p>
         </div>
       </div>
-      <p class="ab-provider-product-card__description">
-        <strong>Detalle:</strong> ${safeDescription}
-      </p>
+      <div class="ab-published-summary-card__status">
+        <p class="ab-provider-product-card__code">Publicación: ${monthly ? `Mensual${expiryLabel ? ` · vence ${expiryLabel}` : ""}` : "Permanente"}</p>
+        <p class="ab-provider-product-card__description">Estado: <strong class="ab-card-status-highlight">${contractStatusLabel}</strong></p>
+      </div>
       <ul class="ab-provider-product-card__details">
-        <li>ID: <strong>${shortId}</strong></li>
-        <li>Fecha: <strong>${formatDate(product.created_at)}</strong></li>
         <li>Ubicación: <strong>${safeLocation}</strong></li>
-        ${safePickupAddress ? `<li>Dirección: <strong>${safePickupAddress}</strong></li>` : ""}
         <li>Entrega: <strong>${formatDelivery(product.delivery_methods)}</strong></li>
         <li>Stock: <strong>${Math.max(0, Number(product.stock ?? 0))}</strong></li>
-        <li>Contrato de publicación: <strong>${monthly ? `Mensual${expiryLabel ? ` · vence ${expiryLabel}` : ""}` : "Permanente"}</strong></li>
-        <li>Estado del contrato: <strong class="ab-card-status-highlight">${contractStatusLabel}</strong></li>
         ${monthlyTiming.active ? `<li>Tiempo restante: <strong>${remainingLabel}</strong></li>` : ""}
       </ul>
       <div class="ab-provider-product-card__actions ab-provider-product-card__actions--split">
@@ -1017,7 +1010,7 @@ const renderMyProducts = (products) => {
           <span>Detalle</span>
         </a>
         <a class="ab-provider-product-card__button ab-provider-product-card__button--ghost" href="/vender/productos?edit=${encodeURIComponent(safeProductId)}">Editar</a>
-        ${monthly ? `<button type="button" class="ab-provider-product-card__button ab-provider-product-card__button--buy" data-pay-publication="${escapeHtml(safeProductId)}" ${canRenewMonthly ? "" : "disabled"}>${monthlyTiming.active ? (canRenewMonthly ? "Renovar ARS 2.000" : "Renovable en los últimos 7 días") : "Pagar ARS 2.000"}</button>` : ""}
+        ${monthly ? `<button type="button" class="ab-provider-product-card__button ab-provider-product-card__button--buy" data-pay-publication="${escapeHtml(safeProductId)}" ${canRenewMonthly ? "" : "disabled"}>${monthlyTiming.active ? "Renovar" : "Pagar publicación"}</button>` : ""}
         <button
           type="button"
           class="ab-provider-product-card__button ab-provider-product-card__button--ghost"
