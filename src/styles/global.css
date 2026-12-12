@@ -3540,6 +3540,44 @@ input[type="submit"] {
   width: 100%;
 }
 
+/* En las tiras operativas la foto no necesita una segunda caja: el divisor
+   bajo el encabezado ya organiza visualmente cada card. */
+:is(
+  #orders-list .ab-sale-summary-card,
+  #my-sold-products-list .ab-sale-summary-card,
+  #my-products-grid .ab-published-summary-card
+) .ab-provider-product-card__image {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* La profundidad proviene de la sombra, no de un marco rígido alrededor de
+   la card. El único divisor visible sigue siendo el del encabezado. */
+:is(
+  #orders-list .ab-sale-summary-card,
+  #my-sold-products-list .ab-sale-summary-card,
+  #my-products-grid .ab-published-summary-card
+) {
+  border: 0;
+  box-shadow:
+    0 8px 20px rgba(15, 23, 42, 0.09),
+    0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+:is(
+  #orders-list .ab-sale-summary-card,
+  #my-sold-products-list .ab-sale-summary-card,
+  #my-products-grid .ab-published-summary-card
+):hover {
+  border-color: transparent;
+  box-shadow:
+    0 13px 26px rgba(15, 23, 42, 0.13),
+    0 2px 4px rgba(15, 23, 42, 0.06);
+}
+
 @media (min-width: 560px) {
   :is(#my-sold-products-list, #orders-list) .ab-sale-summary-card {
     grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1.3fr);
