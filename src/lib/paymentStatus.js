@@ -124,7 +124,29 @@ const parsePaymentDetailTrace = (value) => {
   }, {});
 };
 
-export const mergeMercadoPagoPaymentDetail = (previousDetail, mercadoPagoStatusDetail) => {
+const getMercadoPagoProcessingFee = (paymentData, marketplaceFee) => {
+  const feeDetails = Array.isArray(paymentData?.fee_details) ? paymentData.fee_details : [];
+  const reportedFee = feeDetails.find((fee) =>
+    ["mercadopago_fee", "mp_fee"].includes(String(fee?.type ?? "").trim().toLowerCase()),
+  );
+  const reportedAmount = Number(reportedFee?.amount);
+  if (Number.isFinite(reportedAmount) && reportedAmount > 0) return reportedAmount;
+
+  // `net_received_amount` expresa lo que acredita MP al vendedor. Al descontar
+  // la comisión de AnuBorns ya conocida, la diferencia restante es el costo de MP.
+  const transactionAmount = Number(paymentData?.transaction_amount);
+  const netReceivedAmount = Number(paymentData?.transaction_details?.net_received_amount);
+  if (!Number.isFinite(transactionAmount) || !Number.isFinite(netReceivedAmount)) return null;
+
+  const calculatedAmount = transactionAmount - Number(marketplaceFee ?? 0) - netReceivedAmount;
+  return Number.isFinite(calculatedAmount) && calculatedAmount > 0 ? calculatedAmount : null;
+};
+
+export const mergeMercadoPagoPaymentDetail = (
+  previousDetail,
+  mercadoPagoStatusDetail,
+  paymentData = {},
+) => {
   const previous = cleanPaymentDetail(previousDetail);
   const statusDetail = cleanPaymentDetail(mercadoPagoStatusDetail);
 
@@ -138,16 +160,19 @@ export const mergeMercadoPagoPaymentDetail = (previousDetail, mercadoPagoStatusD
 
   if (!isPreferenceTrace) return statusDetail;
 
+  const marketplaceFee = Number(parsePaymentDetailTrace(previous).marketplace_fee ?? 0);
+  const mercadoPagoFee = getMercadoPagoProcessingFee(paymentData, marketplaceFee);
   const parts = previous
     .split("|")
     .map((part) => part.trim())
     .filter(Boolean)
-    .filter((part) => !part.startsWith("mp_status_detail:"));
+    .filter((part) => !part.startsWith("mp_status_detail:") && !part.startsWith("mp_fee:"));
 
+  if (mercadoPagoFee) parts.push(`mp_fee:${mercadoPagoFee}`);
   return [...parts, `mp_status_detail:${statusDetail}`].join("|");
 };
 
-export const getReadablePaymentDetail = (value) => {
+export const getReadablePaymentDetail = (value, { includeCommissionDetails = false } = {}) => {
   const detail = cleanPaymentDetail(value);
   if (!detail) return "";
 
@@ -159,12 +184,21 @@ export const getReadablePaymentDetail = (value) => {
   const statusDetail = cleanPaymentDetail(trace.mp_status_detail || detail);
   const statusLabel = PAYMENT_DETAIL_LABELS[statusDetail.toLowerCase()] ?? statusDetail;
   const marketplaceFee = Number(trace.marketplace_fee ?? 0);
+  const mercadoPagoFee = Number(trace.mp_fee ?? 0);
+  const formatAmount = (amount) => `$${amount.toLocaleString("es-AR")}`;
+  const commissions = [];
 
   if (trace.marketplace_fee && Number.isFinite(marketplaceFee) && marketplaceFee > 0) {
-    return `${statusLabel} · comisión marketplace enviada: $${marketplaceFee.toLocaleString("es-AR")}`;
+    commissions.push(`Comisión de AnuBorns: ${formatAmount(marketplaceFee)}`);
   }
 
-  return statusLabel;
+  if (trace.mp_fee && Number.isFinite(mercadoPagoFee) && mercadoPagoFee > 0) {
+    commissions.push(`Costo de Mercado Pago: ${formatAmount(mercadoPagoFee)}`);
+  }
+
+  return includeCommissionDetails && commissions.length > 0
+    ? `${statusLabel} · ${commissions.join(" · ")}`
+    : statusLabel;
 };
 
 export const isProductLockedByOrderStatus = (value) =>

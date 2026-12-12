@@ -753,7 +753,7 @@ const renderSoldProducts = (products) => {
   });
 
   const renderedCards = sortedSalesCards
-    .map((sale, index) => {
+    .map((sale) => {
       const card = document.createElement("article");
       const saleOrderId = String(sale.orderId || "").trim();
       const saleProductId = String(sale.productId || "").trim();
@@ -762,16 +762,12 @@ const renderSoldProducts = (products) => {
       const shippingCostLabel = shippingCost > 0
         ? `$${formatPrice(shippingCost)}`
         : "A cargo del vendedor";
-      const orderGroup = salesByOrder.get(getSaleOrderGroupKey(sale)) ?? [sale];
-      const sharedOrderItemCount = orderGroup.length;
-      const hasSharedSellerShipping = shippingRequested && sharedOrderItemCount > 1;
       const fulfillmentStatus = String(sale.fulfillmentStatus || (shippingRequested ? "requested" : "pickup_pending")).trim();
       const orderStatus = normalizePaymentStatus(sale.orderStatus || "approved");
       const paymentLabel = getPaymentStatusLabel(orderStatus);
       const dispatchable = isSaleDispatchable(orderStatus);
       const nextAction = dispatchable ? getNextFulfillmentAction(fulfillmentStatus, shippingRequested) : null;
       const isCompleted = !nextAction;
-      const isLatestSale = index === 0;
       const isPendingDispatch = Boolean(saleOrderId) && dispatchable && !isCompleted;
       const paymentModifier = orderStatus ? `ab-sale-card--payment-${orderStatus}` : "";
       card.className = `ab-provider-product-card ab-sales-product-card ab-sale-summary-card ${isPendingDispatch ? "ab-sale-card--pending" : ""} ${dispatchable ? "" : "ab-sale-card--payment-paused"} ${paymentModifier}`.trim();
@@ -782,18 +778,14 @@ const renderSoldProducts = (products) => {
       const safeSaleCurrency = escapeHtml(sale.currency || "ARS");
       const safeBuyerUserId = encodeURIComponent(String(sale.buyerUserId || "").trim());
       const safeNote = escapeHtml(sale.buyerNote || "");
-      const safePaymentDetail = escapeHtml(getReadablePaymentDetail(sale.paymentDetail || ""));
+      // Las comisiones son datos operativos del vendedor, nunca del comprador.
+      const safeSellerPaymentDetail = escapeHtml(
+        getReadablePaymentDetail(sale.paymentDetail || "", { includeCommissionDetails: true }),
+      );
       const safePaymentId = escapeHtml(sale.paymentId || "");
       const safeOrderId = escapeHtml(saleOrderId.slice(0, 8));
       const safeShippingAddress = escapeHtml([sale.shippingAddress, sale.shippingCity].filter(Boolean).join(", "));
       const safeShippingPhone = escapeHtml(sale.shippingPhone || "");
-      const statusBadge = !dispatchable
-        ? paymentLabel
-        : isPendingDispatch
-        ? isLatestSale
-          ? `Nueva venta · ${formatFulfillmentStatus(fulfillmentStatus, shippingRequested)}`
-          : formatFulfillmentStatus(fulfillmentStatus, shippingRequested)
-        : formatFulfillmentStatus(fulfillmentStatus, shippingRequested);
       const deliveryStatusLabel = !dispatchable
         ? orderStatus === "pending"
           ? "Esperando confirmación de pago"
@@ -819,10 +811,9 @@ const renderSoldProducts = (products) => {
           </div>
         </div>
         <div class="ab-sale-summary-card__status">
-          <p class="ab-provider-product-card__label"><span class="ab-card-status-highlight">${statusBadge}</span></p>
-          <p class="ab-provider-product-card__code">Orden ${safeOrderId || "N/A"}</p>
+          <p class="ab-provider-product-card__code">Venta #${safeOrderId || "N/A"}</p>
           <p class="ab-provider-product-card__description">Fecha: ${formatDate(sale.soldAt)}</p>
-          ${safePaymentDetail ? `<p class="ab-provider-product-card__description">Movimiento: ${safePaymentDetail}</p>` : ""}
+          <p class="ab-provider-product-card__description">Pago: <strong class="ab-card-status-highlight">${escapeHtml(paymentLabel)}</strong></p>
         </div>
         <ul class="ab-provider-product-card__details">
           ${
@@ -834,20 +825,7 @@ const renderSoldProducts = (products) => {
                 }</strong></li>`
               : ""
           }
-          ${safeNote ? `<li>Nota: <strong>${safeNote}</strong></li>` : ""}
-          ${safePaymentId ? `<li>Pago: <strong>${safePaymentId}</strong></li>` : ""}
-          ${
-            shippingRequested
-              ? `<li>Entrega: <strong class="ab-card-status-highlight">${escapeHtml(deliveryStatusLabel)}</strong></li>
-                 ${
-                   hasSharedSellerShipping
-                     ? `<li>Envío: <strong>${shippingCostLabel} · único de la venta</strong></li>`
-                     : `<li>Envío: <strong>${shippingCostLabel}</strong></li>`
-                 }
-                 <li>Dirección: <strong>${safeShippingAddress || "Sin dirección"}</strong></li>
-                 ${safeShippingPhone ? `<li>Teléfono: <strong>${safeShippingPhone}</strong></li>` : ""}`
-              : `<li>Entrega: <strong class="ab-card-status-highlight">${escapeHtml(deliveryStatusLabel)}</strong></li>`
-          }
+          <li>Entrega: <strong class="ab-card-status-highlight">${escapeHtml(deliveryStatusLabel)}</strong></li>
         </ul>
         <div class="ab-provider-product-card__actions ab-provider-product-card__actions--split">
           <button
@@ -888,7 +866,7 @@ const renderSoldProducts = (products) => {
             <p class="field"><strong>Estado de pago</strong>${escapeHtml(paymentLabel)}</p>
             <p class="field"><strong>Estado de entrega</strong>${escapeHtml(deliveryStatusLabel)}</p>
             <p class="field"><strong>Modalidad</strong>${shippingRequested ? "Envío a domicilio" : "Retiro coordinado"}</p>
-            ${safePaymentDetail ? `<p class="field"><strong>Movimiento</strong>${safePaymentDetail}</p>` : ""}
+            ${safeSellerPaymentDetail ? `<p class="field"><strong>Movimiento</strong>${safeSellerPaymentDetail}</p>` : ""}
             ${safePaymentId ? `<p class="field"><strong>Pago</strong>${safePaymentId}</p>` : ""}
             ${shippingRequested ? `<p class="field"><strong>Dirección</strong>${safeShippingAddress || "No informada"}</p>` : ""}
             ${safeShippingPhone ? `<p class="field"><strong>Teléfono</strong>${safeShippingPhone}</p>` : ""}

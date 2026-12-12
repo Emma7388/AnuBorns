@@ -85,7 +85,7 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 - `src/lib/productLocation.js`: normaliza Campana, Zárate, Lima y la cobertura conjunta de las tres ciudades.
 - `src/lib/shippingPreference.js`: interpreta retiro o envío como modalidades excluyentes. El retiro es el valor seguro por defecto y una publicación con envío requiere esa modalidad.
 - `src/lib/sellerShipping.js`: conserva la lectura correcta de envíos nuevos con costo cero y de importes históricos ya registrados.
-- `src/lib/paymentStatus.js`: normaliza estados de Mercado Pago y define qué estados bloquean producto, cuáles son visibles en ventas y cuáles permiten despacho.
+- `src/lib/paymentStatus.js`: normaliza estados de Mercado Pago, define qué estados bloquean producto, cuáles son visibles en ventas y cuáles permiten despacho; además conserva por separado la comisión de AnuBorns y el costo real de procesamiento informado por Mercado Pago para mostrarlo sólo al vendedor.
 - `src/lib/paymentMovement.js`: registra cambios reales de estado de pago en `audit_logs`.
 - `src/lib/serverRequest.js`: lectura JSON server-side con límite de bytes y errores controlados.
 - `src/lib/saleDispatches.js` y `src/lib/fulfillmentStatus.js`: estados de venta, retiro y entrega.

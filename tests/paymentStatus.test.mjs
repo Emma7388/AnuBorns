@@ -63,11 +63,35 @@ test("conserva la traza de split al registrar el detalle de Mercado Pago", () =>
   );
 });
 
-test("muestra un detalle legible sin exponer toda la traza tecnica", () => {
+test("el detalle de compra no expone comisiones al comprador", () => {
   assert.equal(
     getReadablePaymentDetail(
       "mp_preference|marketplace_fee:1|marketplace:omitted|oauth_seller:257559702|mp_status_detail:accredited",
     ),
-    "Acreditado · comisión marketplace enviada: $1",
+    "Acreditado",
+  );
+});
+
+test("guarda y muestra el costo real informado por Mercado Pago", () => {
+  const detail = mergeMercadoPagoPaymentDetail(
+    "mp_preference|marketplace_fee:18|marketplace:omitted|oauth_seller:257559702",
+    "accredited",
+    {
+      transaction_amount: 500,
+      transaction_details: { net_received_amount: 460.5 },
+    },
+  );
+
+  assert.equal(
+    detail,
+    "mp_preference|marketplace_fee:18|marketplace:omitted|oauth_seller:257559702|mp_fee:21.5|mp_status_detail:accredited",
+  );
+  assert.equal(
+    getReadablePaymentDetail(detail),
+    "Acreditado",
+  );
+  assert.equal(
+    getReadablePaymentDetail(detail, { includeCommissionDetails: true }),
+    "Acreditado · Comisión de AnuBorns: $18 · Costo de Mercado Pago: $21,5",
   );
 });

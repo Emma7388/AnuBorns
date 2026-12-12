@@ -253,7 +253,11 @@ export const POST = async ({ request }) => {
     // La reserva se hizo al crear la orden. Una aprobación tardía intenta
     // reservar nuevamente dentro del trigger transaccional de PostgreSQL.
 
-    const paymentDetail = mergeMercadoPagoPaymentDetail(order.payment_detail, paymentData?.status_detail);
+    const paymentDetail = mergeMercadoPagoPaymentDetail(
+      order.payment_detail,
+      paymentData?.status_detail,
+      paymentData,
+    );
     if (!hasProductConflict) {
       const { error: updateError } = await supabaseAdmin
         .from("orders")

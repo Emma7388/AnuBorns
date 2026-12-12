@@ -480,7 +480,7 @@ input[type="submit"] {
   border-bottom: 1px solid var(--color-border-subtle);
   background: transparent;
   color: var(--color-text);
-  font-size: clamp(1.35rem, 2.6vw, 2rem);
+  font-size: clamp(1.2rem, 2.15vw, 1.7rem);
   font-weight: 850;
   line-height: 1.12;
   text-align: left;
@@ -3475,6 +3475,71 @@ input[type="submit"] {
   width: 100%;
 }
 
+/* Mis ventas usa la misma tira compacta de Mis compras: deja la operación
+   inmediata visible y reserva datos personales, pago y comisiones al detalle. */
+#my-sold-products-list .ab-sale-summary-card {
+  gap: 8px 12px;
+  padding: 12px;
+  border: 1px solid rgba(22, 199, 132, 0.35);
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+  box-shadow: none;
+}
+
+#my-sold-products-list .ab-sale-summary-card:hover {
+  border-color: rgba(22, 199, 132, 0.62);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+#my-sold-products-list .ab-sale-summary-card .ab-category-product-heading {
+  align-self: stretch;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+#my-sold-products-list .ab-sale-summary-card h2 {
+  font-size: 1.15rem;
+}
+
+#my-sold-products-list .ab-sale-summary-card .ab-provider-product-card__price {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 1.55rem;
+}
+
+#my-sold-products-list .ab-sale-summary-card .ab-sale-summary-card__status,
+#my-sold-products-list .ab-sale-summary-card > .ab-provider-product-card__details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 3px;
+}
+
+#my-sold-products-list .ab-sale-summary-card__status > .ab-provider-product-card__description {
+  grid-area: auto;
+}
+
+#my-sold-products-list .ab-sale-summary-card :is(.ab-provider-product-card__code, .ab-provider-product-card__description) {
+  margin: 0;
+}
+
+#my-sold-products-list .ab-sale-summary-card .ab-provider-product-card__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+
+#my-sold-products-list .ab-sale-summary-card :is(
+  .ab-featured-products-detail,
+  .ab-provider-product-card__button
+) {
+  width: 100%;
+}
+
 @media (min-width: 560px) {
   :is(#my-sold-products-list, #orders-list) .ab-sale-summary-card {
     grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1.3fr);
@@ -3556,6 +3621,76 @@ input[type="submit"] {
   }
 
   #orders-list .ab-sale-summary-card .ab-provider-product-card__button img {
+    width: 15px;
+    height: 15px;
+  }
+
+  #my-sold-products-list .ab-sale-summary-card {
+    grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1.08fr) minmax(172px, 0.78fr);
+    grid-template-areas:
+      "image heading heading actions"
+      "image status details actions";
+    gap: 8px 12px;
+    padding: 10px;
+  }
+
+  #my-sold-products-list .ab-sale-summary-card .ab-provider-product-card__image {
+    height: 110px;
+  }
+
+  #my-sold-products-list .ab-sale-summary-card .ab-category-product-heading {
+    padding-bottom: 4px;
+  }
+
+  #my-sold-products-list .ab-sale-summary-card h2 {
+    font-size: 1.05rem;
+  }
+
+  #my-sold-products-list .ab-sale-summary-card .ab-provider-product-card__price {
+    font-size: 1.35rem;
+  }
+
+  #my-sold-products-list .ab-sale-summary-card :is(
+    .ab-provider-product-card__code,
+    .ab-provider-product-card__description,
+    .ab-provider-product-card__details
+  ) {
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+
+  #my-sold-products-list .ab-sale-summary-card :is(
+    .ab-sale-summary-card__status,
+    .ab-provider-product-card__details
+  ) {
+    gap: 1px;
+  }
+
+  #my-sold-products-list .ab-sale-summary-card .ab-provider-product-card__actions {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 34px;
+    align-content: center;
+    align-self: stretch;
+    gap: 6px;
+    margin: 0;
+  }
+
+  #my-sold-products-list .ab-sale-summary-card :is(
+    .ab-featured-products-detail,
+    .ab-provider-product-card__button
+  ) {
+    height: 34px;
+    min-height: 34px;
+    padding: 4px 7px;
+    font-size: 0.72rem;
+    gap: 3px;
+    white-space: nowrap;
+  }
+
+  #my-sold-products-list .ab-sale-summary-card :is(
+    .ab-featured-products-detail,
+    .ab-provider-product-card__button
+  ) img {
     width: 15px;
     height: 15px;
   }
