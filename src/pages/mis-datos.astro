@@ -3,9 +3,28 @@
 import MainLayout from "../layouts/MainLayout.astro";
 ---
 
-<MainLayout title="Mis datos">
-  <!-- Panel de perfil -->
-  <section class="ab-dark-panel ab-profile-data">
+<MainLayout title="Mi perfil">
+  <!-- Navegación lateral de cuenta: agrupa accesos que antes quedaban como CTAs sueltos. -->
+  <div class="ab-account-layout">
+    <aside class="ab-account-menu" aria-label="Secciones de mi cuenta">
+      <a class="ab-cta-button ab-profile-action ab-profile-action--edit ab-account-menu__link is-current" href="/mis-datos" aria-current="page" data-astro-reload>
+        <img src="/icons/detalle.svg" alt="" aria-hidden="true" />
+        <span>Mi perfil</span>
+      </a>
+      <a class="ab-cta-button ab-purchases-link ab-profile-action ab-profile-action--buy ab-account-menu__link" href="/mis-compras" data-astro-reload>
+        <img src="/icons/carrito.svg" alt="" aria-hidden="true" />
+        <span>Mis compras</span>
+        <span id="my-purchases-notification-dot" class="ab-purchase-notification-dot ab-is-hidden" aria-hidden="true"></span>
+      </a>
+      <a class="ab-cta-button ab-sales-link ab-profile-action ab-profile-action--sell ab-account-menu__link" href="/mis-ventas" data-astro-reload>
+        <img src="/icons/proveedor.svg" alt="" aria-hidden="true" />
+        <span>Mis ventas</span>
+        <span id="my-sales-notification-dot" class="ab-sales-notification-dot ab-is-hidden" aria-hidden="true"></span>
+      </a>
+    </aside>
+
+    <!-- Panel de perfil -->
+    <section class="ab-dark-panel ab-profile-data">
     <!-- Estado de carga -->
     <p class="ab-muted-text" id="profile-status">
       Cargando información del usuario...
@@ -18,21 +37,22 @@ import MainLayout from "../layouts/MainLayout.astro";
         <img id="profile-avatar" alt="Avatar" />
       </div>
       <span class="ab-form-label">Actualizar imagen de perfil</span>
-      <label class="ab-upload-button ab-profile-upload-button" for="avatar-upload">
-        <img src="/icons/buscar.svg" alt="" aria-hidden="true" />
-        <span>Seleccionar archivo</span>
-      </label>
+      <!-- Acciones compactas: archivo y edición comparten una única fila. -->
+      <div class="ab-profile-quick-actions">
+        <label class="ab-upload-button ab-profile-upload-button" for="avatar-upload">
+          <img src="/icons/buscar.svg" alt="" aria-hidden="true" />
+          <span>Seleccionar archivo</span>
+        </label>
+        <button type="button" class="ab-cta-button ab-profile-action ab-profile-action--edit" id="profile-edit-toggle">
+          <img src="/icons/detalle.svg" alt="" aria-hidden="true" />
+          <span>Editar perfil</span>
+        </button>
+      </div>
       <input id="avatar-upload" class="ab-upload-input" name="avatar-upload" type="file" accept="image/png,image/jpeg,image/webp" />
       <p class="ab-muted-text" id="avatar-feedback" aria-live="polite"></p>
     </form>
 
     <!-- CTA de edición -->
-    <div class="ab-actions">
-      <button type="button" class="ab-cta-button ab-profile-action ab-profile-action--edit" id="profile-edit-toggle">
-        <img src="/icons/detalle.svg" alt="" aria-hidden="true" />
-        <span>Editar perfil</span>
-      </button>
-    </div>
 
     <!-- Form de datos del perfil -->
     <form class="ab-form" id="profile-form" novalidate>
@@ -73,26 +93,14 @@ import MainLayout from "../layouts/MainLayout.astro";
     <!-- Resumen en tarjeta -->
     <div class="ab-profile-data__card" id="profile-card"></div>
 
-    <!-- Accesos a secciones relacionadas -->
-    <div class="ab-actions">
-      <a class="ab-cta-button ab-purchases-link ab-profile-action ab-profile-action--buy" href="/mis-compras">
-        <img src="/icons/carrito.svg" alt="" aria-hidden="true" />
-        <span>Ver mis compras</span>
-        <span id="my-purchases-notification-dot" class="ab-purchase-notification-dot ab-is-hidden" aria-hidden="true"></span>
-      </a>
-      <a class="ab-cta-button ab-sales-link ab-profile-action ab-profile-action--sell" href="/mis-ventas">
-        <img src="/icons/proveedor.svg" alt="" aria-hidden="true" />
-        <span>Ver mis ventas</span>
-        <span id="my-sales-notification-dot" class="ab-sales-notification-dot ab-is-hidden" aria-hidden="true"></span>
-      </a>
-    </div>
-  </section>
+    </section>
+  </div>
 </MainLayout>
 
 <style>
   #profile-status {
     margin-top: 0;
-    font-size: 12px;
+    font-size: 10px;
   }
 </style>
 

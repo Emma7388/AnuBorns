@@ -249,7 +249,7 @@ const renderCart = async () => {
     } else if (requiresProviderShipping) {
       shippingControlsHtml = `
         <p class="ab-muted-text">Modalidad: envío a domicilio a cargo del vendedor. Usa la dirección guardada en tu perfil.</p>
-        ${profileShippingReady ? "" : `<p class="ab-muted-text">Completá dirección y ciudad en Mis datos para continuar.</p>`}
+        ${profileShippingReady ? "" : `<p class="ab-muted-text">Completá dirección y ciudad en Mi perfil para continuar.</p>`}
       `;
     } else if (canRequestProviderShipping) {
       shippingControlsHtml = `
@@ -258,7 +258,7 @@ const renderCart = async () => {
           Solicitar envío a domicilio para ${safeGroupProvider}
         </label>
         <p class="ab-muted-text">El envío está a cargo del vendedor y usa la dirección guardada en tu perfil.</p>
-        ${profileShippingReady ? "" : `<p class="ab-muted-text">Completá dirección y ciudad en Mis datos para solicitar envío.</p>`}
+        ${profileShippingReady ? "" : `<p class="ab-muted-text">Completá dirección y ciudad en Mi perfil para solicitar envío.</p>`}
       `;
     }
     const section = document.createElement("section");
@@ -436,7 +436,7 @@ const initCartPage = () => {
         return;
       }
       if (!preference.address || !preference.city) {
-        feedback.textContent = "Completá dirección y ciudad en Mis datos para solicitar envío.";
+      feedback.textContent = "Completá dirección y ciudad en Mi perfil para solicitar envío.";
         return;
       }
     }

@@ -149,7 +149,7 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 - `src/pages/login.astro`: pantalla de acceso con `login.js`.
 - `src/pages/registro.astro`: pantalla de alta con `register.js`.
 - `src/pages/auth/callback.astro`: confirmación/verificación de cuenta con `auth-callback.js`.
-- `src/pages/mis-datos.astro`: perfil del usuario autenticado con edición y avatar (`profile.js`).
+- `src/pages/mis-datos.astro`: pantalla **Mi perfil**, con edición, avatar y navegación lateral hacia compras y ventas (`profile.js`).
 - `src/pages/mis-compras.astro`: historial de órdenes y accesos a proveedor público (`orders.js`).
 - `src/pages/mis-ventas.astro`: tablero de ventas + grilla de productos publicados (`mis-ventas.js`).
 - `src/pages/proveedor-publico/[userId].astro`: vidriera pública de productos por vendedor real (`products` en Supabase).

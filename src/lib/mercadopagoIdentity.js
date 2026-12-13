@@ -83,7 +83,7 @@ export const validateSellerMercadoPagoIdentity = async (supabaseAdmin, user) => 
     return {
       ok: false,
       status: 409,
-      error: `Los datos no coinciden con Mercado Pago: ${identity.mismatches.join(", ")}. Actualizá Mis datos y volvé a intentar.`,
+      error: `Los datos no coinciden con Mercado Pago: ${identity.mismatches.join(", ")}. Actualizá Mi perfil y volvé a intentar.`,
       mismatches: identity.mismatches,
       mpAccount: fetched.account,
     };

@@ -99,23 +99,97 @@
   }
 }
 
-/* Mis datos */
+/* Mi perfil: el menú reúne compras y ventas sin dejar accesos sueltos. */
+.ab-account-layout {
+  width: min(1180px, calc(100% - (var(--app-gutter) * 2)));
+  margin: 17px auto;
+  display: grid;
+  grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
+  gap: 15px;
+  align-items: start;
+}
+
+.ab-account-menu {
+  position: sticky;
+  top: calc(var(--header-height) + 16px);
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.ab-account-menu__link {
+  position: relative;
+  width: 100%;
+  min-height: 38px;
+  justify-content: flex-start;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+}
+
+.ab-account-menu .ab-profile-action img {
+  width: 17px;
+  height: 17px;
+  flex-basis: 17px;
+}
+
+.ab-account-menu .ab-profile-action--buy {
+  background: var(--action-primary);
+}
+
+.ab-account-menu .ab-profile-action--sell {
+  background: var(--action-success);
+}
+
+.ab-account-menu__link.is-current {
+  filter: brightness(1.06);
+  box-shadow: var(--button-elevated-shadow-hover);
+}
+
+.ab-account-layout .ab-profile-data {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 15px;
+}
+
 .ab-profile-data {
   max-width: 980px;
 }
 
-.ab-profile-data .ab-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 10px;
+@media (max-width: 1024px) {
+  .ab-account-layout .ab-profile-data {
+    padding: 12px;
+  }
 }
 
-.ab-profile-data .ab-actions .ab-profile-action {
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 12px;
-  gap: 6px;
-  line-height: 1.08;
+@media (max-width: 860px) {
+  .ab-account-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .ab-account-menu {
+    position: static;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ab-account-menu__link {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .ab-account-layout {
+    margin: 10px auto;
+  }
+
+  .ab-account-menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ab-account-layout .ab-profile-data {
+    padding: 10px;
+  }
 }
 
 .ab-profile-action img {
@@ -135,22 +209,54 @@
 }
 
 #avatar-form {
+  gap: 10px;
+  margin-top: 10px;
   justify-items: center;
   text-align: center;
 }
 
 .ab-profile-upload-button {
   justify-self: center;
-  min-height: 44px;
-  height: 44px;
-  padding: 8px 12px;
-  gap: 6px;
+  min-height: 38px;
+  height: 38px;
+  padding: 7px 10px;
+  gap: 5px;
+}
+
+/* Acciones principales del perfil en una fila para evitar altura vacía. */
+.ab-profile-quick-actions {
+  width: min(374px, 100%);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ab-profile-quick-actions .ab-profile-upload-button,
+.ab-profile-quick-actions .ab-profile-action {
+  width: 100%;
+  justify-self: stretch;
+  min-height: 38px;
+  height: 38px;
+  padding: 7px 8px;
+  gap: 3px;
+  font-size: 0.78rem;
+}
+
+.ab-profile-quick-actions .ab-profile-action--edit {
+  background: var(--action-secondary);
+}
+
+.ab-profile-quick-actions .ab-profile-action img,
+.ab-profile-data #profile-form .ab-profile-action img {
+  width: 17px;
+  height: 17px;
+  flex-basis: 17px;
 }
 
 .ab-profile-upload-button img {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
   object-fit: contain;
 }
 
@@ -172,15 +278,15 @@
 }
 
 .ab-profile-avatar {
-  width: 82px;
-  height: 82px;
+  width: 70px;
+  height: 70px;
   border-radius: 999px;
   border: 1px solid var(--glass-green-border);
   background: var(--glass-green-bg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin: 4px auto 0;
+  margin: 3px auto 0;
   overflow: hidden;
 }
 
@@ -196,11 +302,32 @@
 }
 
 .ab-profile-data__card {
-  margin-top: 16px;
+  margin-top: 14px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(162px, 1fr));
+  gap: 8px;
+  padding: 10px;
+}
+
+.ab-profile-data #profile-form {
   gap: 10px;
-  padding: var(--card-padding);
+  margin-top: 10px;
+}
+
+.ab-profile-data :is(#profile-form > label, .ab-form-label) {
+  font-size: 0.85rem;
+}
+
+.ab-profile-data #profile-form :is(input, textarea, select) {
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
+
+.ab-profile-data #profile-form .ab-profile-action--save {
+  min-height: 38px;
+  height: 38px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
 }
 
 .ab-highlight-field {
@@ -293,9 +420,9 @@ html.ab-profile-enter main {
 .ab-profile-data__row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--button-radius);
   background: var(--color-panel-tint);
@@ -306,9 +433,9 @@ html.ab-profile-enter main {
 }
 
 .ab-profile-data__icon {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -318,8 +445,8 @@ html.ab-profile-enter main {
 }
 
 .ab-profile-data__icon img {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   object-fit: contain;
 }
 
@@ -333,25 +460,26 @@ html.ab-profile-enter main {
 
 .ab-profile-data__label {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 800;
   line-height: 1.1;
 }
 
 .ab-profile-data__value {
+  font-size: 0.85rem;
   font-weight: 700;
   line-height: 1.18;
   overflow-wrap: anywhere;
 }
 
 .ab-profile-data__toggle {
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  min-height: 38px;
-  flex: 0 0 38px;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  flex: 0 0 32px;
   align-self: center;
-  padding: 8px;
+  padding: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -368,8 +496,8 @@ html.ab-profile-enter main {
 }
 
 .ab-profile-data__toggle img {
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   object-fit: contain;
 }
 
@@ -616,6 +744,46 @@ html.ab-profile-enter main {
   border-color: var(--color-link);
   background: rgba(22, 199, 132, 0.2);
   box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+/* El disparador del filtro es una acción, no un campo: conserva la elevación
+   y el gradiente del resto de botones principales. */
+.ab-location-filter__toggle {
+  border-color: var(--button-elevated-border);
+  background: var(--action-success);
+  color: #ffffff;
+  box-shadow: var(--button-elevated-shadow);
+  text-shadow: var(--button-elevated-text-shadow);
+}
+
+.ab-location-filter__toggle:hover,
+.ab-location-filter__toggle:focus-visible {
+  border-color: var(--button-elevated-border);
+  background: var(--action-success);
+  box-shadow: var(--button-elevated-shadow-hover);
+  filter: brightness(1.05);
+}
+
+.ab-location-filter__option {
+  border-color: var(--button-elevated-border);
+  background: var(--action-secondary);
+  color: #ffffff;
+  box-shadow: var(--button-elevated-shadow);
+  text-shadow: var(--button-elevated-text-shadow);
+}
+
+.ab-location-filter__option:hover,
+.ab-location-filter__option:focus-visible {
+  border-color: var(--button-elevated-border);
+  background: var(--action-secondary);
+  box-shadow: var(--button-elevated-shadow-hover);
+  filter: brightness(1.05);
+}
+
+.ab-location-filter__option.is-active {
+  border-color: var(--button-elevated-border);
+  background: var(--action-success);
+  box-shadow: var(--button-elevated-shadow);
 }
 
 .ab-provider-product-card__button:disabled,

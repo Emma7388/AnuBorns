@@ -88,7 +88,7 @@ Actualización local del 6 de diciembre de 2026: el contrato del repositorio pas
 - La advertencia `function_search_path_mutable` queda cerrada. No se modificaron filas de perfiles ni datos de autenticación.
 - La advertencia independiente sobre protección de contraseñas filtradas no describe una filtración: el control sólo puede activarse desde Auth en planes Supabase Pro o superiores; no tiene solución SQL en Free.
 
-- Los registros nuevos vuelven a enviar nombre y apellido como metadata de Auth, y guardar `Mis datos` vuelve a sincronizarlos sin borrar avatar ni otra metadata. El teléfono de contacto sigue en `public.profiles`: no debe copiarse a `auth.users.phone`, ya que esa columna corresponde a autenticación telefónica. Las cuentas históricas sin nombre visible requieren volver a guardar su perfil o sincronizarlas desde Administración después de desplegar este cambio.
+- Los registros nuevos vuelven a enviar nombre y apellido como metadata de Auth, y guardar `Mi perfil` vuelve a sincronizarlos sin borrar avatar ni otra metadata. El teléfono de contacto sigue en `public.profiles`: no debe copiarse a `auth.users.phone`, ya que esa columna corresponde a autenticación telefónica. Las cuentas históricas sin nombre visible requieren volver a guardar su perfil o sincronizarlas desde Administración después de desplegar este cambio.
 
 ### Evidencia real posterior al reinicio — 10 de octubre
 

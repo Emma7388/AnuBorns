@@ -29,6 +29,28 @@
   gap: 8px;
 }
 
+/* CTA del carrito vacío: misma superficie elevada que las acciones de compra. */
+.ab-cart-empty .ab-cta-button {
+  justify-self: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--button-elevated-border);
+  border-radius: var(--button-radius);
+  background: var(--action-primary);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 850;
+  text-shadow: var(--button-elevated-text-shadow);
+  box-shadow: var(--button-elevated-shadow);
+}
+
+.ab-cart-empty .ab-cta-button:hover,
+.ab-cart-empty .ab-cta-button:focus-visible {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: var(--button-elevated-shadow-hover);
+}
+
 .ab-cart-items {
   margin-top: 16px;
   display: grid;

@@ -73,7 +73,7 @@ const initMercadoPagoConnect = () => {
     setPublisherVisible(canSell);
     if (!canSell && status) {
       const fields = Array.isArray(payload?.identity_mismatches) ? payload.identity_mismatches.join(", ") : "datos personales";
-      status.textContent = `La cuenta no coincide en ${fields}. Actualizá Mis datos para que coincidan con Mercado Pago.`;
+      status.textContent = `La cuenta no coincide en ${fields}. Actualizá Mi perfil para que coincidan con Mercado Pago.`;
     }
   };
 

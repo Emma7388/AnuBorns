@@ -44,7 +44,7 @@ export const PATCH = async ({ request, params }) => {
   }
   if (parsed.data.delivery_methods?.includes("retiro")) {
     parsed.data.pickup_address = String(identity.profile?.address ?? "").trim() || null;
-    if (!parsed.data.pickup_address) return jsonResponse({ error: "Completá la dirección en Mis datos." }, 409);
+    if (!parsed.data.pickup_address) return jsonResponse({ error: "Completá la dirección en Mi perfil." }, 409);
   } else if (parsed.data.delivery_methods) {
     parsed.data.pickup_address = null;
   }

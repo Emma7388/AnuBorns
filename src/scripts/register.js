@@ -352,7 +352,7 @@ const handleRegisterSubmit = async (event) => {
       const userId = data.session.user.id;
       const { error: profileError } = await upsertUserProfile(userId, validation.values);
       if (profileError) {
-        feedback.textContent = "Cuenta creada, pero no se pudieron guardar tus datos. Ejecutá el SQL de perfiles y completalos en Mis datos.";
+        feedback.textContent = "Cuenta creada, pero no se pudieron guardar tus datos. Ejecutá el SQL de perfiles y completalos en Mi perfil.";
         isRegistrationComplete = true;
         return;
       }

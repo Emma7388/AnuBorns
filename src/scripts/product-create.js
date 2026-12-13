@@ -582,7 +582,7 @@ const initProductForm = () => {
       if (submitButton instanceof HTMLButtonElement) {
         submitButton.disabled = true;
       }
-      setFeedback("Completá teléfono, email y dirección en Mis datos para poder publicar.");
+      setFeedback("Completá teléfono, email y dirección en Mi perfil para poder publicar.");
       return;
     }
     activeSession = session;

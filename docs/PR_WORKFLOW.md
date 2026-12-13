@@ -46,9 +46,9 @@ Ejemplos:
 
 Según el tipo de cambio, validar al menos:
 
-- Auth: `/registro` -> confirmación -> `/auth/callback` -> `/mis-datos`.
+- Auth: `/registro` -> confirmación -> `/auth/callback` -> `/mis-datos` (Mi perfil).
 - Compra: `/comprar/productos/[categoria]` -> agregar al carrito -> `/carrito` -> `/finalizar-compra`.
-- Perfil: editar datos y avatar en `/mis-datos`.
+- Mi perfil: editar datos y avatar en `/mis-datos`.
 - Publicación: alta de producto en `/vender/productos` y visualización en `/mis-ventas`.
 - Órdenes: ver historial en `/mis-compras`.
 

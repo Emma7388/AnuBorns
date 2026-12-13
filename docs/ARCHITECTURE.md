@@ -48,6 +48,7 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 - `src/scripts/theme.js`: selector persistente de temas `light` y `dark`.
 - `src/components/DeferredListControls.astro`: controles de carga diferida y fechas; evita búsquedas sin fechas y permite ocultar encabezados repetidos.
 - `src/components/ConfirmationModal.astro`: estructura común de confirmación en carrito, checkout y ventas, conservando los identificadores de eventos.
+- `src/pages/mis-datos.astro`: superficie visible **Mi perfil**. Conserva la ruta estable para autenticación y retornos, y presenta el menú lateral de Perfil, Compras y Ventas con enlaces de recarga completa.
 - `ab-transaction-list` en `global.css`: presentación compartida de compras y ventas, independiente de las tarjetas compactas del catálogo.
 - Las cards de producto comparten `ab-provider-product-card__image`; en mobile el catálogo general mantiene un alto uniforme de 190px con `object-fit: contain`. `featured-products.css` usa 162px en destacados para conservar su escala reducida y oculta las flechas del carrusel en pantallas chicas.
 
