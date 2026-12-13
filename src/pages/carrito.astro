@@ -2,6 +2,14 @@
 // Página: carrito con listado y resumen.
 import MainLayout from "../layouts/MainLayout.astro";
 import ConfirmationModal from "../components/ConfirmationModal.astro";
+
+// Compatibilidad con enlaces anteriores: `from` no se usa en Carrito y se quita
+// para mantener una URL canónica, corta y sin parámetros de navegación sobrantes.
+if (Astro.url.searchParams.has("from")) {
+  const canonicalUrl = new URL(Astro.url);
+  canonicalUrl.searchParams.delete("from");
+  return Astro.redirect(`${canonicalUrl.pathname}${canonicalUrl.search}`, 302);
+}
 ---
 
 <MainLayout title="Carrito" backHref="/comprar">

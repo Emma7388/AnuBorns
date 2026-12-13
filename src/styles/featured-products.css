@@ -14,6 +14,32 @@
   padding-inline: clamp(10px, 2vw, 18px);
 }
 
+/* Destacados conserva el ancho del carrusel, pero reduce 15% su escala
+   vertical para que el bloque no domine la portada. */
+.ab-dark-panel.ab-featured-products-panel {
+  --product-card-button-height: 37px;
+  padding: 15px;
+  border: 0;
+}
+
+/* Firmas comparte el panel limpio, sin alterar el tamaño de su anuncio. */
+.ab-dark-panel.ab-advertising-panel {
+  border: 0;
+}
+
+.ab-featured-products-panel .ab-title-badge {
+  margin: 10px 0;
+  padding-bottom: 8px;
+  gap: 9px;
+  font-size: clamp(1.02rem, 1.83vw, 1.45rem);
+}
+
+.ab-featured-products-panel .ab-title-badge img {
+  width: 29px;
+  height: 29px;
+  flex-basis: 29px;
+}
+
 .ab-advertising-slots {
   width: 100%;
   min-height: 230px;
@@ -43,8 +69,8 @@
   position: relative;
   width: 100%;
   min-width: 0;
-  margin-top: 12px;
-  padding-inline: 42px;
+  margin-top: 10px;
+  padding-inline: 36px;
   overflow: hidden;
 }
 
@@ -89,7 +115,7 @@
   align-content: start;
   scroll-snap-align: center;
   scroll-snap-stop: always;
-  padding: 12px;
+  padding: 10px;
   /* El panel de destacados ya aporta profundidad; la card interna no repite marco. */
   border: 0;
   border-radius: 12px;
@@ -99,12 +125,12 @@
 
 .ab-featured-product-body {
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1.3fr);
+  grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1.3fr);
   grid-template-areas:
     "image heading heading"
     "image details description"
     "image actions actions";
-  gap: 6px 12px;
+  gap: 5px 10px;
   align-items: start;
   padding: 0;
   min-width: 0;
@@ -122,7 +148,7 @@
 .ab-featured-products-track .ab-provider-product-card__image {
   grid-area: image;
   width: 100%;
-  height: 140px;
+  height: 119px;
   min-height: 0;
   align-self: start;
   margin: 0;
@@ -141,7 +167,7 @@
   align-items: flex-start;
   justify-content: flex-end;
   flex: 0 0 auto;
-  gap: 12px;
+  gap: 10px;
   min-height: 0;
   margin: 0;
 }
@@ -152,6 +178,12 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+  gap: 3px;
+  font-size: 1.55rem;
+}
+
+.ab-featured-products-track .ab-provider-product-card__price span {
+  font-size: 0.58rem;
 }
 
 .ab-featured-products-track .ab-provider-product-card__label {
@@ -174,7 +206,7 @@
 .ab-featured-products-track .ab-provider-product-card__code {
   margin: 0 0 2px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 700;
 }
 
@@ -183,7 +215,7 @@
   margin: 0;
   padding: 0;
   color: var(--color-text);
-  font-size: 1.3rem;
+  font-size: 1.1rem;
   line-height: 1.2;
   text-align: left;
 }
@@ -192,7 +224,7 @@
   grid-area: description;
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   line-height: 1.35;
   text-align: left;
   overflow: hidden;
@@ -207,7 +239,7 @@
   max-height: none;
   padding-bottom: 0;
   overflow: visible;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   line-height: 1.35;
   gap: 2px;
 }
@@ -226,19 +258,19 @@
   display: flex;
   align-items: baseline;
   max-width: 100%;
-  margin-bottom: 10px;
-  padding: 0 0 8px;
+  margin-bottom: 8px;
+  padding: 0 0 7px;
   border-bottom: 1px solid var(--color-border-subtle);
   color: var(--color-text);
-  font-size: 1rem;
+  font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 .ab-featured-seller-link strong {
-  margin-left: 8px;
-  font-size: 1.35rem;
+  margin-left: 7px;
+  font-size: 1.15rem;
   font-weight: 900;
   line-height: 1.2;
 }
@@ -265,9 +297,9 @@
   grid-area: actions;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
   min-height: var(--product-card-button-height);
-  margin: 4px 0 0;
+  margin: 3px 0 0;
   padding: 0;
   align-self: start;
 }
@@ -280,13 +312,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 8px 10px;
+  gap: 3px;
+  padding: 7px 9px;
   border: 1px solid var(--button-elevated-border);
   border-radius: var(--button-radius);
   background: var(--action-secondary);
   color: #ffffff;
-  font-size: 0.92rem;
+  font-size: 0.8rem;
   font-weight: 850;
   line-height: 1.15;
   text-align: center;
@@ -301,8 +333,8 @@
 
 .ab-featured-products-detail img,
 .ab-featured-products-track .ab-provider-product-card__add img {
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
 }
@@ -324,15 +356,17 @@
   border: 1px solid var(--button-elevated-border);
   background: var(--action-primary);
   box-shadow: var(--button-elevated-shadow);
+  padding: 6px 7px;
+  font-size: 9px;
 }
 
 .ab-featured-products-nav {
   position: absolute;
   top: 50%;
   z-index: 2;
-  width: 32px;
-  height: 32px;
-  min-height: 32px;
+  width: 27px;
+  height: 27px;
+  min-height: 27px;
   padding: 0;
   border: 1px solid var(--color-border-soft);
   border-radius: 50%;
@@ -356,8 +390,8 @@
 
 .ab-featured-products-nav::before {
   content: "";
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-top: 2px solid currentColor;
   border-right: 2px solid currentColor;
   transform: translateX(-2px) rotate(45deg);
@@ -392,6 +426,10 @@
 }
 
 @media (max-width: 559px) {
+  .ab-dark-panel.ab-featured-products-panel {
+    padding: 10px;
+  }
+
   .ab-advertising-slots,
   .ab-advertising-slot {
     min-height: 180px;
@@ -420,16 +458,16 @@
 
   .ab-featured-products-track .ab-provider-product-card__image {
     width: 100%;
-    height: 190px;
-    min-height: 190px;
-    max-height: 190px;
+    height: 162px;
+    min-height: 162px;
+    max-height: 162px;
     display: block;
     box-sizing: border-box;
     object-fit: contain;
   }
 
   .ab-featured-products-track .ab-provider-product-card__price {
-    font-size: 1.45rem;
+    font-size: 1.23rem;
   }
 
   .ab-featured-products-actions {
@@ -439,12 +477,12 @@
 
 @media (pointer: coarse) {
   .ab-featured-products-carousel {
-    padding-inline: 48px;
+    padding-inline: 41px;
   }
 
   .ab-featured-products-nav {
-    width: 44px;
-    height: 44px;
+    width: 37px;
+    height: 37px;
   }
 }
 

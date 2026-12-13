@@ -80,6 +80,18 @@
   --card-border: 1px solid var(--color-border-soft);
   --card-shadow: none;
   --card-hover-shadow: 0 12px 24px var(--color-shadow);
+  --card-depth-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.14),
+    0 3px 8px rgba(15, 23, 42, 0.07);
+  --card-depth-hover-shadow:
+    0 16px 34px rgba(15, 23, 42, 0.18),
+    0 4px 10px rgba(15, 23, 42, 0.09);
+  --card-subtle-shadow:
+    0 8px 20px rgba(15, 23, 42, 0.09),
+    0 1px 2px rgba(15, 23, 42, 0.05);
+  --card-subtle-hover-shadow:
+    0 12px 26px rgba(15, 23, 42, 0.13),
+    0 2px 4px rgba(15, 23, 42, 0.06);
   --card-image-radius: 8px;
   --product-card-width: 190px;
   --product-card-height: 376px;
@@ -1354,6 +1366,12 @@ input[type="submit"] {
   max-width: 980px;
 }
 
+/* Los paneles que contienen cards elevadas no duplican un marco exterior.
+   Incluye ambos historiales: compras y ventas comparten `ab-orders-panel`. */
+.ab-dark-panel:is(.ab-list-panel, .ab-profile-data, .ab-cart-panel, .ab-orders-panel) {
+  border: 0;
+}
+
 :is(
   .category-card,
   .ab-provider-product-card,
@@ -1388,6 +1406,17 @@ input[type="submit"] {
   .ab-service-card
 ):hover {
   box-shadow: var(--card-hover-shadow);
+}
+
+/* Las filas internas de Mis datos conservan sus separadores porque son campos. */
+.ab-profile-data__card {
+  border: 0;
+  box-shadow: var(--card-depth-shadow);
+}
+
+.ab-profile-data__card:hover {
+  border-color: transparent;
+  box-shadow: var(--card-depth-hover-shadow);
 }
 
 :is(
@@ -1686,16 +1715,12 @@ input[type="submit"] {
    elevación separa grupos sin sumar otro borde alrededor de cada uno. */
 .ab-seller-rows > .ab-order-card {
   border: 0;
-  box-shadow:
-    0 12px 28px rgba(15, 23, 42, 0.14),
-    0 3px 8px rgba(15, 23, 42, 0.07);
+  box-shadow: var(--card-depth-shadow);
 }
 
 .ab-seller-rows > .ab-order-card:hover {
   border-color: transparent;
-  box-shadow:
-    0 16px 34px rgba(15, 23, 42, 0.18),
-    0 4px 10px rgba(15, 23, 42, 0.09);
+  box-shadow: var(--card-depth-hover-shadow);
 }
 
 .ab-search-inline {
@@ -3498,25 +3523,23 @@ input[type="submit"] {
 #orders-list .ab-sale-summary-card {
   gap: 8px 12px;
   padding: 12px;
-  border: 1px solid rgba(22, 199, 132, 0.35);
+  border: 0;
   border-radius: 12px;
   background: var(--color-surface-alt);
-  box-shadow: none;
+  box-shadow: var(--card-depth-shadow);
 }
 
 #orders-list .ab-sale-summary-card:hover {
-  border-color: rgba(22, 199, 132, 0.62);
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  border-color: transparent;
+  box-shadow: var(--card-depth-hover-shadow);
 }
 
 #orders-list .ab-order-product-card--cancelled {
-  border-color: rgba(148, 163, 184, 0.48);
   opacity: 0.72;
 }
 
 #orders-list .ab-order-product-card--cancelled:hover {
-  border-color: rgba(148, 163, 184, 0.76);
-  box-shadow: none;
+  box-shadow: var(--card-depth-hover-shadow);
 }
 
 #orders-list .ab-sale-summary-card .ab-category-product-heading {
@@ -3594,15 +3617,15 @@ input[type="submit"] {
 #my-sold-products-list .ab-sale-summary-card {
   gap: 8px 12px;
   padding: 12px;
-  border: 1px solid rgba(22, 199, 132, 0.35);
+  border: 0;
   border-radius: 12px;
   background: var(--color-surface-alt);
-  box-shadow: none;
+  box-shadow: var(--card-depth-shadow);
 }
 
 #my-sold-products-list .ab-sale-summary-card:hover {
-  border-color: rgba(22, 199, 132, 0.62);
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  border-color: transparent;
+  box-shadow: var(--card-depth-hover-shadow);
 }
 
 #my-sold-products-list .ab-sale-summary-card .ab-category-product-heading {
@@ -3888,15 +3911,15 @@ input[type="submit"] {
   height: auto;
   min-height: 0;
   padding: 12px;
-  border: 1px solid rgba(22, 199, 132, 0.35);
+  border: 0;
   border-radius: 12px;
   background: var(--color-surface-alt);
-  box-shadow: none;
+  box-shadow: var(--card-depth-shadow);
 }
 
 #my-products-grid .ab-published-summary-card:hover {
-  border-color: rgba(22, 199, 132, 0.62);
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  border-color: transparent;
+  box-shadow: var(--card-depth-hover-shadow);
 }
 
 #my-products-grid .ab-published-summary-card .ab-category-product-heading {
@@ -4052,9 +4075,7 @@ input[type="submit"] {
   #my-products-grid .ab-published-summary-card
 ) {
   border: 0;
-  box-shadow:
-    0 8px 20px rgba(15, 23, 42, 0.09),
-    0 1px 2px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--card-subtle-shadow);
 }
 
 :is(
@@ -4063,9 +4084,7 @@ input[type="submit"] {
   #my-products-grid .ab-published-summary-card
 ):hover {
   border-color: transparent;
-  box-shadow:
-    0 13px 26px rgba(15, 23, 42, 0.13),
-    0 2px 4px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--card-subtle-hover-shadow);
 }
 
 /* En el catálogo y perfil público, la card del producto vive dentro de la

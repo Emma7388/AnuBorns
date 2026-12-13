@@ -1,10 +1,11 @@
 ---
 // Componente: header con auth, carrito y modal de logout.
-import { getCurrentInternalPath, withReturnPath } from "../lib/internalNavigation.js";
+import { getCurrentInternalPath } from "../lib/internalNavigation.js";
 
 const { title = "", autoHide = false } = Astro.props;
 const currentPath = getCurrentInternalPath(Astro.url);
-const cartHref = withReturnPath("/carrito", currentPath);
+// El carrito es un destino principal: no necesita conservar un `from` en la URL.
+const cartHref = "/carrito";
 const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
 ---
 
@@ -239,26 +240,14 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
 .ab-header-page-title :global(h1)::after {
   content: "";
   position: absolute;
-  right: 8px;
-  bottom: 0;
-  width: min(80%, 210px);
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(72, 186, 161, 0.18), #53c6ad 30%, #16866e 100%);
-  box-shadow: 0 3px 9px rgba(34, 148, 120, 0.28);
-}
-
-.ab-header-page-title :global(h1)::before {
-  content: "";
-  position: absolute;
-  left: 7px;
-  bottom: 0;
-  z-index: 1;
-  width: 16px;
-  height: 4px;
-  border-radius: 999px;
-  background: #f5bd2e;
-  box-shadow: 0 2px 7px rgba(245, 189, 46, 0.34);
+  left: 50%;
+  bottom: 1px;
+  width: clamp(72px, 52%, 168px);
+  height: 5px;
+  border-radius: 55% 45% 62% 38% / 50% 44% 56% 50%;
+  background: linear-gradient(90deg, #87e3d0 0%, #42c5a9 38%, #16866e 100%);
+  box-shadow: 0 3px 10px rgba(34, 148, 120, 0.3);
+  transform: translateX(-50%) rotate(-1deg);
 }
 
 .logo {
@@ -743,9 +732,10 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
   }
 
   .ab-header-page-title :global(h1)::after {
-    right: 50%;
-    transform: translateX(50%);
-    width: min(72%, 220px);
+    left: 50%;
+    right: auto;
+    width: clamp(72px, 52%, 168px);
+    transform: translateX(-50%) rotate(-1deg);
   }
 
   .nav {

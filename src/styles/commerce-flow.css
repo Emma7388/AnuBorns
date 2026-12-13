@@ -1,5 +1,4 @@
 /* Carrito */
-.ab-cart-item,
 .ab-checkout-item,
 .ab-checkout-shipping {
   border: var(--card-border);
@@ -10,14 +9,9 @@
   -webkit-backdrop-filter: blur(12px);
 }
 
-.ab-cart-item:hover,
 .ab-checkout-item:hover,
 .ab-checkout-shipping:hover {
   border-color: rgba(22, 199, 132, 0.45);
-}
-
-.ab-cart-item:hover {
-  box-shadow: var(--card-hover-shadow);
 }
 
 .ab-cart-item__image,
@@ -45,9 +39,14 @@
   display: grid;
   gap: 10px;
   padding: 12px;
-  border: 1px solid var(--color-border-soft);
+  border: 0;
   border-radius: 12px;
   background: var(--color-panel-tint);
+  box-shadow: var(--card-depth-shadow);
+}
+
+.ab-cart-provider-group:hover {
+  box-shadow: var(--card-depth-hover-shadow);
 }
 
 .ab-cart-provider-group__header {
@@ -56,7 +55,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 0 10px;
-  border-bottom: 2px solid rgba(22, 199, 132, 0.32);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .ab-cart-provider-group__header h2,
@@ -101,14 +100,24 @@
   grid-template-columns: 90px 1fr auto;
   gap: 16px;
   padding: var(--card-padding);
+  border: 0;
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  box-shadow: var(--card-subtle-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.ab-cart-item:hover {
+  box-shadow: var(--card-subtle-hover-shadow);
 }
 
 .ab-cart-item__image {
   width: 90px;
   height: 90px;
   object-fit: cover;
-  border: 1px solid var(--color-border-soft);
-  background: var(--color-surface-alt);
+  border: 0;
+  background: transparent;
   cursor: zoom-in;
 }
 

@@ -1,6 +1,6 @@
 # Guía de arquitectura
 
-Actualizado el 7 de diciembre de 2026.
+Actualizado el 13 de diciembre de 2026.
 
 AnuBorns es una aplicación Astro 7 desplegada en Vercel. Supabase provee autenticación, base de datos y almacenamiento; Mercado Pago procesa cobros de productos por medio de OAuth por vendedor.
 
@@ -49,7 +49,7 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 - `src/components/DeferredListControls.astro`: controles de carga diferida y fechas; evita búsquedas sin fechas y permite ocultar encabezados repetidos.
 - `src/components/ConfirmationModal.astro`: estructura común de confirmación en carrito, checkout y ventas, conservando los identificadores de eventos.
 - `ab-transaction-list` en `global.css`: presentación compartida de compras y ventas, independiente de las tarjetas compactas del catálogo.
-- Las cards de producto comparten `ab-provider-product-card__image`; en mobile se mantiene un alto uniforme de 190px con `object-fit: contain`. `featured-products.css` usa la misma medida y oculta las flechas del carrusel en pantallas chicas.
+- Las cards de producto comparten `ab-provider-product-card__image`; en mobile el catálogo general mantiene un alto uniforme de 190px con `object-fit: contain`. `featured-products.css` usa 162px en destacados para conservar su escala reducida y oculta las flechas del carrusel en pantallas chicas.
 
 ### Datos y lógica
 
@@ -107,9 +107,17 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 4. `mis-ventas` permite administrar productos publicados y despachos.
 5. El perfil público de vendedor se genera desde productos y perfiles reales de Supabase.
 
+## Convención visual
+
+Las cards comerciales usan una sola capa visual: los paneles y cards principales
+no acumulan bordes verdes, sino que se separan por superficie y profundidad. Las
+variables `--card-depth-*` y `--card-subtle-*` centralizan las sombras aplicadas
+en catálogo, compras, ventas, perfil y carrito. Los bordes internos se reservan
+para separar datos relacionados, encabezados o campos de formulario.
+
 ## Navegación
 
-Las pantallas de detalle preservan la ruta de origen mediante el parámetro interno `from`. `MainLayout` valida que sea una ruta local antes de usarla. Las rutas antiguas de funciones retiradas redirigen a una pantalla vigente, sin mostrar contenido ni formularios obsoletos.
+Las pantallas de detalle preservan la ruta de origen mediante el parámetro interno `from`. `MainLayout` valida que sea una ruta local antes de usarla. El carrito es un destino canónico: no conserva ese parámetro y normaliza enlaces históricos con `from` a `/carrito`. Las rutas antiguas de funciones retiradas redirigen a una pantalla vigente, sin mostrar contenido ni formularios obsoletos.
 
 Las entradas y enlaces internos de `/admin` usan recarga completa de forma deliberada. Así cada superficie vuelve a enlazar sus referencias DOM y revalida sesión, suspensión y rol en el servidor, evitando conservar controles o datos de una visita administrativa anterior. La navegación pública mantiene las transiciones de Astro.
 
