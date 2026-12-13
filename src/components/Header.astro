@@ -719,11 +719,10 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
     text-align: center;
     text-align-last: center;
     padding: 0 3px 6px;
-    font-size: clamp(1.22rem, 5.3vw, 1.78rem);
-    line-height: 1.02;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: clamp(1.08rem, 4.8vw, 1.5rem);
+    line-height: 1.08;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .ab-header-page-title :global(h1 span) {
@@ -781,12 +780,25 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
 }
 
 @media (max-width: 420px) {
+  :global(:root) {
+    --header-height: 72px;
+  }
+
+  .header {
+    --header-block-padding: 5px;
+    min-height: 72px;
+    padding-block: 5px 3px;
+  }
+
   .header-inner {
     column-gap: 4px;
+    row-gap: 1px;
+    padding-inline: 6px;
   }
 
   .logo {
-    width: calc(var(--header-height) - var(--header-block-padding) - var(--header-block-padding));
+    width: 48px;
+    height: 48px;
   }
 
   .logo img {
@@ -795,8 +807,8 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
   }
 
   .ab-header-page-title :global(h1) {
-    padding: 0 2px 6px;
-    font-size: clamp(1.1rem, 4.1vw, 1.45rem);
+    padding: 0 2px 5px;
+    font-size: clamp(1rem, 4vw, 1.2rem);
   }
 
   .nav-login,
@@ -806,9 +818,74 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
     justify-content: center;
     text-align: center;
   }
+
+  .nav,
+  .nav-auth,
+  .nav-auth--guest,
+  .nav-auth--user {
+    gap: 4px;
+  }
+
+  .theme-toggle,
+  .nav-cart {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+
+  .theme-toggle__icons {
+    width: 20px;
+    height: 20px;
+  }
+
+  .nav-cart img,
+  .nav-login img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .nav-cart span {
+    top: -3px;
+    right: -3px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    font-size: 8px;
+  }
+
+  .nav-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .nav-profile {
+    min-width: 38px;
+  }
+
+  .nav-user--plain {
+    max-width: 40px;
+    font-size: 6px;
+  }
+
+  .nav-login--icon {
+    width: 36px;
+    height: 34px;
+  }
+
+  .nav-login--icon span {
+    font-size: 6px;
+  }
 }
 
 @media (max-width: 380px) {
+  :global(:root) {
+    --header-height: 68px;
+  }
+
+  .header {
+    min-height: 68px;
+  }
+
   .brand-row,
   .nav,
   .nav-auth,
@@ -823,7 +900,8 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
   }
 
   .logo {
-    width: calc(var(--header-height) - var(--header-block-padding) - var(--header-block-padding));
+    width: 44px;
+    height: 44px;
   }
 
   .logo img {
@@ -833,23 +911,25 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
 
   .nav-cart,
   .theme-toggle {
-    width: 40px;
-    height: 40px;
-    min-height: 40px;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
   }
 
   .nav-login--icon {
-    width: 42px;
-    height: 40px;
+    width: 34px;
+    height: 32px;
   }
 
+  .theme-toggle__icons,
+  .nav-cart img,
   .nav-login img {
-    width: 21px;
-    height: 21px;
+    width: 18px;
+    height: 18px;
   }
 
   .nav-login--icon span {
-    font-size: 7px;
+    font-size: 6px;
   }
 }
 </style>

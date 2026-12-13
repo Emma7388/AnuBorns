@@ -1,9 +1,9 @@
-/* Tema global: claro u oscuro. */
+/* Tema global: oscuro por defecto, con preferencia explícita persistida. */
 import { readStorageValue, writeStorageValue } from "../lib/browserStorage.js";
 const THEME_STORAGE_KEY = "ab_theme";
 const THEMES = ["light", "dark"];
 
-const normalizeTheme = (theme) => (THEMES.includes(theme) ? theme : "light");
+const normalizeTheme = (theme) => (THEMES.includes(theme) ? theme : "dark");
 
 const getCurrentTheme = () => {
   return normalizeTheme(document.documentElement.dataset.theme);

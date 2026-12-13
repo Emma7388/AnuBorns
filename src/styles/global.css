@@ -4118,3 +4118,262 @@ input[type="submit"] {
   background: transparent;
   box-shadow: none;
 }
+
+/* En teléfonos el catálogo conserva la lectura en tira: la regla general de
+   cards móviles usa una foto alta y apila cada dato, pero acá vuelve demasiado
+   extensa una publicación dentro de la tarjeta del vendedor. */
+@media (max-width: 559px) {
+  /* El catálogo contiene tres grillas anidadas (vendedor, listado y producto).
+     Cada una debe poder encogerse: de otro modo una descripción o un nombre
+     largo fija su ancho mínimo y expulsa la card del panel. */
+  .ab-list-panel,
+  .ab-seller-rows,
+  .ab-seller-rows > .ab-order-card,
+  .ab-card-row.ab-catalog-products-list,
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .ab-list-panel {
+    overflow-x: clip;
+  }
+
+  .ab-seller-rows {
+    padding-inline: 0;
+  }
+
+  .ab-seller-rows > .ab-order-card,
+  .ab-seller-rows > .ab-order-card > .ab-order-card__header,
+  .ab-seller-rows .ab-category-seller-heading,
+  .ab-seller-rows .ab-category-seller-heading > * {
+    min-width: 0;
+  }
+
+  /* El encabezado del vendedor se apila sólo en teléfono: conserva el nombre
+     completo dentro de la tarjeta sin pedir ancho extra a la grilla. */
+  .ab-dark-panel.ab-list-panel .ab-seller-rows .ab-category-seller-heading {
+    display: grid;
+    gap: 1px;
+    align-items: start;
+  }
+
+  .ab-dark-panel.ab-list-panel .ab-seller-rows .ab-category-seller-heading .ab-order-card__label {
+    font-size: 0.78rem;
+  }
+
+  .ab-dark-panel.ab-list-panel .ab-seller-rows .ab-category-seller-heading .ab-order-card__seller-name {
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    font-size: 1.05rem;
+    line-height: 1.15;
+  }
+
+  .ab-seller-rows > .ab-order-card {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 1fr);
+    grid-template-areas:
+      "image heading"
+      "description description"
+      "details details"
+      "actions actions";
+    gap: 5px 10px;
+    align-items: start;
+    align-content: start;
+    padding: 8px;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-provider-product-card__image {
+    grid-area: image;
+    width: 86px;
+    height: 86px;
+    min-height: 86px;
+    max-height: 86px;
+    margin: 0;
+    align-self: start;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-category-product-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 3px;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) h2 {
+    font-size: 0.96rem;
+    line-height: 1.15;
+    hyphens: none;
+    overflow-wrap: break-word;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-provider-product-card__price {
+    font-size: 1.28rem;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-provider-product-card__meta {
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) :is(.ab-provider-product-card__description, .ab-provider-product-card__details) {
+    font-size: 0.71rem;
+    line-height: 1.22;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-provider-product-card__description {
+    grid-area: description;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-provider-product-card__details {
+    grid-area: details;
+    display: grid;
+    gap: 2px;
+    margin: 0;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-provider-product-card__details li {
+    display: block;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-provider-product-card__details strong {
+    display: inline;
+    margin-left: 3px;
+    hyphens: none;
+    overflow-wrap: break-word;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-provider-product-card__actions {
+    grid-area: actions;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 2px;
+    min-height: 32px;
+    width: 100%;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-provider-product-card__actions > :is(a, button) {
+    min-height: 32px;
+    padding: 5px;
+    font-size: 0.6rem;
+  }
+
+  .ab-card-row.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-provider-product-card__actions img {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/* Escala tipográfica móvil compartida. Los títulos conservan jerarquía sin
+   obligar una sola línea: primero bajan de tamaño y, sólo si hace falta,
+   continúan en una segunda línea dentro de su propio contenedor. */
+@media (max-width: 559px) {
+  :root {
+    --ab-mobile-title-xl: clamp(1.22rem, 6vw, 1.52rem);
+    --ab-mobile-title-lg: clamp(1.05rem, 5.25vw, 1.25rem);
+    --ab-mobile-title-md: clamp(0.94rem, 4.5vw, 1.08rem);
+    --ab-mobile-body: clamp(0.78rem, 3.7vw, 0.9rem);
+    --ab-mobile-label: clamp(0.7rem, 3.3vw, 0.8rem);
+  }
+
+  main :is(h1, h2, h3) {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  main h1 {
+    font-size: var(--ab-mobile-title-xl);
+    line-height: 1.12;
+  }
+
+  main h2 {
+    font-size: var(--ab-mobile-title-lg);
+    line-height: 1.16;
+  }
+
+  main h3 {
+    font-size: var(--ab-mobile-title-md);
+    line-height: 1.2;
+  }
+
+  .ab-title-badge {
+    gap: 7px;
+    margin-block: 9px;
+    padding-bottom: 7px;
+    font-size: var(--ab-mobile-title-lg);
+    line-height: 1.12;
+  }
+
+  .ab-title-badge img {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+  }
+
+  .ab-title-badge span {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ab-muted-text,
+  .ab-eyebrow {
+    font-size: var(--ab-mobile-body);
+    line-height: 1.35;
+  }
+
+  .ab-featured-products-panel .ab-title-badge {
+    font-size: var(--ab-mobile-title-lg);
+  }
+
+  .ab-cart-provider-group__header h2,
+  .ab-cart-item__title,
+  .ab-checkout-total,
+  .ab-cart-summary__total {
+    font-size: var(--ab-mobile-title-md);
+    overflow-wrap: anywhere;
+  }
+
+  .ab-cart-provider-group__header p,
+  .ab-cart-item__details,
+  .ab-checkout-item small,
+  .ab-cart-toast__message {
+    font-size: var(--ab-mobile-body);
+  }
+
+  .ab-product-live-preview__meta {
+    min-width: 0;
+    font-size: var(--ab-mobile-label);
+  }
+
+  .ab-product-live-preview__meta strong {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ab-product-success__preview-heading {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  .ab-product-success__preview-heading p {
+    font-size: var(--ab-mobile-title-md);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ab-product-success__preview ul,
+  .ab-product-live-preview ul {
+    font-size: var(--ab-mobile-body);
+  }
+}

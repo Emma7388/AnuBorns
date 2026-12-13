@@ -141,8 +141,25 @@
 }
 
 .ab-account-menu__link.is-current {
-  filter: brightness(1.06);
-  box-shadow: var(--button-elevated-shadow-hover);
+  filter: brightness(0.94);
+  transform: translateY(1px);
+  box-shadow:
+    0 0 0 2px var(--color-focus-ring),
+    inset 0 3px 8px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 3px rgba(15, 23, 42, 0.18);
+}
+
+/* El estado activo no debe volver a elevarse al pasar el cursor. */
+.ab-account-menu .ab-account-menu__link.is-current:hover,
+.ab-account-menu .ab-account-menu__link.is-current:focus-visible {
+  filter: brightness(0.94);
+  transform: translateY(1px);
+  box-shadow:
+    0 0 0 2px var(--color-focus-ring),
+    inset 0 3px 8px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 1px 3px rgba(15, 23, 42, 0.18);
 }
 
 .ab-account-layout .ab-profile-data {
@@ -191,7 +208,23 @@
   }
 
   .ab-account-menu {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .ab-account-menu__link {
+    min-height: 38px;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 4px;
+    font-size: 0.66rem;
+    white-space: nowrap;
+  }
+
+  .ab-account-menu .ab-profile-action img {
+    width: 15px;
+    height: 15px;
+    flex-basis: 15px;
   }
 
   .ab-account-layout .ab-profile-data {
