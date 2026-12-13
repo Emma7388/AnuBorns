@@ -1,6 +1,7 @@
 /* Construye y navega el carrusel de productos destacados sin interpolar datos externos inseguros. */
 import { formatProductLocation } from "../lib/productLocation.js";
 import { supabase } from "../lib/supabaseClient.js";
+import { getPublicProductHref } from "../lib/publicProductRoute.js";
 
 const formatPrice = (value) => {
   const safe = Number(value ?? 0);
@@ -25,7 +26,7 @@ const withReturnPath = (destination) => {
 const getProductHref = (item) => {
   const sellerUserId = String(item?.sellerUserId ?? "").trim();
   const productId = String(item?.productId ?? "").trim();
-  if (productId) return withReturnPath(`/producto/${encodeURIComponent(productId)}`);
+  if (productId) return getPublicProductHref(productId);
   if (sellerUserId) return withReturnPath(`/proveedor-publico/${encodeURIComponent(sellerUserId)}`);
   return "#";
 };
@@ -88,7 +89,7 @@ const createSellerLink = (sellerUserId) => {
 const createDetailLink = (productId) => {
   const detailLink = document.createElement("a");
   detailLink.className = "ab-featured-products-detail";
-  detailLink.href = productId ? withReturnPath(`/producto/${encodeURIComponent(productId)}`) : "#";
+  detailLink.href = getPublicProductHref(productId);
   detailLink.innerHTML = '<img src="/icons/detalle.svg" alt="" aria-hidden="true" /><span>Detalle</span>';
   if (!productId) detailLink.setAttribute("aria-disabled", "true");
   return detailLink;

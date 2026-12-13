@@ -3,12 +3,12 @@
 export const prerender = false;
 
 import MainLayout from "../../layouts/MainLayout.astro";
-import { getCurrentInternalPath, withReturnPath } from "../../lib/internalNavigation.js";
 import TitleBadge from "../../components/TitleBadge.astro";
 import { categories as categoryCatalog } from "../../data/categories.js";
 import { filterAvailableProducts } from "../../lib/soldProducts.js";
 import { getSupabaseAdmin } from "../../lib/supabaseServer.js";
 import { formatProductLocation } from "../../lib/productLocation.js";
+import { getPublicProductHref } from "../../lib/publicProductRoute.js";
 
 const { userId } = Astro.params;
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
@@ -80,10 +80,7 @@ const formatDelivery = (value) => {
 };
 const serializeDelivery = (value) =>
   Array.isArray(value) ? value.map((item) => String(item ?? "").trim().toLowerCase()).filter(Boolean).join(",") : "";
-const getProductHref = (product) => {
-  const productId = String(product?.id ?? "").trim();
-  return productId ? withReturnPath(`/producto/${encodeURIComponent(productId)}`, getCurrentInternalPath(Astro.url)) : "#";
-};
+const getProductHref = (product) => getPublicProductHref(product?.id);
 const shortId = (value) => {
   const raw = String(value ?? "").replace(/-/g, "");
   return raw ? raw.slice(0, 6).toUpperCase() : "N/A";

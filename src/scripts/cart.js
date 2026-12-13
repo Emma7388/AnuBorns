@@ -1,7 +1,7 @@
 /* Interfaz del carrito: render, acciones y navegación. */
 import { supabase } from "../lib/supabaseClient";
 import { getCart, removeFromCart, updateQuantity } from "../lib/cart";
-import { getCurrentInternalPath, withReturnPath } from "../lib/internalNavigation.js";
+import { getPublicProductHref } from "../lib/publicProductRoute.js";
 import { fetchUserProfile } from "../lib/userProfile";
 import {
   clearUnavailableProviderShippingPreferences,
@@ -298,9 +298,7 @@ const renderCart = async () => {
           : "A retirar";
       const safeSelectedDelivery = escapeHtml(selectedDelivery);
       const productId = String(item.product_id ?? "").trim();
-      const productHref = productId
-        ? withReturnPath(`/producto/${encodeURIComponent(productId)}`, getCurrentInternalPath(window.location))
-        : "";
+      const productHref = getPublicProductHref(productId);
 
       const row = document.createElement("article");
       row.className = "ab-cart-item";

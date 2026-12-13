@@ -207,6 +207,8 @@ import { ALL_PRODUCT_LOCATIONS, PRODUCT_LOCATION_OPTIONS } from "../../lib/produ
           <ul>
             <li>Ubicación: <strong id="product-preview-location">Sin elegir</strong></li>
             <li>Entrega: <strong id="product-preview-delivery">Sin elegir</strong></li>
+            <li>Stock: <strong id="product-preview-stock">0</strong></li>
+            <li>Publicación: <strong id="product-preview-publication">Permanente · comisión Anuborns 1,5% por venta</strong></li>
           </ul>
           </aside>
         </div>
@@ -214,8 +216,25 @@ import { ALL_PRODUCT_LOCATIONS, PRODUCT_LOCATION_OPTIONS } from "../../lib/produ
     </div>
 
     <div class="ab-product-success ab-is-hidden" id="product-success" aria-live="polite">
-      <h2 id="product-success-title">Felicitaciones, tu producto se ha publicado.</h2>
-      <p id="product-success-copy">La publicación ya está disponible para compradores.</p>
+      <div class="ab-product-success__message">
+        <h2 id="product-success-title">Felicitaciones, tu producto se ha publicado.</h2>
+        <p id="product-success-copy">La publicación ya está disponible para compradores.</p>
+      </div>
+      <article class="ab-product-success__preview" aria-label="Resumen de la publicación">
+        <img id="product-success-preview-image" src="/logo2.svg" alt="" />
+        <div class="ab-product-success__preview-heading">
+          <h3 id="product-success-preview-title">Nombre del producto</h3>
+          <p id="product-success-preview-price">$0 ARS</p>
+        </div>
+        <p class="ab-product-success__preview-description" id="product-success-preview-description">Sin descripción.</p>
+        <ul>
+          <li>Categoría: <strong id="product-success-preview-category">Sin categoría</strong></li>
+          <li>Ubicación: <strong id="product-success-preview-location">Sin elegir</strong></li>
+          <li>Entrega: <strong id="product-success-preview-delivery">Sin elegir</strong></li>
+          <li>Stock: <strong id="product-success-preview-stock">0</strong></li>
+          <li>Publicación: <strong id="product-success-preview-publication">Permanente · comisión Anuborns 1,5% por venta</strong></li>
+        </ul>
+      </article>
       <div class="ab-product-success__actions">
         <button type="button" class="ab-provider-product-card__button ab-provider-product-card__button--buy" id="product-new">
           Publicar otro producto

@@ -90,7 +90,8 @@
   scroll-snap-align: center;
   scroll-snap-stop: always;
   padding: 12px;
-  border: 1px solid rgba(22, 199, 132, 0.35);
+  /* El panel de destacados ya aporta profundidad; la card interna no repite marco. */
+  border: 0;
   border-radius: 12px;
   background: var(--color-surface-alt);
   box-shadow: none;
@@ -114,8 +115,8 @@
 }
 
 .ab-featured-products-track > .ab-provider-product-card:hover {
-  border-color: rgba(22, 199, 132, 0.62);
-  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .ab-featured-products-track .ab-provider-product-card__image {

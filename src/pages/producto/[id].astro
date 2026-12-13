@@ -8,12 +8,22 @@ import { getSoldProductIds } from "../../lib/soldProducts.js";
 import { getSupabaseAdmin } from "../../lib/supabaseServer.js";
 import { getCurrentInternalPath, withReturnPath } from "../../lib/internalNavigation.js";
 import { formatProductLocation } from "../../lib/productLocation.js";
+import { isPublicProductId } from "../../lib/publicProductRoute.js";
 
 const { id } = Astro.params;
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 
-const safeId = encodeURIComponent(String(id ?? "").trim());
+const productId = String(id ?? "").trim();
+const safeId = isPublicProductId(productId) ? encodeURIComponent(productId) : "";
+
+// Los enlaces antiguos pueden traer `from`; ya no se necesita para volver y se
+// elimina en servidor para que la URL visible y copiable sea la canónica.
+if (Astro.url.searchParams.has("from")) {
+  const canonicalUrl = new URL(Astro.url);
+  canonicalUrl.searchParams.delete("from");
+  return Astro.redirect(`${canonicalUrl.pathname}${canonicalUrl.search}`, 302);
+}
 
 const fetchJson = async (url) => {
   const response = await fetch(url, {
@@ -141,6 +151,14 @@ const shortId = (value) => {
 </script>
 
 <style>
+  /* El detalle conserva volumen por sombra, sin encadenar marcos visuales. */
+  .ab-provider-products-panel {
+    border: 0;
+    box-shadow:
+      0 8px 20px rgba(15, 23, 42, 0.09),
+      0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+
   .ab-provider-product-card--detail {
     margin: 0 auto;
     width: min(100%, 760px);
@@ -149,12 +167,20 @@ const shortId = (value) => {
     min-height: 0;
     overflow: visible;
     padding: 12px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .ab-provider-product-card--detail .ab-provider-product-card__image {
     height: min(320px, 42dvh);
     min-height: 220px;
     flex-basis: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .ab-provider-product-card--detail h2 {
@@ -235,6 +261,11 @@ const shortId = (value) => {
 
   .ab-provider-product-card--detail .ab-provider-product-card__price {
     margin-left: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
     font-size: clamp(1.25rem, 5.5vw, 1.75rem);
   }
 

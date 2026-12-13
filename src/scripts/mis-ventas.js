@@ -8,6 +8,7 @@ import { purchaseDetailStyles } from "../lib/purchaseDetailStyles.js";
 import { formatProductLocation } from "../lib/productLocation.js";
 import { formatPublicationRemaining, getMonthlyPublicationTiming } from "../lib/publicationTiming.js";
 import { writeStorageValue } from "../lib/browserStorage.js";
+import { getPublicProductHref } from "../lib/publicProductRoute.js";
 
 /* Referencias DOM. */
 let soldProductsList = document.getElementById("my-sold-products-list");
@@ -413,11 +414,7 @@ const escapeHtml = (value) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 
-const getProductDetailHref = (productId) => {
-  const safeProductId = String(productId ?? "").trim();
-  const from = `${window.location.pathname}${window.location.search}`;
-  return safeProductId ? `/producto/${encodeURIComponent(safeProductId)}?from=${encodeURIComponent(from)}` : "#";
-};
+const getProductDetailHref = (productId) => getPublicProductHref(productId);
 
 const getPublicProfileHref = (userId) => {
   const safeUserId = String(userId ?? "").trim();

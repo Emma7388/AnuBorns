@@ -43,6 +43,8 @@ let previewTitle = document.getElementById("product-preview-title");
 let previewDescription = document.getElementById("product-preview-description");
 let previewLocation = document.getElementById("product-preview-location");
 let previewDelivery = document.getElementById("product-preview-delivery");
+let previewStock = document.getElementById("product-preview-stock");
+let previewPublication = document.getElementById("product-preview-publication");
 let progressSteps = Array.from(document.querySelectorAll("[data-product-step]"));
 let stepPanels = Array.from(document.querySelectorAll("[data-product-panel]"));
 let nextButtons = Array.from(document.querySelectorAll("[data-product-next]"));
@@ -51,6 +53,15 @@ let successPanel = document.getElementById("product-success");
 let newProductButton = document.getElementById("product-new");
 let successTitle = document.getElementById("product-success-title");
 let successCopy = document.getElementById("product-success-copy");
+let successPreviewImage = document.getElementById("product-success-preview-image");
+let successPreviewTitle = document.getElementById("product-success-preview-title");
+let successPreviewPrice = document.getElementById("product-success-preview-price");
+let successPreviewDescription = document.getElementById("product-success-preview-description");
+let successPreviewCategory = document.getElementById("product-success-preview-category");
+let successPreviewLocation = document.getElementById("product-success-preview-location");
+let successPreviewDelivery = document.getElementById("product-success-preview-delivery");
+let successPreviewStock = document.getElementById("product-success-preview-stock");
+let successPreviewPublication = document.getElementById("product-success-preview-publication");
 let categoryDocumentClickBound = false;
 let editingProductId = "";
 let existingImageUrl = "";
@@ -136,6 +147,8 @@ const bindFormElements = () => {
   previewDescription = document.getElementById("product-preview-description");
   previewLocation = document.getElementById("product-preview-location");
   previewDelivery = document.getElementById("product-preview-delivery");
+  previewStock = document.getElementById("product-preview-stock");
+  previewPublication = document.getElementById("product-preview-publication");
   progressSteps = Array.from(document.querySelectorAll("[data-product-step]"));
   stepPanels = Array.from(document.querySelectorAll("[data-product-panel]"));
   nextButtons = Array.from(document.querySelectorAll("[data-product-next]"));
@@ -144,6 +157,15 @@ const bindFormElements = () => {
   newProductButton = document.getElementById("product-new");
   successTitle = document.getElementById("product-success-title");
   successCopy = document.getElementById("product-success-copy");
+  successPreviewImage = document.getElementById("product-success-preview-image");
+  successPreviewTitle = document.getElementById("product-success-preview-title");
+  successPreviewPrice = document.getElementById("product-success-preview-price");
+  successPreviewDescription = document.getElementById("product-success-preview-description");
+  successPreviewCategory = document.getElementById("product-success-preview-category");
+  successPreviewLocation = document.getElementById("product-success-preview-location");
+  successPreviewDelivery = document.getElementById("product-success-preview-delivery");
+  successPreviewStock = document.getElementById("product-success-preview-stock");
+  successPreviewPublication = document.getElementById("product-success-preview-publication");
 };
 
 /* Carga categorías desde Supabase. */
@@ -387,6 +409,13 @@ const getCategoryName = () => {
 
 const getDeliveryLabel = () => {
   return hasShippingSelected() ? "Envío" : "Retiro en domicilio";
+};
+
+/* Esta información es visible sólo durante la publicación del vendedor. */
+const getPublicationLabel = () => {
+  return publicationTypeInput?.value === "monthly"
+    ? "Mensual · ARS 2.000 por 30 días"
+    : "Permanente · comisión Anuborns 1,5% por venta";
 };
 
 /* Restablece la única elección opcional: ofrecer envío. */
@@ -762,10 +791,25 @@ const updatePublisherUi = () => {
   }
   if (previewLocation) previewLocation.textContent = formatProductLocation(location, "Sin elegir");
   if (previewDelivery) previewDelivery.textContent = getDeliveryLabel();
+  if (previewStock) previewStock.textContent = String(parseStock(stockInput?.value) || 0);
+  if (previewPublication) previewPublication.textContent = getPublicationLabel();
   if (previewImage && !hasImage) previewImage.src = existingImageUrl || "/logo2.svg";
 };
 
-const showSuccessState = () => {
+/* Conserva el resumen cargado antes de limpiar el formulario. */
+const showSuccessState = (product) => {
+  if (successPreviewImage) {
+    successPreviewImage.src = product.imageUrl || "/logo2.svg";
+    successPreviewImage.alt = product.title || "Imagen del producto publicado";
+  }
+  if (successPreviewTitle) successPreviewTitle.textContent = product.title || "Nombre del producto";
+  if (successPreviewPrice) successPreviewPrice.textContent = product.price || "$0 ARS";
+  if (successPreviewDescription) successPreviewDescription.textContent = product.description || "Sin descripción.";
+  if (successPreviewCategory) successPreviewCategory.textContent = product.category || "Sin categoría";
+  if (successPreviewLocation) successPreviewLocation.textContent = product.location || "Sin elegir";
+  if (successPreviewDelivery) successPreviewDelivery.textContent = product.delivery || "Sin elegir";
+  if (successPreviewStock) successPreviewStock.textContent = String(product.stock || 0);
+  if (successPreviewPublication) successPreviewPublication.textContent = product.publication || getPublicationLabel();
   if (form) form.classList.add("ab-is-hidden");
   if (successPanel) successPanel.classList.remove("ab-is-hidden");
   progressSteps.forEach((_, index) => {
@@ -919,6 +963,18 @@ const submitProduct = async () => {
       return;
     }
 
+    const publishedProduct = {
+      title: normalizeProductTitle(title),
+      description,
+      price: formatPrice(price),
+      category: getCategoryName(),
+      location: formatProductLocation(location, "Sin elegir"),
+      delivery: hasShippingSelected() ? "Envío" : "Retiro en domicilio",
+      stock,
+      publication: getPublicationLabel(),
+      imageUrl: imageUrls[0] || existingImageUrl || previewImage?.src || "/logo2.svg",
+    };
+
     /* Reinicio de interfaz luego de publicar. */
     form.reset();
     clearPreviews();
@@ -929,7 +985,7 @@ const submitProduct = async () => {
     setFeedback("");
     if (successTitle) successTitle.textContent = editingProductId ? "Cambios guardados." : "Felicitaciones, tu producto se ha publicado.";
     if (successCopy) successCopy.textContent = editingProductId ? "La publicación quedó actualizada." : "La publicación ya está disponible para compradores.";
-    showSuccessState();
+    showSuccessState(publishedProduct);
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
     setFeedback(error instanceof Error ? error.message : "No se pudo publicar el producto.");
