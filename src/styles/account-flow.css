@@ -152,6 +152,13 @@
   padding: 15px;
 }
 
+.ab-account-layout .ab-orders-panel {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+
 .ab-profile-data {
   max-width: 980px;
 }

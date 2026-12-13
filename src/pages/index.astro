@@ -137,7 +137,70 @@ import MainLayout from "../layouts/MainLayout.astro";
     box-shadow: var(--button-elevated-shadow-hover);
   }
 
+  /* Tablet: mantiene la composición centrada sin que el desplazamiento del
+     escritorio acerque el logo al header. */
+  @media (max-width: 900px) {
+    :global(main[data-ab-pathname="/"]) {
+      padding-block: 18px;
+    }
+
+    .hero {
+      transform: translateY(-40px);
+    }
+
+    .hero-content {
+      width: min(300px, 100%);
+      gap: 18px;
+    }
+
+    .hero-logo-wrap {
+      width: clamp(220px, 40vw, 260px);
+    }
+
+    .hero-buttons .ab-cta-button {
+      width: clamp(125px, 20vw, 145px);
+      min-height: 40px;
+      font-size: 1.1rem;
+    }
+  }
+
+  /* Móvil: conserva los dos accesos lado a lado y evita que queden pegados
+     al header o al borde inferior. */
+  @media (max-width: 560px) {
+    :global(main[data-ab-pathname="/"]) {
+      padding-block: 14px;
+    }
+
+    .hero {
+      transform: translateY(-24px);
+    }
+
+    .hero-content {
+      width: min(290px, 100%);
+      gap: 16px;
+    }
+
+    .hero-logo-wrap {
+      width: clamp(190px, 55vw, 220px);
+    }
+
+    .hero-tagline {
+      margin-top: -6px;
+      font-size: 0.65rem;
+    }
+
+    .hero-buttons .ab-cta-button {
+      width: clamp(120px, 34vw, 135px);
+      min-height: 38px;
+      font-size: 1rem;
+    }
+  }
+
   @media (max-width: 420px) {
+    .hero {
+      transform: translateY(-18px);
+    }
+
     .hero-logo-wrap {
       width: clamp(190px, 61vw, 230px);
     }

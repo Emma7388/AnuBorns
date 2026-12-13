@@ -15,6 +15,22 @@
   box-sizing: border-box;
 }
 
+/* Resguardo responsive transversal: evita que recursos o controles nativos
+   fuerzen scroll horizontal cuando el contenido llega desde datos dinámicos. */
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
 /* VARIABLES */
 :root {
   --font-base: "Montserrat", system-ui, -apple-system, sans-serif;
@@ -226,6 +242,7 @@ h3 {
   text-align: center;
 }
 main {
+  min-width: 0;
   padding: 16px var(--app-gutter) calc(var(--footer-height) + 20px);
   flex: 1;
 }

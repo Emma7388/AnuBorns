@@ -3,11 +3,14 @@
 import MainLayout from "../layouts/MainLayout.astro";
 import ConfirmationModal from "../components/ConfirmationModal.astro";
 import DeferredListControls from "../components/DeferredListControls.astro";
+import AccountNavigation from "../components/AccountNavigation.astro";
 ---
 
 <MainLayout title="Mis ventas" backHref="/mis-datos">
-  <!-- Panel principal -->
-  <section class="ab-dark-panel ab-orders-panel ab-sales-preview">
+  <div class="ab-account-layout">
+    <AccountNavigation active="sales" />
+    <!-- Panel principal -->
+    <section class="ab-dark-panel ab-orders-panel ab-sales-preview">
     <div class="ab-sales-section-heading">
       <h2>Pagos pendientes en Mercado Pago</h2>
     </div>
@@ -36,7 +39,8 @@ import DeferredListControls from "../components/DeferredListControls.astro";
       <p>Todavía no publicaste productos.</p>
     </div>
 
-  </section>
+    </section>
+  </div>
 
   <!-- Modal de confirmación para borrar producto publicado -->
   <ConfirmationModal

@@ -1,27 +1,13 @@
 ---
 // Página: perfil del usuario.
 import MainLayout from "../layouts/MainLayout.astro";
+import AccountNavigation from "../components/AccountNavigation.astro";
 ---
 
 <MainLayout title="Mi perfil">
   <!-- Navegación lateral de cuenta: agrupa accesos que antes quedaban como CTAs sueltos. -->
   <div class="ab-account-layout">
-    <aside class="ab-account-menu" aria-label="Secciones de mi cuenta">
-      <a class="ab-cta-button ab-profile-action ab-profile-action--edit ab-account-menu__link is-current" href="/mis-datos" aria-current="page" data-astro-reload>
-        <img src="/icons/detalle.svg" alt="" aria-hidden="true" />
-        <span>Mi perfil</span>
-      </a>
-      <a class="ab-cta-button ab-purchases-link ab-profile-action ab-profile-action--buy ab-account-menu__link" href="/mis-compras" data-astro-reload>
-        <img src="/icons/carrito.svg" alt="" aria-hidden="true" />
-        <span>Mis compras</span>
-        <span id="my-purchases-notification-dot" class="ab-purchase-notification-dot ab-is-hidden" aria-hidden="true"></span>
-      </a>
-      <a class="ab-cta-button ab-sales-link ab-profile-action ab-profile-action--sell ab-account-menu__link" href="/mis-ventas" data-astro-reload>
-        <img src="/icons/proveedor.svg" alt="" aria-hidden="true" />
-        <span>Mis ventas</span>
-        <span id="my-sales-notification-dot" class="ab-sales-notification-dot ab-is-hidden" aria-hidden="true"></span>
-      </a>
-    </aside>
+    <AccountNavigation active="profile" showNotificationDots />
 
     <!-- Panel de perfil -->
     <section class="ab-dark-panel ab-profile-data">

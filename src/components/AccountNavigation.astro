@@ -1,0 +1,44 @@
+---
+// Navegación persistente de las tres superficies privadas de cuenta.
+const {
+  active = "profile",
+  showNotificationDots = false,
+} = Astro.props;
+
+const sections = [
+  { id: "profile", href: "/mis-datos", label: "Mi perfil", icon: "/icons/detalle.svg", tone: "edit" },
+  { id: "purchases", href: "/mis-compras", label: "Mis compras", icon: "/icons/carrito.svg", tone: "buy" },
+  { id: "sales", href: "/mis-ventas", label: "Mis ventas", icon: "/icons/proveedor.svg", tone: "sell" },
+];
+---
+
+<aside class="ab-account-menu" aria-label="Secciones de mi cuenta">
+  {sections.map((section) => {
+    const isCurrent = active === section.id;
+    return (
+      <a
+        class:list={[
+          "ab-cta-button",
+          "ab-profile-action",
+          `ab-profile-action--${section.tone}`,
+          "ab-account-menu__link",
+          isCurrent && "is-current",
+          section.id === "purchases" && "ab-purchases-link",
+          section.id === "sales" && "ab-sales-link",
+        ]}
+        href={section.href}
+        aria-current={isCurrent ? "page" : undefined}
+        data-astro-reload
+      >
+        <img src={section.icon} alt="" aria-hidden="true" />
+        <span>{section.label}</span>
+        {showNotificationDots && section.id === "purchases" && (
+          <span id="my-purchases-notification-dot" class="ab-purchase-notification-dot ab-is-hidden" aria-hidden="true"></span>
+        )}
+        {showNotificationDots && section.id === "sales" && (
+          <span id="my-sales-notification-dot" class="ab-sales-notification-dot ab-is-hidden" aria-hidden="true"></span>
+        )}
+      </a>
+    );
+  })}
+</aside>

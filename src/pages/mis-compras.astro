@@ -2,11 +2,14 @@
 // Página: historial de compras.
 import MainLayout from "../layouts/MainLayout.astro";
 import DeferredListControls from "../components/DeferredListControls.astro";
+import AccountNavigation from "../components/AccountNavigation.astro";
 ---
 
 <MainLayout title="Mis compras" backHref="/mis-datos">
-  <!-- Panel de historial -->
-  <section class="ab-dark-panel ab-orders-panel">
+  <div class="ab-account-layout">
+    <AccountNavigation active="purchases" />
+    <!-- Panel de historial -->
+    <section class="ab-dark-panel ab-orders-panel">
     <DeferredListControls idPrefix="orders" title="Mis compras" icon="/icons/compra.svg" tone="primary" showTitle={false}
       initialMessage="Elegí un rango de fechas o tocá Mostrar todos para consultar tus compras." />
     <!-- Estado de carga -->
@@ -16,7 +19,8 @@ import DeferredListControls from "../components/DeferredListControls.astro";
     </div>
     <!-- Lista renderizada por JS -->
     <div id="orders-list" class="ab-orders-list ab-transaction-list"></div>
-  </section>
+    </section>
+  </div>
 
 </MainLayout>
 
