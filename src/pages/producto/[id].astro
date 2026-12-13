@@ -103,20 +103,20 @@ const shortId = (value) => {
           loading="lazy"
           decoding="async"
         />
-        <div class="ab-provider-product-card__meta">
-          <div>
-            <p class="ab-provider-product-card__code">
-              {providerHref ? (
-                <a class="ab-product-detail-seller" href={providerHref}>{current.seller_name || "Proveedor"}</a>
-              ) : current.seller_name || "Proveedor"}
-            </p>
-            <p class="ab-provider-product-card__label">ID {shortId(current.id)}</p>
-          </div>
+        <div class="ab-product-detail-heading">
+          <h2>{current.title || "Producto sin título"}</h2>
           <p class="ab-provider-product-card__price">
             ${formatPrice(current.price)} <span>{current.currency || "ARS"}</span>
           </p>
         </div>
-        <h2>{current.title || "Producto sin título"}</h2>
+        <div class="ab-product-detail-seller-meta">
+          <p class="ab-provider-product-card__code">
+            Vendedor: {providerHref ? (
+              <a class="ab-product-detail-seller" href={providerHref}>{current.seller_name || "Proveedor"}</a>
+            ) : current.seller_name || "Proveedor"}
+          </p>
+          <p class="ab-provider-product-card__label">ID {shortId(current.id)}</p>
+        </div>
         <p class="ab-provider-product-card__description">{current.description || "Sin descripción."}</p>
         <ul class="ab-provider-product-card__details">
           <li>Fecha: <strong>{formatDate(current.created_at)}</strong></li>
@@ -183,7 +183,7 @@ const shortId = (value) => {
     -webkit-backdrop-filter: none;
   }
 
-  .ab-provider-product-card--detail h2 {
+  .ab-provider-product-card--detail .ab-product-detail-heading h2 {
     min-height: 0;
     max-height: none;
     display: block;
@@ -233,18 +233,32 @@ const shortId = (value) => {
     text-transform: none;
   }
 
-  .ab-provider-product-card--detail .ab-provider-product-card__meta {
+  .ab-provider-product-card--detail .ab-product-detail-heading {
+    display: flex;
     align-items: flex-start;
+    justify-content: space-between;
     gap: 16px;
-    margin-bottom: 4px;
+    min-width: 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--color-border-subtle);
   }
 
-  .ab-provider-product-card--detail .ab-provider-product-card__meta .ab-provider-product-card__code {
-    margin-top: 2px;
+  .ab-provider-product-card--detail .ab-product-detail-heading h2 {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ab-provider-product-card--detail .ab-product-detail-seller-meta {
+    display: grid;
+    gap: 2px;
+  }
+
+  .ab-provider-product-card--detail .ab-product-detail-seller-meta .ab-provider-product-card__code {
+    margin: 0;
     color: var(--color-text);
-    font-size: clamp(1.45rem, 7vw, 2.2rem);
-    font-weight: 900;
-    line-height: 1.08;
+    font-size: clamp(0.98rem, 3.8vw, 1.1rem);
+    font-weight: 800;
+    line-height: 1.25;
   }
 
   .ab-product-detail-seller {
@@ -294,8 +308,8 @@ const shortId = (value) => {
       display: grid;
       grid-template-columns: minmax(260px, 40%) minmax(0, 1fr);
       grid-template-areas:
-        "image meta"
-        "image title"
+        "image heading"
+        "image seller"
         "image description"
         "image details"
         "image actions";
@@ -312,8 +326,8 @@ const shortId = (value) => {
       margin: 0;
     }
 
-    .ab-provider-product-card--detail .ab-provider-product-card__meta {
-      grid-area: meta;
+    .ab-provider-product-card--detail .ab-product-detail-heading {
+      grid-area: heading;
       margin: 0;
     }
 
@@ -321,11 +335,14 @@ const shortId = (value) => {
       font-size: 1.9rem;
     }
 
-    .ab-provider-product-card--detail h2 {
-      grid-area: title;
+    .ab-provider-product-card--detail .ab-product-detail-heading h2 {
       margin: 0;
       align-self: start;
       font-size: 1.85rem;
+    }
+
+    .ab-provider-product-card--detail .ab-product-detail-seller-meta {
+      grid-area: seller;
     }
 
     .ab-provider-product-card--detail .ab-provider-product-card__description {
