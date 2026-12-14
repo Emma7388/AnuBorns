@@ -15,7 +15,7 @@ Estado consolidado al 24 de octubre de 2026. Esta lista traduce los veinte contr
 9. **Proteger cookies de sesión — no aplicable como cookie propia.** La app no crea `document.cookie`. Supabase Auth usa PKCE, refresco controlado y sesión persistente del SDK. Migrar a una cookie HttpOnly exigiría una arquitectura BFF completa y retirar todas las consultas Supabase del navegador; no se simula con una cookie parcial.
 10. **Hashear contraseñas — completo mediante Supabase Auth.** La aplicación nunca guarda ni procesa hashes de contraseña propios.
 11. **Rate limiting — completo y validado remotamente.** El contador distribuido es atómico, server-only y no guarda IPs en claro; el fallback en memoria es observable como degradación.
-12. **Protección contra bots — completo y configurado remotamente por confirmación del usuario.** Turnstile entrega `captchaToken` a Supabase en registro, login y recuperación, y la CSP sólo habilita el dominio oficial. Conservar una prueba controlada de los tres recorridos después de cada cambio de dominio o clave.
+12. **Protección contra bots — modal bajo demanda.** Turnstile se renderiza explícitamente sólo al confirmar registro, login o recuperación. El callback entrega `captchaToken` a Supabase Auth y cierra el modal; la CSP habilita únicamente el dominio oficial para script, frame y conexión.
 13. **Parametrizar consultas — completo.** Las consultas operativas usan el SDK de Supabase/RPC con parámetros; no concatenan SQL recibido del usuario.
 14. **Validar inputs — completo.** Hay validación cliente para experiencia y validación server-side para seguridad, límites de cuerpo y normalización.
 15. **Sanitizar contenido — completo.** Los valores externos usados en plantillas HTML se escapan; se corrigió el detalle de venta y una regresión inventaría todos los sinks `innerHTML`/`document.write` para impedir altas silenciosas.
@@ -31,9 +31,9 @@ Estado consolidado al 24 de octubre de 2026. Esta lista traduce los veinte contr
 
 `docs/supabase-avatar-storage-hardening.sql` fue ejecutado. La auditoría devolvió cuatro políticas `authenticated`, `unexpected_policies: 0`, límite `5242880`, MIME JPEG/PNG/WebP, 12 objetos existentes y cero objetos con extensión o profundidad inesperada.
 
-### 2. Cloudflare Turnstile con Supabase Auth — configurado
+### 2. Cloudflare Turnstile con Supabase Auth — modal bajo demanda
 
-El usuario confirmó la creación/configuración del widget, la site key pública en Vercel y la secret key en Supabase Auth. Después de cambios de dominio, clave o Auth se deben repetir registro, credenciales inválidas, ingreso correcto y recuperación.
+`PUBLIC_TURNSTILE_SITE_KEY` se configura en Vercel y la secret key correspondiente en Supabase Auth > protección CAPTCHA/Turnstile. El widget sólo aparece al enviar el formulario y desaparece solo con una verificación válida. Después de cambios de dominio o claves se deben probar registro, credenciales inválidas, ingreso correcto y recuperación.
 
 ### 3. Cifrado de tokens Mercado Pago — completado
 
@@ -55,7 +55,7 @@ La revisión final del Security Dashboard de Vercel informó **All recommended p
 
 ## Evidencia local
 
-- `tests/authBotProtection.test.mjs`: CAPTCHA y CSP.
+- `tests/authBotProtection.test.mjs`: CAPTCHA modal y CSP.
 - `tests/avatarStorageSql.test.mjs`: límites y políticas del bucket avatar.
 - `tests/mercadopagoTokenCrypto.test.mjs`: cifrado, integridad, compatibilidad de migración y clave inválida.
 - `tests/dynamicHtmlSafety.test.mjs`: inventario de sinks y escape del detalle de venta.

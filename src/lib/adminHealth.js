@@ -23,7 +23,7 @@ const REQUIRED_ENV = [
     key: "PUBLIC_TURNSTILE_SITE_KEY",
     area: "Seguridad",
     label: "Turnstile público",
-    detail: "Activa el desafío anti-bot en registro, ingreso y recuperación.",
+    detail: "Habilita la verificación modal antes de registro, ingreso y recuperación.",
     secret: false,
   },
   {

@@ -2,12 +2,12 @@
 // Página: login de usuario.
 import MainLayout from "../layouts/MainLayout.astro";
 import TitleBadge from "../components/TitleBadge.astro";
-import TurnstileWidget from "../components/TurnstileWidget.astro";
+import TurnstileModal from "../components/TurnstileModal.astro";
 const turnstileEnabled = Boolean(String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "").trim());
 ---
 
 <MainLayout title="Iniciar sesión">
-  <section class="ab-dark-panel">
+  <section class="ab-dark-panel ab-login-panel">
     <TitleBadge title="Ingresá a tu cuenta" icon="/icons/iniciarsesion.svg" tone="primary" />
 
     <form class="ab-form" id="login-form" method="post" data-turnstile-enabled={String(turnstileEnabled)}>
@@ -49,7 +49,6 @@ const turnstileEnabled = Boolean(String(import.meta.env.PUBLIC_TURNSTILE_SITE_KE
       <button class="ab-login-forgot" type="button" id="forgot-password">
         ¿Olvidaste tu contraseña?
       </button>
-      <TurnstileWidget action="login" />
       <div class="ab-actions">
         <button type="submit" class="ab-cta-button" id="login-submit">
           <img src="/icons/iniciarsesion.svg" alt="" aria-hidden="true" />
@@ -63,9 +62,15 @@ const turnstileEnabled = Boolean(String(import.meta.env.PUBLIC_TURNSTILE_SITE_KE
       <p id="login-feedback" class="ab-muted-text" aria-live="polite"></p>
     </form>
   </section>
+  <TurnstileModal />
 </MainLayout>
 
 <style>
+  :global(.ab-login-panel) {
+    border: 0;
+    box-shadow: var(--card-depth-shadow);
+  }
+
   .ab-login-forgot {
     width: fit-content;
     margin-top: -4px;
@@ -98,6 +103,87 @@ const turnstileEnabled = Boolean(String(import.meta.env.PUBLIC_TURNSTILE_SITE_KE
     color: var(--color-text-muted);
     font-size: 0.9rem;
     line-height: 1.35;
+  }
+
+  @media (max-width: 559px) {
+    :global(.ab-login-panel) {
+      /* Escala compacta del login móvil: 85 % del panel original, sin
+         afectar los formularios de registro ni las pantallas grandes. */
+      width: 85%;
+      margin-block: 8px;
+      padding: 7px;
+    }
+
+    :global(.ab-login-panel .ab-form) {
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    :global(.ab-login-panel .ab-title-badge) {
+      margin: 8px 0;
+      gap: 7px;
+      padding-bottom: 7px;
+      font-size: clamp(1rem, 5.25vw, 1.19rem);
+    }
+
+    :global(.ab-login-panel .ab-title-badge img) {
+      width: 26px;
+      height: 26px;
+      flex-basis: 26px;
+    }
+
+    :global(.ab-login-panel .ab-form label) {
+      font-size: 0.85rem;
+    }
+
+    :global(.ab-login-panel .ab-form input) {
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+
+    :global(.ab-login-panel .ab-field-visibility-toggle) {
+      width: 32px;
+      min-width: 32px;
+      min-height: 32px;
+    }
+
+    :global(.ab-login-panel .ab-field-visibility-toggle img) {
+      width: 16px;
+      height: 16px;
+    }
+
+    :global(.ab-login-panel .ab-actions) {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    :global(.ab-login-panel .ab-actions .ab-cta-button) {
+      min-height: 34px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+
+    :global(.ab-login-panel .ab-actions .ab-cta-button img) {
+      width: 17px;
+      height: 17px;
+    }
+
+    .ab-login-forgot {
+      margin-top: -3px;
+      font-size: 0.8rem;
+    }
+
+    .ab-login-reset-help {
+      margin: -6px 0 -2px;
+      font-size: 0.77rem;
+    }
+
+    :global(.ab-login-panel .ab-muted-text) {
+      font-size: 0.8rem;
+      line-height: 1.3;
+    }
   }
 </style>
 

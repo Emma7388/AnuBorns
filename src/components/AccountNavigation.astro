@@ -6,9 +6,9 @@ const {
 } = Astro.props;
 
 const sections = [
-  { id: "profile", href: "/mis-datos", label: "Mi perfil", icon: "/icons/detalle.svg", tone: "edit" },
-  { id: "purchases", href: "/mis-compras", label: "Mis compras", icon: "/icons/carrito.svg", tone: "buy" },
-  { id: "sales", href: "/mis-ventas", label: "Mis ventas", icon: "/icons/proveedor.svg", tone: "sell" },
+  { id: "profile", href: "/mis-datos", label: "Mi perfil", compactLabel: "Perfil", icon: "/icons/detalle.svg", tone: "edit" },
+  { id: "purchases", href: "/mis-compras", label: "Mis compras", compactLabel: "Compras", icon: "/icons/carrito.svg", tone: "buy" },
+  { id: "sales", href: "/mis-ventas", label: "Mis ventas", compactLabel: "Ventas", icon: "/icons/proveedor.svg", tone: "sell" },
 ];
 ---
 
@@ -31,7 +31,8 @@ const sections = [
         data-astro-reload
       >
         <img src={section.icon} alt="" aria-hidden="true" />
-        <span>{section.label}</span>
+        <span class="ab-account-menu__label ab-account-menu__label--full">{section.label}</span>
+        <span class="ab-account-menu__label ab-account-menu__label--compact" aria-hidden="true">{section.compactLabel}</span>
         {showNotificationDots && section.id === "purchases" && (
           <span id="my-purchases-notification-dot" class="ab-purchase-notification-dot ab-is-hidden" aria-hidden="true"></span>
         )}

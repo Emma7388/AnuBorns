@@ -39,7 +39,7 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 
 - `src/data/categories.js`: catálogo fuente de las nueve categorías vigentes (nombre, slug, ícono).
 - `src/lib/supabaseClient.js`: cliente Supabase browser con validación de variables públicas.
-- `src/components/TurnstileWidget.astro` y `src/lib/turnstile.js`: desafío anti-bot y entrega del `captchaToken` a Supabase Auth para registro, login y recuperación.
+- `src/components/TurnstileModal.astro` y `src/lib/turnstile.js`: desafío anti-bot bajo demanda. Se muestra sólo al confirmar registro, ingreso o recuperación y se oculta automáticamente al recibir el token válido para Supabase Auth.
 - `src/lib/supabaseServer.js`: helper server-side para cliente admin (`service_role`) cacheado.
 - `src/lib/supabaseMetrics.js`: lectura server-side de Supabase Metrics API, resumen read-only y tarjetas de uso del plan para el panel admin.
 - `src/lib/vercelAnalytics.js`: lectura server-side de Vercel Web Analytics para visitas, page views y rankings del panel admin.

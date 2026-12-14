@@ -41,6 +41,9 @@ const resolvedBackHref = useHistoryBack ? "/" : backHref;
   -webkit-backdrop-filter: blur(16px);
   min-height: var(--footer-height);
   height: var(--footer-height);
+  /* El body es un layout flex: el pie no debe comprimirse cuando el main
+     contiene un formulario, para que conserve siempre su alto visible. */
+  flex: 0 0 var(--footer-height);
   display: flex;
   align-items: center;
   position: sticky;

@@ -4,7 +4,7 @@ import { AVATAR_MAX_BYTES, isAllowedAvatarType, resizeAvatarImage } from "../lib
 import { PENDING_AVATAR_KEY } from "../lib/pendingAvatar";
 import { buildProfileAuthMetadata } from "../lib/profileAuthMetadata.js";
 import { writeStorageJson } from "../lib/browserStorage.js";
-import { getCaptchaToken, resetCaptcha } from "../lib/turnstile.js";
+import { requestCaptcha } from "../lib/turnstile.js";
 import {
   clearPendingRegistrationProfile,
   savePendingRegistrationProfile,
@@ -257,9 +257,11 @@ const handleRegisterSubmit = async (event) => {
     return;
   }
 
-  const captcha = getCaptchaToken(registerForm);
-  if (!captcha.ok) {
-    feedback.textContent = "Completá la verificación de seguridad antes de crear la cuenta.";
+  let captcha;
+  try {
+    captcha = await requestCaptcha(registerForm, "register");
+  } catch {
+    feedback.textContent = "No se pudo completar la verificación de seguridad.";
     return;
   }
 
@@ -408,7 +410,6 @@ const handleRegisterSubmit = async (event) => {
         : "Cuenta creada. Revisá tu email para confirmar el acceso.";
     isRegistrationComplete = true;
   } finally {
-    resetCaptcha(registerForm);
     isRegistering = false;
     if (submitButton) submitButton.disabled = isRegistrationComplete;
   }

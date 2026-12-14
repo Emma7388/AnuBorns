@@ -1,0 +1,133 @@
+---
+// Modal bajo demanda: el widget sólo se crea cuando el usuario envía un flujo Auth.
+const siteKey = String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "").trim();
+const enabled = Boolean(siteKey);
+---
+
+{enabled && (
+  <div
+    class="ab-turnstile-modal"
+    data-turnstile-modal
+    data-sitekey={siteKey}
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="turnstile-modal-title"
+  >
+    <div class="ab-turnstile-modal__backdrop" aria-hidden="true"></div>
+    <section class="ab-turnstile-modal__panel" role="document">
+      <h2 id="turnstile-modal-title">Verificación de seguridad</h2>
+      <p>Completá la verificación para continuar.</p>
+      <div class="ab-turnstile-modal__mount" data-turnstile-mount></div>
+      <p class="ab-turnstile-modal__status" data-turnstile-status aria-live="polite"></p>
+    </section>
+  </div>
+)}
+
+{enabled && (
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+)}
+
+<style>
+  .ab-turnstile-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10020;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+  }
+
+  .ab-turnstile-modal[hidden] {
+    display: none;
+  }
+
+  .ab-turnstile-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 10, 18, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .ab-turnstile-modal__panel {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 390px);
+    display: grid;
+    gap: 10px;
+    padding: 18px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.4);
+  }
+
+  .ab-turnstile-modal__panel h2,
+  .ab-turnstile-modal__panel p {
+    margin: 0;
+  }
+
+  .ab-turnstile-modal__panel h2 {
+    font-size: 1.18rem;
+    line-height: 1.15;
+  }
+
+  .ab-turnstile-modal__panel > p {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  .ab-turnstile-modal__mount {
+    width: 100%;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    overflow: visible;
+  }
+
+  /* En móvil reservamos un área cómoda para completar el desafío sin que
+     ninguna capa inyectada por Turnstile quede recortada. */
+  .ab-turnstile-modal[data-turnstile-size="compact"] .ab-turnstile-modal__mount {
+    width: min(300px, 100%);
+    height: 150px;
+    justify-self: center;
+  }
+
+  /* El render explícito agrega capas sin el scope de Astro. Las medidas se
+     fijan en esas capas para impedir que el iframe se comprima. */
+  :global(.ab-turnstile-modal[data-turnstile-size="compact"] .ab-turnstile-modal__mount > div),
+  :global(.ab-turnstile-modal[data-turnstile-size="compact"] .ab-turnstile-modal__mount iframe) {
+    width: 300px !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 150px !important;
+    min-height: 150px !important;
+  }
+
+  :global(.ab-turnstile-modal[data-turnstile-size="flexible"] .ab-turnstile-modal__mount > div),
+  :global(.ab-turnstile-modal[data-turnstile-size="flexible"] .ab-turnstile-modal__mount iframe) {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 65px !important;
+    min-height: 65px !important;
+  }
+
+  .ab-turnstile-modal__status {
+    min-height: 1.2em;
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 420px) {
+    .ab-turnstile-modal {
+      padding: 12px;
+    }
+
+    .ab-turnstile-modal__panel {
+      padding: 14px;
+      border-radius: 13px;
+    }
+  }
+</style>

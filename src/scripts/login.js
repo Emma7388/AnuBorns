@@ -2,7 +2,7 @@
 import { supabase } from "../lib/supabaseClient";
 import { isSafeInternalPath } from "../lib/internalNavigation";
 import { postAudit } from "./audit.js";
-import { getCaptchaToken, resetCaptcha } from "../lib/turnstile.js";
+import { requestCaptcha } from "../lib/turnstile.js";
 import {
   fetchUserProfile,
   getDisplayNameFromProfile,
@@ -42,8 +42,33 @@ const bindForgotPasswordEvent = () => {
 
 /* Sanitiza returnTo para evitar redirecciones externas. */
 const sanitizeReturnTo = (value) => (isSafeInternalPath(value) ? value : "/");
-const getReturnTo = () =>
-  sanitizeReturnTo(new URLSearchParams(window.location.search).get("returnTo"));
+const LOGIN_RETURN_TO_STATE_KEY = "ab_login_return_to";
+
+/* Conserva el destino sólo durante esta entrada del historial y limpia la URL.
+   Así `/login?returnTo=%2Fcomprar` se presenta como `/login` sin perder el
+   regreso seguro a Compra después de autenticar. */
+const captureReturnTo = () => {
+  const url = new URL(window.location.href);
+  const requestedReturnTo = url.searchParams.get("returnTo");
+  if (requestedReturnTo !== null) {
+    const returnTo = sanitizeReturnTo(requestedReturnTo);
+    url.searchParams.delete("returnTo");
+    const historyState = typeof window.history.state === "object" && window.history.state
+      ? window.history.state
+      : {};
+    window.history.replaceState(
+      { ...historyState, [LOGIN_RETURN_TO_STATE_KEY]: returnTo },
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+    return returnTo;
+  }
+
+  return sanitizeReturnTo(window.history.state?.[LOGIN_RETURN_TO_STATE_KEY]);
+};
+
+const loginReturnTo = captureReturnTo();
+const getReturnTo = () => loginReturnTo;
 
 const getRecoveryRedirectUrl = () => {
   const url = new URL("/nueva-contrasena", window.location.origin);
@@ -124,9 +149,11 @@ const handleForgotPassword = async () => {
     return;
   }
 
-  const captcha = getCaptchaToken(loginForm);
-  if (!captcha.ok) {
-    feedback.textContent = "Completá la verificación de seguridad antes de continuar.";
+  let captcha;
+  try {
+    captcha = await requestCaptcha(loginForm, "recovery");
+  } catch {
+    feedback.textContent = "No se pudo completar la verificación de seguridad.";
     return;
   }
 
@@ -151,7 +178,6 @@ const handleForgotPassword = async () => {
   } catch (err) {
     feedback.textContent = "No se pudo enviar el enlace. Probá de nuevo en unos segundos.";
   } finally {
-    resetCaptcha(loginForm);
     if (forgotPasswordButton) forgotPasswordButton.disabled = false;
   }
 };
@@ -160,9 +186,11 @@ const handleForgotPassword = async () => {
 const handleLoginSubmit = async (event) => {
   event.preventDefault();
   if (!emailInput || !passwordInput || !feedback) return;
-  const captcha = getCaptchaToken(loginForm);
-  if (!captcha.ok) {
-    feedback.textContent = "Completá la verificación de seguridad antes de ingresar.";
+  let captcha;
+  try {
+    captcha = await requestCaptcha(loginForm, "login");
+  } catch {
+    feedback.textContent = "No se pudo completar la verificación de seguridad.";
     return;
   }
   if (submitButton) submitButton.disabled = true;
@@ -197,7 +225,6 @@ const handleLoginSubmit = async (event) => {
         : "No se pudo iniciar sesión. Probá de nuevo.";
     feedback.textContent = message;
   } finally {
-    resetCaptcha(loginForm);
     if (submitButton) submitButton.disabled = false;
   }
 };

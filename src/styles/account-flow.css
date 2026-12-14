@@ -126,6 +126,10 @@
   font-size: 0.78rem;
 }
 
+.ab-account-menu__label--compact {
+  display: none;
+}
+
 .ab-account-menu .ab-profile-action img {
   width: 17px;
   height: 17px;
@@ -213,12 +217,20 @@
   }
 
   .ab-account-menu__link {
-    min-height: 38px;
+    min-height: 40px;
     justify-content: center;
-    gap: 3px;
-    padding: 7px 4px;
-    font-size: 0.66rem;
+    gap: 4px;
+    padding: 7px 3px;
+    font-size: 0.68rem;
     white-space: nowrap;
+  }
+
+  .ab-account-menu__label--full {
+    display: none;
+  }
+
+  .ab-account-menu__label--compact {
+    display: inline;
   }
 
   .ab-account-menu .ab-profile-action img {

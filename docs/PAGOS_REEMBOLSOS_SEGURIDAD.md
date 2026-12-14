@@ -249,7 +249,7 @@ node --test tests\paymentStatus.test.mjs tests\salePendingAction.test.mjs tests\
 22 tests passed
 ```
 
-La ejecución completa documentada el 24 de octubre de 2026 terminó con 179 pruebas aprobadas y 0 fallos; el build Astro/Vercel finalizó correctamente, `pnpm audit --prod` devolvió 0 vulnerabilidades y el control de secretos quedó limpio. La versión reforzada fue desplegada, Turnstile quedó activado, el bucket de avatar fue auditado y el cifrado OAuth informó 4 tokens cifrados con `legacy: 0`. Estas verificaciones no sustituyen una prueba real de reembolso.
+La ejecución completa documentada el 24 de octubre de 2026 terminó con 179 pruebas aprobadas y 0 fallos; el build Astro/Vercel finalizó correctamente, `pnpm audit --prod` devolvió 0 vulnerabilidades y el control de secretos quedó limpio. Turnstile quedó activado en esa versión histórica y el 13 de diciembre se trasladó a un modal explícito que se cierra al validar. El bucket de avatar fue auditado y el cifrado OAuth informó 4 tokens cifrados con `legacy: 0`. Estas verificaciones no sustituyen una prueba real de reembolso.
 
 ## Evidencia real conservada
 

@@ -54,7 +54,7 @@ CHECKOUT_PENDING_ORDER_TTL_MINUTES=1440
 
 `SITE_URL` debe ser HTTPS y apuntar al dominio publico real. No dejarlo vacio: el checkout lo usa para `back_urls` y `notification_url`.
 
-`PUBLIC_TURNSTILE_SITE_KEY` es pública y se incrusta durante el build. La secret key correspondiente se configura directamente en Supabase Auth > protección CAPTCHA/Turnstile y nunca se guarda como `PUBLIC_*` ni se versiona.
+`PUBLIC_TURNSTILE_SITE_KEY` es pública y se incrusta durante el build. La secret key correspondiente se configura directamente en Supabase Auth > protección CAPTCHA/Turnstile y nunca se guarda como `PUBLIC_*` ni se versiona. El widget se renderiza dentro de un modal sólo cuando el usuario intenta continuar.
 
 `MERCADOPAGO_TOKEN_ENCRYPTION_KEY` es privada y debe marcarse como `Sensitive`. Si Preview y Production apuntan a la misma base deben compartir la misma clave; de lo contrario una instancia no podrá descifrar los tokens escritos por la otra. Después del primer despliegue, usar `Cifrar tokens OAuth` en `/admin/mercadopago` para migrar los registros legados.
 
