@@ -38,15 +38,15 @@ for each row execute function public.set_updated_at();
 
 insert into public.categories (name, slug, icon)
 values
-  ('Hogar', 'hogar', '/icons/hogar.svg'),
-  ('Electrodomésticos', 'electrodomesticos', '/icons/cocina.svg'),
-  ('Tecnología', 'tecnologia', '/icons/dispositivo.svg'),
-  ('Automóviles y accesorios', 'automoviles-y-accesorios', '/icons/vehiculos.svg'),
-  ('Belleza y cuidado personal', 'belleza-y-cuidado-personal', '/icons/cuidadopersonal.svg'),
-  ('Artículos para mascotas', 'articulos-para-mascotas', '/icons/mascotas.svg'),
-  ('Deportes', 'deportes', '/icons/deporte.svg'),
-  ('Jardín y exteriores', 'jardin-y-exteriores', '/icons/casa.svg'),
-  ('Moda y calzado', 'moda-y-calzado', '/icons/moda.svg')
+  ('Hogar', 'hogar', '/category-buttons/hogar.svg'),
+  ('Electrodomésticos', 'electrodomesticos', '/category-buttons/electrodomesticos-y-tecnologia.svg'),
+  ('Tecnología', 'tecnologia', '/icons/destacado.svg'),
+  ('Automóviles y accesorios', 'automoviles-y-accesorios', '/category-buttons/automoviles-y-accesorios.svg'),
+  ('Belleza y cuidado personal', 'belleza-y-cuidado-personal', '/category-buttons/belleza-y-cuidado-personal.svg'),
+  ('Artículos para mascotas', 'articulos-para-mascotas', '/category-buttons/mascotas.svg'),
+  ('Deportes', 'deportes', '/category-buttons/deportes.svg'),
+  ('Jardín y exteriores', 'jardin-y-exteriores', '/category-buttons/jardin-y-exteriores.svg'),
+  ('Moda y calzado', 'moda-y-calzado', '/category-buttons/moda-y-calzado.svg')
 on conflict (slug) do update
 set name = excluded.name,
     icon = excluded.icon;

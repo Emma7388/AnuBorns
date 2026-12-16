@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="57 35 1230 1066">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24aaa8"/><stop offset=".55" stop-color="#25b8b5"/><stop offset="1" stop-color="#169b9d"/></linearGradient><linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".72" stop-color="#f8ffff"/><stop offset="1" stop-color="#bceff0"/></linearGradient></defs>
+  <rect x="57" y="35" width="1230" height="1066" rx="82" fill="url(#bg)"/>
+  <g fill="url(#glow)"><rect x="436" y="416" width="139" height="183" rx="27"/><rect x="459" y="306" width="103" height="91" rx="13"/><path d="M485 305h91v18h-17v24h-74z"/><rect x="459" y="474" width="94" height="104" rx="5" fill="#27b8b6"/><rect x="606" y="358" width="198" height="245" rx="31"/><rect x="640" y="207" width="65" height="48" rx="6"/><path d="m641 244h70l28 73v31h-94l-22-65 31-28z"/><path d="M745 345c16-58 40-84 75-84v17c-25 0-42 23-57 67z"/><circle cx="821" cy="269" r="12"/><rect x="640" y="449" width="129" height="112" rx="4" fill="#27b8b6"/></g>
+  <g fill="#fff" font-family="Arial,Helvetica,sans-serif" font-weight="700" text-anchor="middle"><text x="672" y="817" font-size="99">Belleza y Cuidado</text><text x="672" y="974" font-size="99">Personal</text></g>
+</svg>

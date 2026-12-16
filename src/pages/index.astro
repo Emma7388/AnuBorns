@@ -11,7 +11,7 @@ import MainLayout from "../layouts/MainLayout.astro";
         <div class="hero-logo-wrap">
           <img
             class="hero-logo"
-            src="/Logo_Final.webp"
+            src="/home-logo.gif"
             alt="Desoluciones.com"
             width="1200"
             height="1200"
@@ -46,17 +46,17 @@ import MainLayout from "../layouts/MainLayout.astro";
   }
 
   .hero {
-    width: min(420px, 100%);
+    width: min(483px, 100%);
     display: grid;
     place-items: center;
     transform: translateY(-60px);
   }
 
   .hero-content {
-    width: min(320px, 100%);
+    width: min(386px, 100%);
     display: grid;
     justify-items: center;
-    gap: clamp(14px, 2.6dvh, 24px);
+    gap: clamp(16px, 3dvh, 28px);
   }
 
   .hero-brand {
@@ -65,20 +65,21 @@ import MainLayout from "../layouts/MainLayout.astro";
   }
 
   .hero-logo-wrap {
-    width: clamp(210px, 38vw, 330px);
+    width: clamp(242px, 43.7vw, 380px);
     aspect-ratio: 1;
     display: grid;
     place-items: center;
+    position: relative;
     padding: 10px;
     border-radius: 50%;
+    overflow: hidden;
     background: #ffffff;
     box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
   }
 
   .hero-logo {
-    display: block;
-    width: 100%;
-    height: auto;
+    /* La grilla del contenedor centra el arte; no usamos offsets manuales. */
+    height: 95%;
     object-fit: contain;
     object-position: center;
   }
@@ -86,7 +87,7 @@ import MainLayout from "../layouts/MainLayout.astro";
   .hero-tagline {
     margin: -8px 0 0;
     color: var(--color-text-muted);
-    font-size: clamp(0.6rem, 1.2vw, 0.75rem);
+    font-size: clamp(0.69rem, 1.38vw, 0.86rem);
     font-weight: 700;
     letter-spacing: 0.22em;
     line-height: 1.2;
@@ -95,14 +96,14 @@ import MainLayout from "../layouts/MainLayout.astro";
 
   .hero-buttons {
     display: flex;
-    gap: clamp(10px, 2.4vw, 16px);
+    gap: clamp(12px, 2.76vw, 18px);
     justify-content: center;
     width: auto;
   }
 
   .hero-buttons .ab-cta-button {
-    width: clamp(120px, 18vw, 160px);
-    min-height: clamp(34px, 4.8vw, 44px);
+    width: clamp(138px, 20.7vw, 184px);
+    min-height: clamp(39px, 5.52vw, 51px);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -110,7 +111,7 @@ import MainLayout from "../layouts/MainLayout.astro";
     border-radius: var(--button-radius);
     color: #ffffff;
     border: 1px solid var(--button-elevated-border);
-    font-size: clamp(1rem, 2vw, 1.3rem);
+    font-size: clamp(1.15rem, 2.3vw, 1.5rem);
     font-weight: 700;
     line-height: 1.1;
     text-align: center;
@@ -149,50 +150,68 @@ import MainLayout from "../layouts/MainLayout.astro";
     }
 
     .hero-content {
-      width: min(300px, 100%);
-      gap: 18px;
+      width: min(352px, 100%);
+      gap: 21px;
     }
 
     .hero-logo-wrap {
-      width: clamp(220px, 40vw, 260px);
+      width: clamp(253px, 46vw, 299px);
     }
 
     .hero-buttons .ab-cta-button {
-      width: clamp(125px, 20vw, 145px);
-      min-height: 40px;
-      font-size: 1.1rem;
+      width: clamp(144px, 23vw, 167px);
+      min-height: 46px;
+      font-size: 1.27rem;
     }
   }
 
   /* Móvil: conserva los dos accesos lado a lado y evita que queden pegados
      al header o al borde inferior. */
   @media (max-width: 560px) {
+    /* Inicio es una composición de una sola pantalla: header y footer están
+       ocultos en esta ruta, por lo que el main usa el viewport completo. */
+    :global(html:has(main[data-ab-pathname="/"])),
+    :global(body:has(main[data-ab-pathname="/"])) {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
     :global(main[data-ab-pathname="/"]) {
+      height: 100dvh;
+      min-height: 100dvh;
+      flex: 0 0 100dvh;
       padding-block: 14px;
+      overflow: hidden;
     }
 
     .hero {
+      max-width: 100%;
+      max-height: 100%;
       transform: translateY(-24px);
     }
 
     .hero-content {
-      width: min(290px, 100%);
-      gap: 16px;
+      width: 100%;
+      max-width: 384px;
+      gap: 21px;
     }
 
     .hero-logo-wrap {
-      width: clamp(190px, 55vw, 220px);
+      width: min(72.74vw, 291px, 44dvh);
+      max-width: 100%;
     }
 
     .hero-tagline {
       margin-top: -6px;
-      font-size: 0.65rem;
+      font-size: 0.86rem;
     }
 
     .hero-buttons .ab-cta-button {
-      width: clamp(120px, 34vw, 135px);
-      min-height: 38px;
-      font-size: 1rem;
+      width: clamp(159px, 44.97vw, 178px);
+      min-height: 51px;
+      font-size: 1.32rem;
+      min-width: 0;
     }
   }
 
@@ -202,22 +221,24 @@ import MainLayout from "../layouts/MainLayout.astro";
     }
 
     .hero-logo-wrap {
-      width: clamp(190px, 61vw, 230px);
+      width: min(72.74vw, 291px, 44dvh);
     }
 
     .hero-buttons {
       gap: 10px;
+      width: 100%;
+      max-width: 100%;
     }
 
     .hero-buttons .ab-cta-button {
-      width: min(120px, calc((100vw - (var(--app-gutter) * 2) - 10px) / 2));
-      min-height: 34px;
-      font-size: 1rem;
+      width: min(159px, calc((100% - 10px) / 2));
+      min-height: 45px;
+      font-size: 1.32rem;
     }
 
     .hero-tagline {
       margin-top: -6px;
-      font-size: 0.6rem;
+      font-size: 0.79rem;
     }
   }
 </style>

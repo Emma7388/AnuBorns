@@ -245,6 +245,7 @@ const normalizeCategories = (categories) => {
       name: canonicalCategory.name,
       slug: canonicalCategory.slug,
       icon: canonicalCategory.icon,
+      menuArtwork: canonicalCategory.menuArtwork,
       tone: CATEGORY_TONES[index % CATEGORY_TONES.length],
     }];
   });
@@ -293,33 +294,31 @@ const selectCategory = (categoryId) => {
 const renderCategoryPicker = (categories) => {
   if (!categoryPickerMenu) return;
   categoryPickerMenu.innerHTML = "";
-  (Array.isArray(categories) ? categories : []).forEach((category) => {
+  (Array.isArray(categories) ? categories : [])
+    .filter((category) => Boolean(category?.menuArtwork))
+    .forEach((category) => {
     const option = document.createElement("button");
     option.type = "button";
-    option.className = "ab-category-picker__option";
+    option.className = "ab-category-picker__option ab-category-picker__option--artwork";
     option.dataset.categoryOption = String(category?.id ?? "");
     option.dataset.categoryIcon = String(category?.icon ?? "/icons/destacado.svg");
+    option.dataset.categoryArtwork = String(category?.menuArtwork ?? "");
     option.dataset.tone = String(category?.tone ?? "green");
     option.setAttribute("role", "option");
     option.setAttribute("aria-selected", "false");
-    const iconWrap = document.createElement("span");
-    iconWrap.className = "ab-category-picker__option-icon";
-    const icon = document.createElement("img");
-    icon.src = String(category?.icon ?? "/icons/destacado.svg");
-    icon.alt = "";
-    icon.setAttribute("aria-hidden", "true");
-    iconWrap.appendChild(icon);
-    const label = document.createElement("span");
-    label.className = "ab-category-picker__option-label";
-    label.textContent = String(category?.name ?? "Categoría");
-    option.appendChild(iconWrap);
-    option.appendChild(label);
+    option.setAttribute("aria-label", String(category?.name ?? "Categoría"));
+    const artwork = document.createElement("img");
+    artwork.className = "ab-category-picker__option-artwork";
+    artwork.src = String(category?.menuArtwork ?? "");
+    artwork.alt = "";
+    artwork.setAttribute("aria-hidden", "true");
+    option.appendChild(artwork);
     option.addEventListener("click", (event) => {
       event.stopPropagation();
       selectCategory(category?.id);
     });
-    categoryPickerMenu.appendChild(option);
-  });
+      categoryPickerMenu.appendChild(option);
+    });
 };
 
 /* Requiere sesión activa para publicar. */

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="85 90 1030 825">
+  <defs><linearGradient id="bg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0878bd"/><stop offset="1" stop-color="#35abe7"/></linearGradient></defs>
+  <rect x="85" y="90" width="1030" height="825" rx="62" fill="url(#bg)"/>
+  <g fill="#fff" stroke="#fff" stroke-linejoin="round"><path d="m426 370 44-90q15-35 55-40h150q40 5 55 40l44 90h31q15 0 15 17v11q0 14-15 14h-20q35 33 35 73v80q0 20-20 20h-25q-20 0-20-20v-20H445v20q0 20-20 20h-25q-20 0-20-20v-80q0-40 35-73h-20q-15 0-15-14v-11q0-17 15-17z" stroke-width="10"/><path d="m438 370 48-92q10-20 42-23h144q32 3 42 23l48 92z" fill="url(#bg)" stroke="none"/><rect x="405" y="430" width="78" height="30" rx="12" fill="url(#bg)" stroke="none"/><rect x="717" y="430" width="78" height="30" rx="12" fill="url(#bg)" stroke="none"/><rect x="520" y="480" width="160" height="35" rx="17" fill="url(#bg)" stroke="none"/></g>
+  <g text-anchor="middle" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="92" font-weight="700"><text x="600" y="745">Automóvil y</text><text x="600" y="875">Accesorios</text></g>
+</svg>

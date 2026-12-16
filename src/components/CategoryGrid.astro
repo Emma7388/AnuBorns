@@ -27,10 +27,14 @@ let categories = localCategories;
 if (supabaseUrl && supabaseAnonKey) {
   try {
     const data = await fetchJson(
-      `${supabaseUrl}/rest/v1/categories?select=name,slug,icon&order=name.asc`
+      `${supabaseUrl}/rest/v1/categories?select=name,slug&order=name.asc`
     );
     if (Array.isArray(data) && data.length > 0) {
-      categories = data;
+      const remoteBySlug = new Map(data.map((category) => [category.slug, category]));
+      categories = localCategories.map((category) => ({
+        ...category,
+        name: remoteBySlug.get(category.slug)?.name || category.name,
+      }));
     }
   } catch {
     categories = localCategories;

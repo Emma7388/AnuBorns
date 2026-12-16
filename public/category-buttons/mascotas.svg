@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="52 54 1240 1020">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#28a862"/><stop offset=".55" stop-color="#31b76a"/><stop offset="1" stop-color="#249b59"/></linearGradient><linearGradient id="paw" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fffde1"/><stop offset=".48" stop-color="#f2ffd9"/><stop offset="1" stop-color="#baf6c8"/></linearGradient></defs>
+  <rect x="52" y="54" width="1240" height="1020" rx="76" fill="url(#bg)"/>
+  <g fill="url(#paw)"><ellipse cx="620" cy="291" rx="48" ry="64" transform="rotate(-8 620 291)"/><ellipse cx="747" cy="288" rx="48" ry="64" transform="rotate(7 747 288)"/><ellipse cx="526" cy="374" rx="46" ry="61" transform="rotate(-25 526 374)"/><ellipse cx="840" cy="373" rx="46" ry="61" transform="rotate(25 840 373)"/><path d="M683 367c-58-2-83 41-105 76-25 39-34 79-12 103 24 27 62 20 95 9 17-5 29-5 45 0 34 12 73 19 97-8 22-25 13-65-12-104-22-35-49-76-107-76z"/></g>
+  <text x="672" y="797" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="110" font-weight="600" text-anchor="middle">Mascotas</text>
+</svg>

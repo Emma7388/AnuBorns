@@ -33,3 +33,14 @@ pnpm-debug.log*
 # local recycle bin (legacy pages / snippets)
 garbage/
 tmp/
+
+# Íconos de categorías reemplazados: se conservan sólo como referencia local.
+/public/icons/hogar.svg
+/public/icons/cocina.svg
+/public/icons/dispositivo.svg
+/public/icons/vehiculos.svg
+/public/icons/cuidadopersonal.svg
+/public/icons/mascotas.svg
+/public/icons/deporte.svg
+/public/icons/casa.svg
+/public/icons/moda.svg

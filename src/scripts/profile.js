@@ -128,7 +128,7 @@ const PROFILE_FIELD_ICONS = {
   Apellido: "/icons/proveedor.svg",
   "Teléfono": "/icons/telefono.svg",
   Documento: "/icons/licencia.svg",
-  "Dirección": "/icons/casa.svg",
+  "Dirección": "/icons/mapa.svg",
   Ciudad: "/icons/ciudad.svg",
   Provincia: "/icons/provincia.svg",
   "Código postal": "/icons/codigo-postal.svg",

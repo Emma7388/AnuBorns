@@ -40,21 +40,21 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
       </button>
 
       <!-- Acceso rápido al carrito -->
-      <a class="nav-cart" href={cartHref} aria-label="Ir al carrito">
-        <img src="/icons/carrito.svg" alt="" aria-hidden="true" />
+      <a class="nav-cart nav-cart--provided-art" href={cartHref} aria-label="Ir al carrito">
+        <img src="/icons/accion-carrito.svg" alt="" aria-hidden="true" />
         <span id="cart-count">0</span>
       </a>
       <span id="cart-sync" class="nav-cart-sync ab-is-hidden">Sincronizando</span>
       <!-- Estado: usuario invitado -->
       <div class="nav-auth nav-auth--guest ab-is-hidden" data-auth="guest">
         <a
-          class="nav-login nav-login--ghost nav-login--icon"
+          class="nav-login nav-login--ghost nav-login--icon nav-login--provided-art"
           href={loginHref}
           aria-label="Iniciar sesión"
           title="Iniciar sesión"
         >
-          <img src="/icons/iniciarsesion.svg" alt="" aria-hidden="true" />
-          <span>Entrar</span>
+          <img class="nav-login__provided-art" src="/icons/accion-iniciar-sesion.svg" alt="" aria-hidden="true" />
+          <img class="nav-login__compact-icon" src="/icons/iniciarsesion.svg" alt="" aria-hidden="true" />
         </a>
         <a
           class="nav-login nav-login--ghost nav-login--icon"
@@ -627,6 +627,30 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
   object-fit: contain;
 }
 
+.nav-cart--provided-art {
+  border: 0;
+}
+
+.nav-cart--provided-art img {
+  width: 43px;
+  height: 36px;
+}
+
+.nav-login--provided-art {
+  width: 96px;
+  border: 0;
+}
+
+.nav-login--provided-art .nav-login__provided-art {
+  display: block;
+  width: 90px;
+  height: 28px;
+}
+
+.nav-login--provided-art .nav-login__compact-icon {
+  display: none;
+}
+
 .nav-cart span {
   position: absolute;
   top: -4px;
@@ -770,6 +794,15 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
     height: 23px;
   }
 
+  .nav-login--provided-art {
+    width: 80px;
+  }
+
+  .nav-login--provided-art .nav-login__provided-art {
+    width: 76px;
+    height: 24px;
+  }
+
   .nav-login--icon span {
     font-size: 8px;
   }
@@ -842,6 +875,25 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
   .nav-login img {
     width: 20px;
     height: 20px;
+  }
+
+  .nav-cart--provided-art img {
+    width: 30px;
+    height: 26px;
+  }
+
+  .nav-login--provided-art {
+    width: 72px;
+  }
+
+  .nav-login--provided-art .nav-login__provided-art {
+    display: block;
+    width: 68px;
+    height: 20px;
+  }
+
+  .nav-login--provided-art .nav-login__compact-icon {
+    display: none;
   }
 
   .nav-cart span {
@@ -926,6 +978,25 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
   .nav-login img {
     width: 18px;
     height: 18px;
+  }
+
+  .nav-cart--provided-art img {
+    width: 30px;
+    height: 26px;
+  }
+
+  .nav-login--provided-art .nav-login__compact-icon {
+    display: none;
+  }
+
+  .nav-login--provided-art {
+    width: 64px;
+  }
+
+  .nav-login--provided-art .nav-login__provided-art {
+    display: block;
+    width: 60px;
+    height: 17px;
   }
 
   .nav-login--icon span {

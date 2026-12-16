@@ -5,12 +5,16 @@ import { categories } from "../data/categories.js";
 import ActionSwitch from "../components/ActionSwitch.astro";
 import AdvertisingSection from "../components/AdvertisingSection.astro";
 import FeaturedProductsSection from "../components/FeaturedProductsSection.astro";
+
+// Presentación temporal: Tecnología permanece en el catálogo y en publicaciones
+// existentes, pero no se ofrece como acceso independiente hasta recibir su SVG.
+const menuCategories = categories.filter((category) => category.slug !== "tecnologia");
 ---
 
 <MainLayout title="Comprá">
   <div class="ab-main-choice-page ab-buy-choice-page">
     <h1 class="ab-buy-page-title">Tu mundo, tus soluciones.</h1>
-    <ActionSwitch mode="buy" categories={categories} />
+    <ActionSwitch mode="buy" categories={menuCategories} />
     <FeaturedProductsSection />
     <AdvertisingSection />
   </div>
