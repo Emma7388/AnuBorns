@@ -1014,6 +1014,9 @@ input[type="submit"] {
 }
 
 .ab-category-picker {
+  /* Las piezas entregadas son botones completos, no íconos aislados. */
+  --category-artwork-width: 100px;
+  --category-artwork-height: 70px;
   position: relative;
   margin-top: 6px;
 }
@@ -1083,7 +1086,8 @@ input[type="submit"] {
   max-height: 280px;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, 100px);
+  /* Mantiene el tamaño de cada SVG aunque cambie el ancho disponible. */
+  grid-template-columns: repeat(auto-fit, minmax(var(--category-artwork-width), var(--category-artwork-width)));
   justify-content: center;
   gap: 8px;
   padding: 10px;
@@ -1118,9 +1122,9 @@ input[type="submit"] {
 
 /* Vender reutiliza los SVG completos de las categorías visibles en Comprar. */
 .ab-category-picker__option--artwork {
-  width: 100px;
-  height: 70px;
-  min-height: 70px;
+  width: var(--category-artwork-width);
+  height: var(--category-artwork-height);
+  min-height: var(--category-artwork-height);
   display: block;
   padding: 0;
   overflow: hidden;
@@ -2902,7 +2906,8 @@ input[type="submit"] {
   }
 
   .ab-category-picker__menu {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(var(--category-artwork-width), var(--category-artwork-width)));
+    justify-content: center;
   }
 
 }
@@ -2967,7 +2972,8 @@ input[type="submit"] {
   }
 
   .ab-category-picker__menu {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(var(--category-artwork-width), var(--category-artwork-width)));
+    justify-content: center;
   }
 
 }

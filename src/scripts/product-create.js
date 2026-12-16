@@ -278,9 +278,10 @@ const selectCategory = (categoryId) => {
   categorySelect.value = String(categoryId ?? "");
   const selectedName = getCategoryName();
   if (categoryPickerLabel) categoryPickerLabel.textContent = selectedName || "Elegí una categoría";
-  const selectedOption = categoryPickerMenu?.querySelector(`[data-category-option="${CSS.escape(categorySelect.value)}"]`);
   if (categoryPickerIcon instanceof HTMLImageElement) {
-    categoryPickerIcon.src = selectedOption?.dataset.categoryIcon || "/icons/destacado.svg";
+    // El selector usa un ícono neutro: los SVG de categorías son tarjetas
+    // completas y se muestran a tamaño fijo dentro del menú, sin deformarlos.
+    categoryPickerIcon.src = "/icons/destacado.svg";
   }
   categoryPickerMenu?.querySelectorAll("[data-category-option]").forEach((option) => {
     option.classList.toggle("is-active", option.dataset.categoryOption === categorySelect.value);

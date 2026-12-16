@@ -75,6 +75,9 @@ const isSell = mode === "sell";
 
 <style>
   .ab-buy-switch {
+    /* Medida compartida con Vender para las tarjetas SVG de categorías. */
+    --category-artwork-width: 100px;
+    --category-artwork-height: 70px;
     position: relative;
     width: 100%;
     padding: 8px 0 0;
@@ -169,7 +172,7 @@ const isSell = mode === "sell";
     overflow: hidden;
     overscroll-behavior: contain;
     display: grid;
-    grid-template-columns: repeat(auto-fit, 100px);
+    grid-template-columns: repeat(auto-fit, minmax(var(--category-artwork-width), var(--category-artwork-width)));
     justify-content: center;
     gap: 7.5px;
     padding: 0 9px;
@@ -240,9 +243,9 @@ const isSell = mode === "sell";
 
   .ab-buy-switch__menu-item {
     position: relative;
-    width: 100px;
-    height: 70px;
-    min-height: 70px;
+    width: var(--category-artwork-width);
+    height: var(--category-artwork-height);
+    min-height: var(--category-artwork-height);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -373,7 +376,7 @@ const isSell = mode === "sell";
     .ab-buy-switch__menu {
       width: calc(100% - 8px);
       min-width: 0;
-      grid-template-columns: repeat(auto-fit, 100px);
+      grid-template-columns: repeat(auto-fit, minmax(var(--category-artwork-width), var(--category-artwork-width)));
       gap: 7.5px;
       padding-inline: 7.5px;
     }
@@ -385,7 +388,7 @@ const isSell = mode === "sell";
     }
 
     .ab-buy-switch__menu-item {
-      min-height: 70px;
+      min-height: var(--category-artwork-height);
       padding: 5px 4px;
     }
 
@@ -402,11 +405,11 @@ const isSell = mode === "sell";
 
   @media (max-width: 560px) {
     .ab-buy-switch__menu {
-      grid-template-columns: repeat(auto-fit, 100px);
+      grid-template-columns: repeat(auto-fit, minmax(var(--category-artwork-width), var(--category-artwork-width)));
     }
 
     .ab-buy-switch__menu-item {
-      min-height: 70px;
+      min-height: var(--category-artwork-height);
       gap: 3px;
       padding: 5px 4px;
     }
