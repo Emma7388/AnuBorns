@@ -4,6 +4,15 @@ import { addToCart, getCart } from "../lib/cart";
 import { confirmAddToCart } from "../lib/cartConfirm";
 import { showCartToast } from "../lib/cartToast";
 
+const parseDatasetJson = (value, fallback) => {
+  try {
+    const parsed = JSON.parse(String(value ?? ""));
+    return parsed && typeof parsed === "object" ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 /* Convierte la tarjeta DOM a item de carrito. */
 const addCardToCart = async (card) => {
   return addToCart({
@@ -14,6 +23,9 @@ const addCardToCart = async (card) => {
     seller_name: card.dataset.provider,
     currency: card.dataset.currency,
     delivery_methods: card.dataset.delivery,
+    location: card.dataset.location,
+    locations: parseDatasetJson(card.dataset.locations, []),
+    shipping_rates: parseDatasetJson(card.dataset.shippingRates, {}),
     stock: Math.max(1, Number(card.dataset.stock ?? 1)),
   });
 };

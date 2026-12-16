@@ -1,5 +1,6 @@
 /* Construye el checkout con datos confiables del servidor y valida reglas comerciales antes de cobrar. */
 import { cancelAbandonedCheckoutOrdersForProducts } from "./checkoutPendingOrders.js";
+import { getShippingRateForLocation, normalizeProductLocations } from "./productLocation.js";
 
 export const sanitizeCheckoutItems = (items) =>
   (Array.isArray(items) ? items : [])
@@ -71,7 +72,7 @@ export const buildCheckoutContext = async (
   /* Se vuelven a leer productos para ignorar precios/nombres enviados por el cliente. */
   const { data: products, error: productsError } = await supabaseAdmin
     .from("products")
-    .select("id, title, description, price, currency, seller_name, contact, user_id, image_url, delivery_methods, stock, publication_type, publication_status, publication_expires_at")
+    .select("id, title, description, price, currency, seller_name, contact, user_id, image_url, location, locations, shipping_rates, delivery_methods, stock, publication_type, publication_status, publication_expires_at")
     .in("id", productIds);
 
   if (productsError) {
@@ -108,6 +109,9 @@ export const buildCheckoutContext = async (
       provider_user_id: String(product?.user_id ?? "").trim(),
       currency: String(product?.currency ?? "ARS").toUpperCase(),
       image: String(product?.image_url ?? "").trim(),
+      location: String(product?.location ?? "").trim(),
+      locations: normalizeProductLocations(product?.locations, product?.location),
+      shipping_rates: product?.shipping_rates && typeof product.shipping_rates === "object" ? product.shipping_rates : {},
       delivery_methods: normalizeDeliveryMethods(product?.delivery_methods),
       publication_type: product?.publication_type === "monthly" ? "monthly" : "permanent",
     };
@@ -179,8 +183,27 @@ export const buildCheckoutContext = async (
   }
 
   /* Totales finales derivados del servidor. */
+  /* Una orden usa un destino por proveedor. Varios productos al mismo destino pagan un solo viaje: la tarifa mayor. */
+  const resolvedShippingGroups = requestedShippingGroups.map((group) => {
+    const providerItems = getProviderGroupItems(serverItems, group.providerKey);
+    const rates = providerItems.map((item) =>
+      getShippingRateForLocation(item.shipping_rates, item.locations, group.city, item.location),
+    );
+    if (rates.some((rate) => rate === null)) {
+      return { ...group, valid: false, cost: 0 };
+    }
+    return { ...group, valid: true, cost: Math.max(...rates, 0) };
+  });
+  if (shippingRequested && resolvedShippingGroups.some((group) => !group.valid)) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Uno de los productos no ofrece envío a la ciudad indicada.",
+    };
+  }
+
   const orderCurrency = serverItems[0]?.currency || "ARS";
-  const shippingCost = 0;
+  const shippingCost = resolvedShippingGroups.reduce((sum, group) => sum + group.cost, 0);
   const shippingProductIds = shippingRequested
     ? requestedShippingGroups.length > 0
       ? serverItems
@@ -192,13 +215,14 @@ export const buildCheckoutContext = async (
   const commissionableSubtotal = serverItems
     .filter((item) => item.publication_type === "permanent")
     .reduce((sum, item) => sum + item.unit_price * item.qty, 0);
-  const totalAmount = productSubtotal;
+  const totalAmount = productSubtotal + shippingCost;
 
   return {
     ok: true,
     items,
     serverItems,
     requestedShippingGroups,
+    resolvedShippingGroups,
     shippingRequested,
     shippingCost,
     shippingProductIds,

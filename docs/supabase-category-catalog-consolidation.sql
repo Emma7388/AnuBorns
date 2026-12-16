@@ -4,6 +4,23 @@
 
 begin;
 
+-- Asegura las nueve categorías que Compra y Vender muestran antes de migrar
+-- referencias históricas. No elimina productos ni cambia categorías vigentes.
+insert into public.categories (name, slug, icon)
+values
+  ('Hogar', 'hogar', '/icons/hogar.svg'),
+  ('Electrodomésticos', 'electrodomesticos', '/icons/cocina.svg'),
+  ('Tecnología', 'tecnologia', '/icons/dispositivo.svg'),
+  ('Automóviles y accesorios', 'automoviles-y-accesorios', '/icons/vehiculos.svg'),
+  ('Belleza y cuidado personal', 'belleza-y-cuidado-personal', '/icons/cuidadopersonal.svg'),
+  ('Artículos para mascotas', 'articulos-para-mascotas', '/icons/mascotas.svg'),
+  ('Deportes', 'deportes', '/icons/deporte.svg'),
+  ('Jardín y exteriores', 'jardin-y-exteriores', '/icons/casa.svg'),
+  ('Moda y calzado', 'moda-y-calzado', '/icons/moda.svg')
+on conflict (slug) do update
+set name = excluded.name,
+    icon = excluded.icon;
+
 do $$
 declare
   mapping record;
@@ -19,7 +36,9 @@ begin
         ('deporte', 'deportes'),
         ('dispositivos', 'tecnologia'),
         ('mascotas', 'articulos-para-mascotas'),
-        ('vehiculos', 'automoviles-y-accesorios')
+        ('vehiculos', 'automoviles-y-accesorios'),
+        ('plomeria', 'hogar'),
+        ('cocina', 'electrodomesticos')
     ) as mappings(legacy_slug, canonical_slug)
   loop
     select id into legacy_category_id
@@ -48,7 +67,7 @@ $$;
 
 commit;
 
--- Verificación: debe devolver únicamente las seis categorías canónicas.
+-- Verificación: no debe devolver categorías anteriores.
 select name, slug, icon
 from public.categories
 where slug in (
@@ -63,6 +82,8 @@ where slug in (
   'mascotas',
   'articulos-para-mascotas',
   'vehiculos',
-  'automoviles-y-accesorios'
+  'automoviles-y-accesorios',
+  'plomeria',
+  'cocina'
 )
 order by slug;

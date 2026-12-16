@@ -363,33 +363,103 @@ const loadFeaturedSection = async (section) => {
   }
 };
 
+let pendingFeaturedDeletion = null;
+let lastFeaturedDeleteTrigger = null;
+
+const getFeaturedDeleteModal = () => ({
+  modal: document.getElementById("featured-delete-modal"),
+  close: document.querySelector("[data-featured-delete-close]"),
+  cancel: document.querySelector("[data-featured-delete-cancel]"),
+  confirm: document.querySelector("[data-featured-delete-confirm]"),
+});
+
+const closeFeaturedDeleteModal = () => {
+  const { modal } = getFeaturedDeleteModal();
+  if (!modal) return;
+  if (modal.contains(document.activeElement) && lastFeaturedDeleteTrigger instanceof HTMLElement) {
+    lastFeaturedDeleteTrigger.focus();
+  }
+  pendingFeaturedDeletion = null;
+  lastFeaturedDeleteTrigger = null;
+  modal.classList.add("ab-is-hidden");
+  modal.setAttribute("aria-hidden", "true");
+};
+
+const openFeaturedDeleteModal = ({ section, card, button, productId }) => {
+  const { modal, confirm } = getFeaturedDeleteModal();
+  if (!modal || !section || !card || !productId) return;
+  pendingFeaturedDeletion = { section, card, button, productId };
+  lastFeaturedDeleteTrigger = button;
+  modal.classList.remove("ab-is-hidden");
+  modal.setAttribute("aria-hidden", "false");
+  confirm?.focus();
+};
+
+const deleteFeaturedProduct = async () => {
+  const pending = pendingFeaturedDeletion;
+  if (!pending) return;
+  const { section, card, button, productId } = pending;
+  const status = section.querySelector("[data-featured-products-status]");
+  const { confirm } = getFeaturedDeleteModal();
+  if (confirm instanceof HTMLButtonElement) {
+    confirm.disabled = true;
+    confirm.setAttribute("aria-busy", "true");
+  }
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data?.session?.access_token ?? "";
+    const response = await fetch(`/api/products/${encodeURIComponent(productId)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) {
+      const payload = await response.json().catch(() => ({}));
+      throw new Error(String(payload?.error ?? "No se pudo borrar la publicación."));
+    }
+    card.remove();
+    setFeaturedCarouselControls(section);
+    setStatusMessage(status, "Publicación eliminada.");
+  } catch (error) {
+    setStatusMessage(status, error instanceof Error ? error.message : "No se pudo borrar la publicación.");
+    if (button instanceof HTMLButtonElement) button.disabled = false;
+  } finally {
+    if (confirm instanceof HTMLButtonElement) {
+      confirm.disabled = false;
+      confirm.removeAttribute("aria-busy");
+    }
+    closeFeaturedDeleteModal();
+  }
+};
+
+const bindFeaturedDeleteModal = () => {
+  const { modal, close, cancel, confirm } = getFeaturedDeleteModal();
+  if (!modal || modal.dataset.abFeaturedDeleteBound === "true") return;
+  modal.dataset.abFeaturedDeleteBound = "true";
+  close?.addEventListener("click", closeFeaturedDeleteModal);
+  cancel?.addEventListener("click", closeFeaturedDeleteModal);
+  confirm?.addEventListener("click", deleteFeaturedProduct);
+  if (document.documentElement.dataset.abFeaturedDeleteEscapeBound === "true") return;
+  document.documentElement.dataset.abFeaturedDeleteEscapeBound = "true";
+  document.addEventListener("keydown", (event) => {
+    const currentModal = getFeaturedDeleteModal().modal;
+    if (event.key === "Escape" && currentModal && !currentModal.classList.contains("ab-is-hidden")) closeFeaturedDeleteModal();
+  });
+};
+
 const initFeaturedProducts = () => {
+  bindFeaturedDeleteModal();
   document.querySelectorAll("[data-featured-products]").forEach((section) => {
     loadFeaturedSection(section);
     initFeaturedCarousel(section);
     if (section.dataset.ownerActionsBound !== "true") {
       section.dataset.ownerActionsBound = "true";
-      section.addEventListener("click", async (event) => {
+      section.addEventListener("click", (event) => {
         const button = event.target instanceof Element ? event.target.closest("[data-featured-owner-delete]") : null;
         if (!(button instanceof HTMLButtonElement)) return;
         const card = button.closest(".ab-provider-product-card");
         const productId = card?.dataset.cartId ?? "";
-        if (!productId || !window.confirm("¿Seguro que querés borrar esta publicación?")) return;
-        const { data } = await supabase.auth.getSession();
-        const token = data?.session?.access_token ?? "";
-        button.disabled = true;
-        const response = await fetch(`/api/products/${encodeURIComponent(productId)}`, {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (response.ok) {
-          card.remove();
-          setFeaturedCarouselControls(section);
-        } else {
-          const payload = await response.json().catch(() => ({}));
-          window.alert(payload?.error ?? "No se pudo borrar la publicación.");
-          button.disabled = false;
-        }
+        if (!productId || !card) return;
+        openFeaturedDeleteModal({ section, card, button, productId });
       });
     }
     supabase.auth.getSession().then(({ data }) => {

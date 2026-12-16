@@ -7,7 +7,7 @@ import TitleBadge from "../../components/TitleBadge.astro";
 import { categories as categoryCatalog } from "../../data/categories.js";
 import { filterAvailableProducts } from "../../lib/soldProducts.js";
 import { getSupabaseAdmin } from "../../lib/supabaseServer.js";
-import { formatProductLocation } from "../../lib/productLocation.js";
+import { formatProductLocations } from "../../lib/productLocation.js";
 import { getPublicProductHref } from "../../lib/publicProductRoute.js";
 
 const { userId } = Astro.params;
@@ -31,7 +31,7 @@ const fetchJson = async (url) => {
 
 const products = supabaseUrl && supabaseAnonKey && safeUserId
   ? await fetchJson(
-      `${supabaseUrl}/rest/v1/products?select=id,title,description,price,currency,image_url,location,delivery_methods,pickup_address,contact,seller_name,user_id,stock,publication_type,publication_status,publication_expires_at,created_at,categories(slug,name)&user_id=eq.${safeUserId}&order=created_at.desc`
+      `${supabaseUrl}/rest/v1/products?select=id,title,description,price,currency,image_url,location,locations,shipping_rates,delivery_methods,pickup_address,contact,seller_name,user_id,stock,publication_type,publication_status,publication_expires_at,created_at,categories(slug,name)&user_id=eq.${safeUserId}&order=created_at.desc`
     )
   : [];
 
@@ -59,7 +59,7 @@ const publicEmail = emailMatch?.[0] ?? "";
 const publicPhone = String(publicProfile?.phone ?? "").trim();
 const phoneDigits = publicPhone.replace(/\D+/g, "");
 const publicAddress = String(first?.pickup_address ?? "").trim();
-const publicLocation = formatProductLocation(first?.location, "");
+const publicLocation = formatProductLocations(first?.locations, first?.location, "");
 
 const formatPrice = (value) => {
   const safe = Number(value ?? 0);
@@ -214,6 +214,9 @@ const providerCategoryFilters = [...categoryFilterMap.values()]
               data-provider={product.seller_name || sellerName || "Vendedor"}
               data-currency={product.currency || "ARS"}
               data-delivery={serializeDelivery(product.delivery_methods)}
+              data-location={product.location || ""}
+              data-locations={JSON.stringify(product.locations || [])}
+              data-shipping-rates={JSON.stringify(product.shipping_rates || {})}
               data-category-slug={resolveProductCategory(product)?.slug || ""}
               data-cart-id={product.id || ""}
               data-stock={product.stock ?? 1}
@@ -236,7 +239,7 @@ const providerCategoryFilters = [...categoryFilterMap.values()]
               <p class="ab-provider-product-card__description"><strong>Detalle:</strong> {product.description || "Sin descripción"}</p>
               <ul class="ab-provider-product-card__details">
                 <li>Fecha: <strong>{formatDate(product.created_at)}</strong></li>
-                <li>Ubicación: <strong>{formatProductLocation(product.location)}</strong></li>
+                <li>Ubicación: <strong>{formatProductLocations(product.locations, product.location)}</strong></li>
                 {product.pickup_address ? (
                   <li>Dirección: <strong>{product.pickup_address}</strong></li>
                 ) : null}

@@ -10,7 +10,9 @@ const validProduct = {
   price: 500,
   stock: 12,
   location: "CAMPANA",
+  locations: ["CAMPANA"],
   delivery_methods: ["retiro", "envio"],
+  shipping_rates: { CAMPANA: 500 },
   pickup_address: "No debe persistirse",
   publication_type: "monthly",
 };
@@ -21,6 +23,7 @@ test("normaliza stock y deja una sola modalidad de entrega", () => {
   assert.equal(result.data.stock, 12);
   assert.deepEqual(result.data.delivery_methods, ["envio"]);
   assert.equal(result.data.pickup_address, null);
+  assert.deepEqual(result.data.shipping_rates, { CAMPANA: 500 });
 });
 
 test("rechaza stock fuera de 1 a 100", () => {

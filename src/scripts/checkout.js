@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabaseClient";
 import { getCart } from "../lib/cart";
 import { removeFromCart } from "../lib/cart";
 import { fetchUserProfile } from "../lib/userProfile";
+import { getShippingRateForLocation } from "../lib/productLocation";
 import {
   clearShippingPreference,
   getProviderShippingPreference,
@@ -101,14 +102,20 @@ const getRequestedShippingGroups = (items) => {
       const storedPreference = getProviderShippingPreference(group.key);
       const required = group.items.some(itemRequiresShipping);
       const supportsGroupShipping = group.items.every(itemSupportsShipping);
+      const preference = {
+        ...storedPreference,
+        requested: required || (supportsGroupShipping && storedPreference.requested),
+        address: checkoutShippingAddress || storedPreference.address,
+        city: checkoutShippingCity || storedPreference.city,
+      };
+      const rates = group.items.map((item) => {
+        const product = item.product ?? {};
+        return getShippingRateForLocation(product.shipping_rates, product.locations, preference.city, product.location);
+      });
       return {
         ...group,
-        preference: {
-          ...storedPreference,
-          requested: required || (supportsGroupShipping && storedPreference.requested),
-          address: storedPreference.address || checkoutShippingAddress,
-          city: storedPreference.city || checkoutShippingCity,
-        },
+        preference,
+        shippingCost: rates.some((rate) => rate === null) ? null : Math.max(...rates, 0),
       };
     })
     .filter((group) => group.preference.requested);
@@ -124,16 +131,15 @@ const refreshTotals = () => {
     row.dataset.checkoutShippingItem = "true";
     row.innerHTML = `
       <span>Envío a domicilio<small>${escapeHtml(group.provider)}</small></span>
-      <strong>A cargo del vendedor</strong>
+      <strong>${group.shippingCost === null ? "No disponible" : `$${formatPrice(group.shippingCost)}`}</strong>
     `;
     itemsWrap.appendChild(row);
   });
   shippingTotalRow?.classList.toggle("ab-is-hidden", currentShippingGroups.length === 0);
   if (subtotalLabel) subtotalLabel.textContent = `$${formatPrice(currentSubtotal)}`;
-  if (shippingTotalLabel) shippingTotalLabel.textContent = currentShippingGroups.length > 0
-    ? "A cargo del vendedor"
-    : "$0";
-  if (totalLabel) totalLabel.textContent = `$${formatPrice(currentSubtotal)}`;
+  const shippingTotal = currentShippingGroups.reduce((sum, group) => sum + (Number(group.shippingCost) || 0), 0);
+  if (shippingTotalLabel) shippingTotalLabel.textContent = `$${formatPrice(shippingTotal)}`;
+  if (totalLabel) totalLabel.textContent = `$${formatPrice(currentSubtotal + shippingTotal)}`;
 };
 
 /* Renderiza el resumen del pedido. */
@@ -167,7 +173,8 @@ const renderSummary = async () => {
   let total = 0;
   items.forEach((item) => {
     const price = Number(item.price_snapshot ?? 0);
-    total += price;
+    const quantity = Math.max(1, Math.floor(Number(item.quantity ?? 1)) || 1);
+    total += price * quantity;
     const title = item.product?.title ?? item.product_id ?? "Producto";
     const deliveryMethods = item.product?.delivery_methods ?? [];
     const deliveryLabel = deliveryMethods.includes("envio") ? "Envío" : "Retiro";
@@ -177,8 +184,8 @@ const renderSummary = async () => {
     const row = document.createElement("div");
     row.className = "ab-checkout-item";
     row.innerHTML = `
-      <span>${safeTitle}<small>${safeDeliveryLabel}</small></span>
-      <strong>$${formatPrice(price)}</strong>
+      <span>${safeTitle}<small>${safeDeliveryLabel}${quantity > 1 ? ` · Cantidad: ${quantity}` : ""}</small></span>
+      <strong>$${formatPrice(price * quantity)}</strong>
     `;
     itemsWrap.appendChild(row);
   });
@@ -253,7 +260,7 @@ const initCheckoutPage = () => {
       .join(" | ");
     const shipping = {
       requested: shippingRequested,
-      cost: 0,
+      cost: currentShippingGroups.reduce((sum, group) => sum + (Number(group.shippingCost) || 0), 0),
       fullName: String(document.getElementById("full-name")?.value ?? "").trim(),
       address: shippingRequested ? shippingAddressSummary : "",
       city: shippingRequested ? "Por proveedor" : "",
@@ -262,7 +269,7 @@ const initCheckoutPage = () => {
         provider_key: group.key,
         provider: group.provider,
         requested: true,
-        cost: 0,
+        cost: Number(group.shippingCost) || 0,
         address: group.preference.address,
         city: group.preference.city,
       })),

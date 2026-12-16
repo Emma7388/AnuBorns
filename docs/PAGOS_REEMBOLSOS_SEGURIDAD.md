@@ -108,13 +108,13 @@ Esto evita que un producto vuelva al catálogo mientras hay una operación aprob
 
 ## Mis ventas
 
-### Envío a cargo del vendedor
+### Envío por ciudad, cobrado al comprador
 
-Para las órdenes nuevas, solicitar envío no agrega un cargo al comprador. La orden conserva
-`shipping_requested=true`, los datos de entrega y el circuito de preparación/despacho, pero guarda
-`shipping_cost=0`. La preferencia de Mercado Pago contiene únicamente productos y la comisión del
-marketplace se calcula sobre ese subtotal. Los importes de envío de órdenes históricas se conservan
-y continúan mostrándose como fueron registrados.
+Cada publicación con envío declara cobertura en una o varias de estas ciudades: Campana, Zárate y Lima. El vendedor fija una tarifa ARS de $0 a $5.000 para cada ciudad; si cubre las tres, la interfaz permite una única tarifa compartida. La migración incremental es `docs/supabase-product-shipping-rates.sql` y debe ejecutarse antes de desplegar este cambio.
+
+El navegador sólo muestra una estimación. `src/lib/checkoutServer.js` vuelve a leer producto, cobertura y tarifa en el servidor: rechaza destinos no cubiertos, ignora cualquier importe enviado por el cliente y suma el envío al total de la orden y a la preferencia de Mercado Pago. La comisión de AnuBorns sigue calculándose sólo sobre los productos, nunca sobre logística.
+
+Una orden pertenece a un vendedor y a un destino. Si varios productos del mismo vendedor viajan a la misma dirección y ciudad, se cobra un solo viaje: la mayor tarifa aplicable del grupo. Para enviar a otra dirección o ciudad se debe finalizar una compra separada; así cada orden, costo y despacho conserva un destino inequívoco.
 
 Al publicar un producto, el retiro en el domicilio del vendedor se incorpora automáticamente y no
 se presenta como una casilla opcional. El único checkbox de entrega permite reemplazar el retiro por

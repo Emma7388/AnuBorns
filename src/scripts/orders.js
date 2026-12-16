@@ -799,7 +799,7 @@ const renderHistory = (history = [], providerMetaMap = {}, fulfillmentMap = {}) 
               ? `<li>Entrega: <strong class="ab-card-status-highlight">${escapeHtml(pausedDeliveryLabel)}</strong></li>`
               : providerShippingRequested
               ? `<li>Entrega: <strong class="ab-card-status-highlight">${escapeHtml(providerStatus)}</strong></li>
-                 <li>Envío: <strong>${shippingCost > 0 ? `$${formatPrice(shippingCost)}` : "A cargo del vendedor"}</strong></li>`
+                 <li>Envío: <strong>${shippingCost > 0 ? `$${formatPrice(shippingCost)}` : "Sin costo"}</strong></li>`
               : `<li>Entrega: <strong class="ab-card-status-highlight">${escapeHtml(providerStatus)}</strong></li>`
           }
           ${!orderPaymentPaused && providerShippingRequested

@@ -1,5 +1,10 @@
 /* Normaliza y valida el payload de publicaciones antes de persistirlo en el servidor. */
-import { normalizeProductLocation } from "./productLocation.js";
+import {
+  ALL_PRODUCT_LOCATIONS,
+  normalizeProductLocation,
+  normalizeProductLocations,
+  normalizeShippingRates,
+} from "./productLocation.js";
 import { normalizeDeliveryMethods } from "./shippingPreference.js";
 import { normalizeProductTitle } from "./productTitle.js";
 
@@ -33,7 +38,15 @@ export const sanitizeProductInput = (value = {}, { partial = false } = {}) => {
     if (!Number.isInteger(stock) || stock < 1 || stock > 100) errors.push("El stock debe estar entre 1 y 100.");
     else output.stock = stock;
   }
-  if (!partial || "location" in input) {
+  if (!partial || "locations" in input) {
+    const locations = normalizeProductLocations(input.locations, input.location);
+    if (locations.length === 0) errors.push("Seleccioná al menos una ciudad.");
+    else {
+      output.locations = locations;
+      output.location = locations.length === 3 ? ALL_PRODUCT_LOCATIONS : locations[0];
+    }
+  }
+  if ((!partial || "location" in input) && !("locations" in input)) {
     const location = normalizeProductLocation(input.location);
     if (!location) errors.push("La ubicación es obligatoria.");
     else output.location = location;
@@ -41,8 +54,17 @@ export const sanitizeProductInput = (value = {}, { partial = false } = {}) => {
   if (!partial || "delivery_methods" in input) {
     output.delivery_methods = normalizeSellerDeliveryMethods(input.delivery_methods);
   }
+  const deliveryMethods = output.delivery_methods ?? normalizeSellerDeliveryMethods(input.delivery_methods);
+  const selectedLocations = output.locations ?? normalizeProductLocations(input.locations, input.location);
+  if (!partial || "shipping_rates" in input || "delivery_methods" in input || "locations" in input) {
+    if (deliveryMethods.includes("envio")) {
+      const shippingRates = normalizeShippingRates(input.shipping_rates, selectedLocations);
+      if (selectedLocations.length === 0 || Object.keys(shippingRates).length !== selectedLocations.length) {
+        errors.push("Indicá un costo de envío válido (entre $0 y $5.000) para cada ciudad seleccionada.");
+      } else output.shipping_rates = shippingRates;
+    } else output.shipping_rates = {};
+  }
   if (!partial || "pickup_address" in input || "delivery_methods" in input) {
-    const deliveryMethods = output.delivery_methods ?? normalizeSellerDeliveryMethods(input.delivery_methods);
     const pickupAddress = text(input.pickup_address, 240);
     output.pickup_address = deliveryMethods.includes("retiro") ? pickupAddress || null : null;
   }

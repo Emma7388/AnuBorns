@@ -758,7 +758,7 @@ const renderSoldProducts = (products) => {
       const shippingCost = Number(sale.shippingCost ?? 0);
       const shippingCostLabel = shippingCost > 0
         ? `$${formatPrice(shippingCost)}`
-        : "A cargo del vendedor";
+        : "Sin costo";
       const fulfillmentStatus = String(sale.fulfillmentStatus || (shippingRequested ? "requested" : "pickup_pending")).trim();
       const orderStatus = normalizePaymentStatus(sale.orderStatus || "approved");
       const paymentLabel = getPaymentStatusLabel(orderStatus);
@@ -873,7 +873,7 @@ const renderSoldProducts = (products) => {
             <thead><tr><th>Producto</th><th class="number">Cantidad</th><th class="number">Importe</th></tr></thead>
             <tbody><tr><td>${safeSaleTitle}</td><td class="number">${escapeHtml(sale.qty)}</td><td class="number">$${formatPrice(sale.subtotal)} ${safeSaleCurrency}</td></tr></tbody>
           </table></div>
-          ${shippingRequested ? `<p class="muted">Envío de la venta: ${shippingCostLabel}.</p>` : ""}
+          ${shippingRequested ? `<section class="totals totals--shipping" aria-label="Importes de envío"><div class="total-row"><span>Productos de esta venta</span><strong>$${formatPrice(sale.subtotal)} ${safeSaleCurrency}</strong></div><div class="total-row"><span>Envío cobrado al comprador</span><strong>${shippingCostLabel}</strong></div></section>` : ""}
           <div class="actions"><button type="button" id="print-sale-detail">Imprimir</button></div>
           </main></body></html>`;
         detailWindow.document.open();
@@ -909,7 +909,7 @@ const renderSoldProducts = (products) => {
     const groupShippingCost = Number(firstSale.shippingCost ?? 0);
     const groupShippingLabel = groupShippingCost > 0
       ? `$${formatPrice(groupShippingCost)}`
-      : "A cargo del vendedor";
+      : "Sin costo";
     group.innerHTML = `
       <div class="ab-sale-order-group__header">
         <span>Orden ${escapeHtml(String(firstSale.orderId || "").slice(0, 8) || "N/A")}</span>

@@ -7,12 +7,59 @@ export const PRODUCT_LOCATION_OPTIONS = [
   { value: "LIMA", label: "Lima" },
 ];
 
-const normalizeLocation = (value) => String(value ?? "").trim().toUpperCase();
+const normalizeLocation = (value) => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
+
+export const PRODUCT_LOCATION_VALUES = PRODUCT_LOCATION_OPTIONS.map((option) => option.value);
 
 export const normalizeProductLocation = (value) => {
   const normalized = normalizeLocation(value);
   if (normalized === ALL_PRODUCT_LOCATIONS) return normalized;
   return PRODUCT_LOCATION_OPTIONS.some((option) => option.value === normalized) ? normalized : "";
+};
+
+/* Soporta la cobertura múltiple sin romper publicaciones creadas con location legado. */
+export const normalizeProductLocations = (value, fallback = "") => {
+  const values = (Array.isArray(value) ? value : [value])
+    .flatMap((item) => String(item ?? "").split(","))
+    .map(normalizeLocation)
+    .filter((item) => PRODUCT_LOCATION_VALUES.includes(item));
+  const unique = [...new Set(values)];
+  if (unique.length > 0) return unique;
+  const legacy = normalizeProductLocation(fallback);
+  if (legacy === ALL_PRODUCT_LOCATIONS) return [...PRODUCT_LOCATION_VALUES];
+  return legacy ? [legacy] : [];
+};
+
+export const formatProductLocations = (value, fallbackLocation = "", fallback = "Sin especificar") => {
+  const locations = normalizeProductLocations(value, fallbackLocation);
+  if (locations.length === 0) return fallback;
+  return PRODUCT_LOCATION_OPTIONS
+    .filter((option) => locations.includes(option.value))
+    .map((option) => option.label)
+    .join(", ");
+};
+
+/* "Todas" se transforma a las tres ciudades para que el servidor cobre de forma determinista. */
+export const normalizeShippingRates = (value, locations = []) => {
+  const input = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  const coverage = normalizeProductLocations(locations);
+  const shared = Number(input[ALL_PRODUCT_LOCATIONS]);
+  return Object.fromEntries(coverage.flatMap((location) => {
+    const direct = Number(input[location]);
+    const amount = Number.isFinite(direct) ? direct : shared;
+    return Number.isFinite(amount) && amount >= 0 && amount <= 5000
+      ? [[location, Math.round(amount * 100) / 100]]
+      : [];
+  }));
+};
+
+/* Devuelve null si el envío no cubre la ciudad indicada. */
+export const getShippingRateForLocation = (shippingRates, locations, city, fallbackLocation = "") => {
+  const destination = normalizeLocation(city);
+  const coverage = normalizeProductLocations(locations, fallbackLocation);
+  if (!destination || !coverage.includes(destination)) return null;
+  const amount = Number(normalizeShippingRates(shippingRates, coverage)[destination]);
+  return Number.isFinite(amount) ? amount : null;
 };
 
 export const formatProductLocation = (value, fallback = "Sin especificar") => {
@@ -27,6 +74,7 @@ export const formatProductLocation = (value, fallback = "Sin especificar") => {
 export const productMatchesLocation = (productLocation, requestedLocation) => {
   const requested = normalizeLocation(requestedLocation);
   if (!requested) return true;
+  if (Array.isArray(productLocation)) return normalizeProductLocations(productLocation).includes(requested);
   const product = normalizeLocation(productLocation);
   return product === ALL_PRODUCT_LOCATIONS || product === requested;
 };

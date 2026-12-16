@@ -84,6 +84,11 @@ const normalizeProductSnapshot = (value) => {
     seller_name: sellerName || "N/A",
     currency,
     delivery_methods: deliveryMethods,
+    location: String(value.location ?? "").trim(),
+    locations: Array.isArray(value.locations) ? value.locations.map((item) => String(item ?? "").trim()).filter(Boolean) : [],
+    shipping_rates: value.shipping_rates && typeof value.shipping_rates === "object" && !Array.isArray(value.shipping_rates)
+      ? value.shipping_rates
+      : {},
     stock: normalizeQuantity(value.stock ?? 1, 100),
   };
 };
@@ -466,7 +471,7 @@ const enrichWithProducts = async (items) => {
   const { data: products } = await supabase
     .from("products")
     .select(
-      "id,title,image_url,currency,seller_name,contact,user_id,delivery_methods,stock,publication_type,publication_status,publication_expires_at",
+      "id,title,image_url,currency,seller_name,contact,user_id,location,locations,shipping_rates,delivery_methods,stock,publication_type,publication_status,publication_expires_at",
     )
     .in("id", ids);
   const map = new Map((products ?? []).map((product) => [product.id, product]));
@@ -519,7 +524,7 @@ export const getCart = async () => {
     const { data } = await supabase
       .from("cart_items")
       .select(
-        "product_id, quantity, price_snapshot, products (id,title,image_url,currency,seller_name,contact,user_id,delivery_methods,stock,publication_type,publication_status,publication_expires_at)",
+        "product_id, quantity, price_snapshot, products (id,title,image_url,currency,seller_name,contact,user_id,location,locations,shipping_rates,delivery_methods,stock,publication_type,publication_status,publication_expires_at)",
       )
       .eq("cart_id", cartId);
     const normalized = [...new Map(

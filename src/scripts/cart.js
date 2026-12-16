@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabaseClient";
 import { getCart, removeFromCart, updateQuantity } from "../lib/cart";
 import { getPublicProductHref } from "../lib/publicProductRoute.js";
 import { fetchUserProfile } from "../lib/userProfile";
+import { getShippingRateForLocation } from "../lib/productLocation";
 import {
   clearUnavailableProviderShippingPreferences,
   clearShippingPreference,
@@ -131,9 +132,19 @@ const getDisplayShippingPreference = (providerKey) => {
   const preference = getProviderShippingPreference(providerKey);
   return {
     ...preference,
-    address: preference.address || profileShippingAddress,
-    city: preference.city || profileShippingCity,
+    /* El perfil es la fuente actual del destino; una modificación antes de pagar recalcula la tarifa. */
+    address: profileShippingAddress || preference.address,
+    city: profileShippingCity || preference.city,
   };
+};
+
+/* Un mismo vendedor/destino implica un viaje: se aplica la tarifa más alta del grupo. */
+const getGroupShippingCost = (group, city) => {
+  const rates = group.items.map((item) => {
+    const product = item.product ?? {};
+    return getShippingRateForLocation(product.shipping_rates, product.locations, city, product.location);
+  });
+  return rates.some((rate) => rate === null) ? null : Math.max(...rates, 0);
 };
 
 const persistProviderShippingForm = (section) => {
@@ -225,7 +236,6 @@ const renderCart = async () => {
   }
   clearUnavailableProviderShippingPreferences(groups.map((group) => group.key));
   groups.forEach((group) => {
-    total += group.subtotal;
     const safeGroupProvider = escapeHtml(group.provider);
     const canRequestProviderShipping = group.items.every(itemSupportsShipping);
     const requiresProviderShipping = group.items.some(itemRequiresShipping);
@@ -233,8 +243,12 @@ const renderCart = async () => {
     const shippingPreference = getDisplayShippingPreference(group.key);
     const profileShippingReady = Boolean(profileShippingAddress && profileShippingCity);
     const hasProviderShipping = canRequestProviderShipping && (requiresProviderShipping || shippingPreference.requested);
+    const shippingCost = hasProviderShipping && profileShippingReady
+      ? getGroupShippingCost(group, shippingPreference.city)
+      : 0;
+    total += group.subtotal + (Number(shippingCost) || 0);
     const shippingPrefix = hasProviderShipping ? "Envío · " : "";
-    const displayedSubtotal = group.subtotal;
+    const displayedSubtotal = group.subtotal + (Number(shippingCost) || 0);
     const checkoutActionHtml = hasDeliveryConflict
       ? `<button class="ab-provider-product-card__button ab-provider-product-card__button--buy" type="button" disabled>Modalidades incompatibles</button>`
       : isProviderCheckoutKey(group.key)
@@ -248,7 +262,7 @@ const renderCart = async () => {
       shippingControlsHtml = `<p class="ab-muted-text">Este grupo combina productos exclusivos de envío con productos exclusivos de retiro. Compralos por separado.</p>`;
     } else if (requiresProviderShipping) {
       shippingControlsHtml = `
-        <p class="ab-muted-text">Modalidad: envío a domicilio a cargo del vendedor. Usa la dirección guardada en tu perfil.</p>
+        <p class="ab-muted-text">Modalidad: envío a domicilio. ${shippingCost === null ? "No está disponible para tu ciudad." : profileShippingReady ? `Costo: $${formatPrice(shippingCost)}.` : "Usa la dirección guardada en tu perfil."}</p>
         ${profileShippingReady ? "" : `<p class="ab-muted-text">Completá dirección y ciudad en Mi perfil para continuar.</p>`}
       `;
     } else if (canRequestProviderShipping) {
@@ -257,7 +271,7 @@ const renderCart = async () => {
           <input data-shipping-requested type="checkbox" ${shippingPreference.requested ? "checked" : ""} />
           Solicitar envío a domicilio para ${safeGroupProvider}
         </label>
-        <p class="ab-muted-text">El envío está a cargo del vendedor y usa la dirección guardada en tu perfil.</p>
+        <p class="ab-muted-text">El costo de envío lo define el vendedor para tu ciudad y se suma antes de pagar.</p>
         ${profileShippingReady ? "" : `<p class="ab-muted-text">Completá dirección y ciudad en Mi perfil para solicitar envío.</p>`}
       `;
     }

@@ -2,6 +2,7 @@
 // Carrusel SSR de publicaciones destacadas; acepta datos inyectados para evitar una segunda consulta.
 import { getFeaturedProducts } from "../lib/featuredProducts.js";
 import TitleBadge from "./TitleBadge.astro";
+import ConfirmationModal from "./ConfirmationModal.astro";
 import { getCurrentInternalPath, withReturnPath } from "../lib/internalNavigation.js";
 import { formatProductLocation } from "../lib/productLocation.js";
 
@@ -153,6 +154,24 @@ const serializeDelivery = (value) =>
     <p>Pronto vas a ver productos destacados para mostrar.</p>
   </div>
 </section>
+
+<!-- El borrado desde destacados usa el mismo modal accesible que Mis ventas y Carrito. -->
+<ConfirmationModal
+  id="featured-delete-modal"
+  titleId="featured-delete-title"
+  title="Borrar publicación"
+  closeAttribute="data-featured-delete-close"
+>
+  <p>¿Seguro que querés borrar esta publicación? Esta acción no se puede deshacer.</p>
+  <Fragment slot="actions">
+    <button type="button" class="ab-orders-delete-btn ab-orders-delete-btn--ghost" data-featured-delete-cancel>
+      Cancelar
+    </button>
+    <button type="button" class="ab-orders-delete-btn" data-featured-delete-confirm>
+      Sí, borrar
+    </button>
+  </Fragment>
+</ConfirmationModal>
 
 <script>
   import "../scripts/comprar-productos.js";

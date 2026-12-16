@@ -1,10 +1,6 @@
--- Adds the new product categories and refreshes icon paths.
--- Safe to run multiple times in Supabase SQL editor.
-insert into public.categories (name, slug, icon)
-values
-  ('Plomería', 'plomeria', '/icons/Plomeria.svg'),
-  ('Cocina', 'cocina', '/icons/cocina.svg')
-on conflict (slug) do update
-set name = excluded.name,
-    icon = excluded.icon,
-    updated_at = now();
+-- OBSOLETO: no ejecutar.
+-- Este archivo agregaba Plomería y Cocina, categorías que ya no forman parte
+-- del catálogo de nueve opciones visibles en Compra y Vender.
+-- Para conservar las publicaciones existentes sin perder su categoría, ejecutar
+-- `supabase-category-catalog-consolidation.sql`, que las reasigna a Hogar y
+-- Electrodomésticos respectivamente antes de eliminar las categorías antiguas.

@@ -7,7 +7,7 @@ import TitleBadge from "../../../components/TitleBadge.astro";
 import { categories } from "../../../data/categories.js";
 import { filterAvailableProducts } from "../../../lib/soldProducts.js";
 import { getSupabaseAdmin } from "../../../lib/supabaseServer.js";
-import { formatProductLocation } from "../../../lib/productLocation.js";
+import { formatProductLocations } from "../../../lib/productLocation.js";
 import { getPublicProductHref } from "../../../lib/publicProductRoute.js";
 
 // Evita cache para reflejar cambios en tiempo real.
@@ -23,6 +23,8 @@ const legacyCategoryRedirects = {
   dispositivos: "tecnologia",
   mascotas: "articulos-para-mascotas",
   vehiculos: "automoviles-y-accesorios",
+  plomeria: "hogar",
+  cocina: "electrodomesticos",
 };
 const replacementCategory = legacyCategoryRedirects[categoria ?? ""];
 if (replacementCategory) {
@@ -73,7 +75,7 @@ const categoryTone = categoryTones[categoria] || "primary";
 
 const products = supabaseUrl && supabaseAnonKey
   ? await fetchJson(
-      `${supabaseUrl}/rest/v1/products?select=id,title,description,price,currency,image_url,location,delivery_methods,pickup_address,stock,publication_type,publication_status,publication_expires_at,created_at,seller_name,user_id,categories!inner(slug,name)&categories.slug=eq.${safeCategoria}&order=created_at.desc`
+      `${supabaseUrl}/rest/v1/products?select=id,title,description,price,currency,image_url,location,locations,shipping_rates,delivery_methods,pickup_address,stock,publication_type,publication_status,publication_expires_at,created_at,seller_name,user_id,categories!inner(slug,name)&categories.slug=eq.${safeCategoria}&order=created_at.desc`
     )
   : [];
 
@@ -202,6 +204,8 @@ const resolveCategoryName = (product) => {
                   data-provider={product.seller_name || "Vendedor"}
                   data-currency={product.currency || "ARS"}
                   data-delivery={serializeDelivery(product.delivery_methods)}
+                  data-locations={JSON.stringify(product.locations || [])}
+                  data-shipping-rates={JSON.stringify(product.shipping_rates || {})}
                   data-cart-id={product.id || ""}
                   data-stock={product.stock ?? 1}
                 >
@@ -225,7 +229,7 @@ const resolveCategoryName = (product) => {
                   </p>
                   <ul class="ab-provider-product-card__details">
                     <li>Fecha: <strong>{formatDate(product.created_at)}</strong></li>
-                    <li>Ubicación: <strong>{formatProductLocation(product.location)}</strong></li>
+                    <li>Ubicación: <strong>{formatProductLocations(product.locations, product.location)}</strong></li>
                     {product.pickup_address ? (
                       <li>Dirección: <strong>{product.pickup_address}</strong></li>
                     ) : null}
@@ -353,7 +357,13 @@ const resolveCategoryName = (product) => {
         const sellerMatch = !providerQuery || (sellerCard?.dataset.sellerSearch || "").includes(providerQuery);
         const cards = Array.from(row.querySelectorAll(".ab-provider-product-card"));
         cards.forEach((card) => {
-          const cardLocation = (card.dataset.location || "").trim();
+          let cardLocation = (card.dataset.location || "").trim();
+          try {
+            const locations = JSON.parse(card.dataset.locations || "[]");
+            if (Array.isArray(locations) && locations.length > 0) cardLocation = locations;
+          } catch {
+            // La ubicación legacy sigue siendo suficiente para filtrar publicaciones antiguas.
+          }
           const locationMatch = productMatchesLocation(cardLocation, activeLocation);
           card.style.display = locationMatch ? "" : "none";
         });

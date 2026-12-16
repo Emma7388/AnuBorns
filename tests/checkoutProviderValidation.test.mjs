@@ -58,6 +58,9 @@ const product = (id, userId) => ({
   contact: "",
   user_id: userId,
   image_url: "",
+  location: "CAMPANA",
+  locations: ["CAMPANA"],
+  shipping_rates: { CAMPANA: 0 },
   delivery_methods: ["retiro"],
   stock: 10,
   publication_type: "permanent",
@@ -92,11 +95,12 @@ test("rechaza checkout cuando un producto no pertenece al vendedor esperado", as
   assert.equal(result.error, "La compra incluye productos de otro vendedor.");
 });
 
-test("conserva el envío solicitado sin cobrarlo ni sumarlo al total", async () => {
+test("cobra una única tarifa confiable de envío y la suma al total", async () => {
   const shippableProduct = {
     ...product("p1", "seller-a"),
     price: 1000,
     delivery_methods: ["retiro", "envio"],
+    shipping_rates: { CAMPANA: 750 },
   };
   const result = await buildCheckoutContext(createSupabaseMock({
     products: [shippableProduct],
@@ -111,22 +115,22 @@ test("conserva el envío solicitado sin cobrarlo ni sumarlo al total", async () 
         provider_key: "id:seller-a",
         provider: "Vendedor seller-a",
         address: "Calle 1",
-        city: "Ciudad",
+        city: "Campana",
       }],
     },
   });
 
   assert.equal(result.ok, true);
   assert.equal(result.shippingRequested, true);
-  assert.equal(result.shippingCost, 0);
+  assert.equal(result.shippingCost, 750);
   assert.equal(result.productSubtotal, 1000);
-  assert.equal(result.totalAmount, 1000);
+  assert.equal(result.totalAmount, 1750);
   assert.deepEqual(result.shippingProductIds, ["p1"]);
 });
 
 test("rechaza tratar como retiro una publicación exclusiva de envío", async () => {
   const result = await buildCheckoutContext(createSupabaseMock({
-    products: [{ ...product("p1", "seller-a"), delivery_methods: ["envio"] }],
+    products: [{ ...product("p1", "seller-a"), delivery_methods: ["envio"], shipping_rates: { CAMPANA: 300 } }],
   }), {
     rawItems: [{ product_id: "p1" }],
     buyerId: "buyer",
@@ -153,7 +157,7 @@ test("un registro histórico con retiro y envío también requiere envío", asyn
 
 test("acepta el envío obligatorio cuando incluye destino válido", async () => {
   const result = await buildCheckoutContext(createSupabaseMock({
-    products: [{ ...product("p1", "seller-a"), delivery_methods: ["envio"] }],
+    products: [{ ...product("p1", "seller-a"), delivery_methods: ["envio"], shipping_rates: { CAMPANA: 300 } }],
   }), {
     rawItems: [{ product_id: "p1" }],
     buyerId: "buyer",
@@ -163,13 +167,14 @@ test("acepta el envío obligatorio cuando incluye destino válido", async () => 
         provider_key: "id:seller-a",
         provider: "Vendedor seller-a",
         address: "Calle 1",
-        city: "Ciudad",
+        city: "Campana",
       }],
     },
   });
 
   assert.equal(result.ok, true);
   assert.equal(result.shippingRequested, true);
+  assert.equal(result.shippingCost, 300);
   assert.deepEqual(result.shippingProductIds, ["p1"]);
 });
 

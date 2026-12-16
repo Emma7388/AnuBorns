@@ -283,14 +283,24 @@ const buildPreferenceBody = ({
   marketplaceFee = 0,
   marketplace = "",
 }) => ({
-  items: checkout.serverItems.map((item) => ({
-    id: item.product_id,
-    title: item.name,
-    description: buildItemDescription(item),
-    quantity: item.qty,
-    unit_price: item.unit_price,
-    currency_id: checkout.orderCurrency,
-  })),
+  items: [
+    ...checkout.serverItems.map((item) => ({
+      id: item.product_id,
+      title: item.name,
+      description: buildItemDescription(item),
+      quantity: item.qty,
+      unit_price: item.unit_price,
+      currency_id: checkout.orderCurrency,
+    })),
+    ...(checkout.shippingCost > 0 ? [{
+      id: `shipping-${orderId}`,
+      title: "Envío a domicilio",
+      description: "Costo de envío informado por el vendedor.",
+      quantity: 1,
+      unit_price: checkout.shippingCost,
+      currency_id: checkout.orderCurrency,
+    }] : []),
+  ],
   external_reference: orderId,
   ...getCheckoutPreferenceExpiration(),
   back_urls: {

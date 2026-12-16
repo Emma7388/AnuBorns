@@ -7,7 +7,12 @@ import {
   isAllowedProductImageType,
   resizeProductImage,
 } from "../lib/imageResize";
-import { ALL_PRODUCT_LOCATIONS, formatProductLocation } from "../lib/productLocation";
+import {
+  ALL_PRODUCT_LOCATIONS,
+  PRODUCT_LOCATION_OPTIONS,
+  formatProductLocation,
+  normalizeProductLocations,
+} from "../lib/productLocation";
 import { normalizeProductTitle } from "../lib/productTitle";
 import { fetchUserProfile } from "../lib/userProfile";
 
@@ -33,6 +38,8 @@ let publicEmailInput = document.getElementById("public-email");
 let deliveryInputs = Array.from(document.querySelectorAll('input[name="delivery"]'));
 let pickupAddressWrap = document.getElementById("pickup-address-wrap");
 let pickupAddressInput = document.getElementById("pickup-address");
+let shippingRatesWrap = document.getElementById("shipping-rates-wrap");
+let shippingRatesFields = document.getElementById("shipping-rates-fields");
 let imagesInput = document.getElementById("images");
 let previewsWrap = document.getElementById("image-previews");
 let progressCount = document.getElementById("product-progress-count");
@@ -65,6 +72,7 @@ let successPreviewPublication = document.getElementById("product-success-preview
 let categoryDocumentClickBound = false;
 let editingProductId = "";
 let existingImageUrl = "";
+let shippingRateDraft = {};
 
 /* Límites y configuración de imágenes. */
 const MAX_FILES = 1;
@@ -75,7 +83,9 @@ let previewUrls = [];
 let currentStep = 0;
 let activeSession = null;
 const CATEGORY_TONES = ["green", "blue", "orange", "mint", "violet", "teal", "amber", "rose"];
-const localCategoryBySlug = new Map(localCategories.map((category) => [category.slug, category]));
+// El selector de Vender comparte exactamente el catálogo visible en Comprar.
+// Las filas remotas aportan su ID; el nombre, ícono y orden vienen de la fuente canónica.
+const CANONICAL_CATEGORY_SLUGS = localCategories.map((category) => category.slug);
 const normalizeCategoryKey = (value) =>
   String(value ?? "")
     .trim()
@@ -137,6 +147,8 @@ const bindFormElements = () => {
   deliveryInputs = Array.from(document.querySelectorAll('input[name="delivery"]'));
   pickupAddressWrap = document.getElementById("pickup-address-wrap");
   pickupAddressInput = document.getElementById("pickup-address");
+  shippingRatesWrap = document.getElementById("shipping-rates-wrap");
+  shippingRatesFields = document.getElementById("shipping-rates-fields");
   imagesInput = document.getElementById("images");
   previewsWrap = document.getElementById("image-previews");
   progressCount = document.getElementById("product-progress-count");
@@ -168,7 +180,7 @@ const bindFormElements = () => {
   successPreviewPublication = document.getElementById("product-success-preview-publication");
 };
 
-/* Carga categorías desde Supabase. */
+/* Carga únicamente las categorías canónicas desde Supabase, en el orden de Compra. */
 const loadCategories = async () => {
   if (!categorySelect) return;
   categorySelect.innerHTML = "";
@@ -180,9 +192,15 @@ const loadCategories = async () => {
     const { data, error } = await supabase
       .from("categories")
       .select("id,name,slug,icon")
-      .order("name", { ascending: true });
+      .in("slug", CANONICAL_CATEGORY_SLUGS);
     if (error || !data) {
       setFeedback("No se pudieron cargar las categorías.");
+      return;
+    }
+
+    const canonicalCategories = normalizeCategories(data);
+    if (canonicalCategories.length !== localCategories.length) {
+      setFeedback("El catálogo de categorías necesita actualizarse. Ejecutá la migración de consolidación en Supabase.");
       return;
     }
 
@@ -190,14 +208,14 @@ const loadCategories = async () => {
     placeholder.value = "";
     placeholder.textContent = "Elegí una categoría";
     categorySelect.appendChild(placeholder);
-    data.forEach((category) => {
+    canonicalCategories.forEach((category) => {
       const option = document.createElement("option");
       option.value = category.id;
       option.textContent = category.name;
       option.dataset.slug = category.slug ?? "";
       categorySelect.appendChild(option);
     });
-    renderCategoryPicker(normalizeCategories(data));
+    renderCategoryPicker(canonicalCategories);
     updatePublisherUi();
     setFeedback("");
   } catch {
@@ -211,17 +229,26 @@ const closeCategoryPicker = () => {
   categoryPickerToggle.setAttribute("aria-expanded", "false");
 };
 
-const normalizeCategories = (categories) =>
-  (Array.isArray(categories) ? categories : []).map((category, index) => {
-    const slug = normalizeCategoryKey(category?.slug || category?.name);
-    const fallback = localCategoryBySlug.get(slug);
-    return {
-      ...category,
-      slug,
-      icon: fallback?.icon || category?.icon || "/icons/destacado.svg",
+const normalizeCategories = (categories) => {
+  const rowsBySlug = new Map(
+    (Array.isArray(categories) ? categories : []).map((category) => [
+      normalizeCategoryKey(category?.slug || category?.name),
+      category,
+    ]),
+  );
+
+  return localCategories.flatMap((canonicalCategory, index) => {
+    const row = rowsBySlug.get(canonicalCategory.slug);
+    if (!row?.id) return [];
+    return [{
+      ...row,
+      name: canonicalCategory.name,
+      slug: canonicalCategory.slug,
+      icon: canonicalCategory.icon,
       tone: CATEGORY_TONES[index % CATEGORY_TONES.length],
-    };
+    }];
   });
+};
 
 const openCategoryPicker = () => {
   if (!categoryPickerMenu || !categoryPickerToggle) return;
@@ -374,14 +401,22 @@ const hydrateEditProduct = async () => {
       publicationTypeInput.disabled = true;
     }
     if (imagesInput) imagesInput.required = false;
-    if (locationInput) locationInput.value = product.location ?? "";
-    locationOptionInputs.forEach((input) => { input.checked = input.value === product.location; });
-    if (product.location === ALL_PRODUCT_LOCATIONS) syncLocationSelection(locationOptionInputs.find((input) => input.value === ALL_PRODUCT_LOCATIONS));
+    const productLocations = normalizeProductLocations(product.locations, product.location);
+    locationOptionInputs.forEach((input) => {
+      input.checked = input.value === ALL_PRODUCT_LOCATIONS
+        ? productLocations.length === PRODUCT_LOCATION_OPTIONS.length
+        : productLocations.includes(input.value);
+    });
+    shippingRateDraft = product.shipping_rates && typeof product.shipping_rates === "object"
+      ? { ...product.shipping_rates }
+      : {};
+    syncLocationSelection();
     deliveryInputs.forEach((input) => { input.checked = Array.isArray(product.delivery_methods) && product.delivery_methods.includes("envio"); });
     selectCategory(product.category_id);
     if (previewImage && existingImageUrl) previewImage.src = existingImageUrl;
     if (submitButton) submitButton.textContent = "Guardar cambios";
     updatePickupAddressVisibility();
+    renderShippingRateFields();
     updatePublisherUi();
   } catch (error) {
     setFeedback(error instanceof Error ? error.message : "No se pudo cargar la publicación.");
@@ -447,19 +482,21 @@ const syncLocationSelection = (changedInput = null) => {
       cityInputs.forEach((input) => {
         input.checked = false;
       });
-    } else if (changedInput && cityInputs.includes(changedInput) && changedInput.checked) {
-      cityInputs.forEach((input) => {
-        if (input !== changedInput) input.checked = false;
-      });
     }
-    const selectedCity = cityInputs.find((input) => input.checked);
-    if (locationInput) locationInput.value = selectedCity?.value ?? "";
+    const selectedCities = cityInputs.filter((input) => input.checked);
+    if (locationInput) {
+      locationInput.value = selectedCities.length === cityInputs.length
+        ? ALL_PRODUCT_LOCATIONS
+        : selectedCities[0]?.value ?? "";
+    }
   }
 
+  renderShippingRateFields();
   updatePublisherUi();
 };
 
 const resetLocationSelection = () => {
+  shippingRateDraft = {};
   locationOptionInputs.forEach((input) => {
     input.checked = false;
     input.disabled = false;
@@ -472,12 +509,78 @@ const onLocationChange = (event) => {
   syncLocationSelection(event.currentTarget);
 };
 
+/* Cobertura efectiva: "Todas" se guarda como las tres ciudades, aunque la UI use una tarifa única. */
+const getSelectedLocations = () => {
+  const selected = locationOptionInputs
+    .filter((input) => input.value !== ALL_PRODUCT_LOCATIONS && input.checked)
+    .map((input) => input.value);
+  return normalizeProductLocations(selected);
+};
+
+const rememberShippingRateDraft = () => {
+  shippingRatesFields?.querySelectorAll("input[data-shipping-rate]").forEach((input) => {
+    shippingRateDraft[input.dataset.shippingRate] = input.value;
+  });
+};
+
+/* Dibuja una tarifa compartida para las tres ciudades o una por cada cobertura parcial. */
+const renderShippingRateFields = () => {
+  if (!shippingRatesWrap || !shippingRatesFields) return;
+  rememberShippingRateDraft();
+  const locations = getSelectedLocations();
+  const usesSharedRate = locations.length === PRODUCT_LOCATION_OPTIONS.length;
+  shippingRatesWrap.classList.toggle("ab-is-hidden", !hasShippingSelected());
+  shippingRatesFields.replaceChildren();
+  if (!hasShippingSelected() || locations.length === 0) return;
+
+  const fields = usesSharedRate
+    ? [{ key: ALL_PRODUCT_LOCATIONS, label: "Todas las ciudades" }]
+    : PRODUCT_LOCATION_OPTIONS.filter((option) => locations.includes(option.value)).map((option) => ({ key: option.value, label: option.label }));
+  fields.forEach(({ key, label }) => {
+    const labelElement = document.createElement("label");
+    labelElement.textContent = `Envío a ${label} (ARS)`;
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.max = "5000";
+    input.step = "1";
+    input.required = true;
+    input.dataset.shippingRate = key;
+    input.value = String(shippingRateDraft[key] ?? (key === ALL_PRODUCT_LOCATIONS ? shippingRateDraft[locations[0]] ?? "" : ""));
+    input.addEventListener("input", () => { shippingRateDraft[key] = input.value; });
+    labelElement.append(input);
+    shippingRatesFields.append(labelElement);
+  });
+};
+
+const collectShippingRates = () => {
+  rememberShippingRateDraft();
+  const locations = getSelectedLocations();
+  const shared = Number(shippingRateDraft[ALL_PRODUCT_LOCATIONS]);
+  return Object.fromEntries(locations.map((location) => {
+    const direct = Number(shippingRateDraft[location]);
+    const amount = Number.isFinite(direct) && shippingRateDraft[location] !== "" ? direct : shared;
+    return [location, amount];
+  }));
+};
+
+const hasValidShippingRates = () => {
+  if (!hasShippingSelected()) return true;
+  const locations = getSelectedLocations();
+  const rates = collectShippingRates();
+  return locations.length > 0 && locations.every((location) => {
+    const value = Number(rates[location]);
+    return Number.isFinite(value) && value >= 0 && value <= 5000;
+  });
+};
+
 /* La dirección de retiro sólo corresponde a la modalidad de retiro. */
 const updatePickupAddressVisibility = () => {
   if (!pickupAddressWrap || !pickupAddressInput) return;
   const isPickup = !hasShippingSelected();
   pickupAddressWrap.classList.toggle("ab-is-hidden", !isPickup);
   pickupAddressInput.required = isPickup;
+  renderShippingRateFields();
 };
 
 /* Evita listeners duplicados. */
@@ -703,7 +806,7 @@ const getStepStates = () => {
     Boolean(description),
     Boolean(price && stock && (editingProductId || collectImages().length > 0) && !imageError),
     Boolean(location && publicPhone && publicEmail),
-    Boolean(hasShippingSelected() || pickupAddress),
+    Boolean((hasShippingSelected() && hasValidShippingRates()) || pickupAddress),
   ];
 };
 
@@ -758,6 +861,10 @@ const validateStep = (stepIndex) => {
   }
   if (stepIndex === 3 && !publicEmail) {
     setFeedback("Ingresá un email público.");
+    return false;
+  }
+  if (stepIndex === 4 && hasShippingSelected() && !hasValidShippingRates()) {
+    setFeedback("Indicá un costo de envío entre $0 y $5.000 para cada ciudad seleccionada.");
     return false;
   }
   if (stepIndex === 4 && !hasShippingSelected() && !pickupAddress) {
@@ -859,9 +966,11 @@ const submitProduct = async () => {
   const stock = parseStock(stockInput?.value);
   const publicationType = String(publicationTypeInput?.value ?? "permanent").trim();
   const location = String(locationInput?.value ?? "").trim();
+  const locations = getSelectedLocations();
   const publicPhone = String(publicPhoneInput?.value ?? "").trim();
   const publicEmail = String(publicEmailInput?.value ?? "").trim();
   const deliveryMethods = collectDeliveryMethods();
+  const shippingRates = collectShippingRates();
   const pickupAddress = String(pickupAddressInput?.value ?? "").trim();
   const images = collectImages();
   const imageError = validateImages(images);
@@ -888,6 +997,10 @@ const submitProduct = async () => {
   }
   if (!location) {
     setFeedback("Seleccioná una ubicación.");
+    return;
+  }
+  if (hasShippingSelected() && !hasValidShippingRates()) {
+    setFeedback("Indicá un costo de envío entre $0 y $5.000 para cada ciudad seleccionada.");
     return;
   }
   if (!publicPhone) {
@@ -929,7 +1042,9 @@ const submitProduct = async () => {
       stock,
       publication_type: publicationType,
       location,
+      locations,
       delivery_methods: deliveryMethods,
+      shipping_rates: shippingRates,
       pickup_address: deliveryMethods.includes("retiro") ? pickupAddress || null : null,
     };
     const response = editingProductId

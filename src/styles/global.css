@@ -981,6 +981,30 @@ input[type="submit"] {
   display: block;
 }
 
+/* Tarifas de envío: el vendedor ve una por ciudad o una compartida al cubrir las tres. */
+.ab-shipping-rates {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-panel-tint) 72%, var(--color-accent) 28%);
+}
+
+.ab-shipping-rates h2 {
+  font-size: 18px;
+}
+
+.ab-shipping-rates #shipping-rates-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.ab-shipping-rates #shipping-rates-fields label {
+  margin: 0;
+}
+
 .ab-category-native {
   position: absolute;
   width: 1px;
@@ -1064,10 +1088,11 @@ input[type="submit"] {
   padding: 10px;
   border: 1px solid var(--color-border-soft);
   border-radius: 12px;
-  background: var(--color-surface);
+  /* El menú debe cubrir por completo el formulario: sin transparencia detrás. */
+  background: var(--color-surface-solid);
   box-shadow: 0 16px 32px var(--color-shadow);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .ab-category-picker__option {
@@ -1080,7 +1105,7 @@ input[type="submit"] {
   border: 1px solid rgba(72, 186, 161, 0.2);
   background:
     linear-gradient(135deg, rgba(72, 186, 161, 0.14), rgba(255, 255, 255, 0.05)),
-    var(--color-panel-tint);
+    var(--color-surface-solid);
   color: var(--color-text);
   padding: 10px;
   font-size: 13px;
@@ -1094,49 +1119,49 @@ input[type="submit"] {
   border-color: rgba(63, 143, 192, 0.28);
   background:
     linear-gradient(135deg, rgba(63, 143, 192, 0.16), rgba(255, 255, 255, 0.05)),
-    var(--color-panel-tint);
+    var(--color-surface-solid);
 }
 
 .ab-category-picker__option[data-tone="orange"] {
   border-color: rgba(242, 140, 40, 0.32);
   background:
     linear-gradient(135deg, rgba(242, 140, 40, 0.16), rgba(255, 255, 255, 0.05)),
-    var(--color-panel-tint);
+    var(--color-surface-solid);
 }
 
 .ab-category-picker__option[data-tone="mint"] {
   border-color: rgba(105, 186, 117, 0.32);
   background:
     linear-gradient(135deg, rgba(105, 186, 117, 0.16), rgba(255, 255, 255, 0.05)),
-    var(--color-panel-tint);
+    var(--color-surface-solid);
 }
 
 .ab-category-picker__option[data-tone="violet"] {
   border-color: rgba(139, 120, 220, 0.3);
   background:
     linear-gradient(135deg, rgba(139, 120, 220, 0.15), rgba(255, 255, 255, 0.05)),
-    var(--color-panel-tint);
+    var(--color-surface-solid);
 }
 
 .ab-category-picker__option[data-tone="teal"] {
   border-color: rgba(34, 148, 120, 0.34);
   background:
     linear-gradient(135deg, rgba(34, 148, 120, 0.18), rgba(255, 255, 255, 0.05)),
-    var(--color-panel-tint);
+    var(--color-surface-solid);
 }
 
 .ab-category-picker__option[data-tone="amber"] {
   border-color: rgba(196, 151, 40, 0.32);
   background:
     linear-gradient(135deg, rgba(196, 151, 40, 0.16), rgba(255, 255, 255, 0.05)),
-    var(--color-panel-tint);
+    var(--color-surface-solid);
 }
 
 .ab-category-picker__option[data-tone="rose"] {
   border-color: rgba(213, 95, 120, 0.3);
   background:
     linear-gradient(135deg, rgba(213, 95, 120, 0.15), rgba(255, 255, 255, 0.05)),
-    var(--color-panel-tint);
+    var(--color-surface-solid);
 }
 
 .ab-category-picker__option:hover,

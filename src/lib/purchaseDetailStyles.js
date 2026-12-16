@@ -29,6 +29,7 @@ export const purchaseDetailStyles = `
   .total-row { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 8px 0; font-size: 14px; }
   .total-row strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .total-row:last-child { border-top: 1px solid #17211c14; margin-top: 4px; font-size: 21px; font-weight: 800; }
+  .totals--shipping .total-row:last-child { border-top: 0; margin-top: 0; font-size: 14px; font-weight: 600; }
   .totals--cancelled { background: #f5f6f5; border-color: #dfe4e0; }
   .totals--cancelled .total-row:last-child { font-size: 15px; color: #66736b; }
   .cancelled-notice { margin: 0 0 20px; padding: 16px 18px; border: 1px solid #ecc9c2; border-left: 4px solid #b95748; border-radius: 12px; background: #fff4f1; color: #893c30; }
