@@ -67,23 +67,18 @@ $$;
 
 commit;
 
--- Verificación: no debe devolver categorías anteriores.
+-- Verificación: debe devolver exactamente las nueve categorías vigentes.
 select name, slug, icon
 from public.categories
 where slug in (
-  'moda',
-  'moda-y-calzado',
-  'cuidado-personal',
-  'belleza-y-cuidado-personal',
-  'deporte',
-  'deportes',
-  'dispositivos',
+  'hogar',
+  'electrodomesticos',
   'tecnologia',
-  'mascotas',
-  'articulos-para-mascotas',
-  'vehiculos',
   'automoviles-y-accesorios',
-  'plomeria',
-  'cocina'
+  'belleza-y-cuidado-personal',
+  'articulos-para-mascotas',
+  'deportes',
+  'jardin-y-exteriores',
+  'moda-y-calzado'
 )
 order by slug;
