@@ -73,8 +73,8 @@ const categoryTones = {
 };
 const categoryTone = categoryTones[categoria] || "primary";
 
-const catalogSelect = "id,title,description,price,currency,image_url,location,locations,shipping_rates,delivery_methods,stock,publication_type,publication_status,publication_expires_at,created_at,seller_name,user_id,category_slug,category_name";
-const legacyCatalogSelect = "id,title,description,price,currency,image_url,location,locations,shipping_rates,delivery_methods,stock,publication_type,publication_status,publication_expires_at,created_at,seller_name,user_id,categories!inner(slug,name)";
+const catalogSelect = "id,title,description,price,currency,image_url,location,delivery_methods,stock,publication_type,publication_status,publication_expires_at,created_at,seller_name,user_id,category_slug,category_name";
+const legacyCatalogSelect = "id,title,description,price,currency,image_url,location,delivery_methods,stock,publication_type,publication_status,publication_expires_at,created_at,seller_name,user_id,categories!inner(slug,name)";
 /* Compatibilidad durante el despliegue: al ejecutar la migración se usa siempre catalog_products. */
 const products = supabaseUrl && supabaseAnonKey
   ? await fetchJson(`${supabaseUrl}/rest/v1/catalog_products?select=${catalogSelect}&category_slug=eq.${safeCategoria}&order=created_at.desc`)

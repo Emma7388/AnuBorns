@@ -42,8 +42,10 @@ const fetchJson = async (url) => {
 
 const supabaseAdmin = getSupabaseAdmin();
 /* Catálogo público: no se leen contacto, teléfono ni dirección de retiro. */
-const serverProductSelect = "id,title,description,price,currency,image_url,location,locations,shipping_rates,delivery_methods,seller_name,user_id,stock,publication_type,publication_status,publication_expires_at,created_at,categories(slug,name)";
-const publicProductSelect = "id,title,description,price,currency,image_url,location,locations,shipping_rates,delivery_methods,seller_name,user_id,stock,publication_type,publication_status,publication_expires_at,created_at,category_slug,category_name";
+/* No depende de la relación PostgREST de categorías: si falta, el catálogo
+   sigue mostrando sus productos y sólo omite ese filtro secundario. */
+const serverProductSelect = "id,title,description,price,currency,image_url,location,delivery_methods,seller_name,user_id,stock,publication_type,publication_status,publication_expires_at,created_at";
+const publicProductSelect = "id,title,description,price,currency,image_url,location,delivery_methods,seller_name,user_id,stock,publication_type,publication_status,publication_expires_at,created_at,category_slug,category_name";
 const { data: serverProducts, error: serverProductsError } = supabaseAdmin && isProfileUserIdValid
   ? await supabaseAdmin.from("products").select(serverProductSelect).eq("user_id", profileUserId).order("created_at", { ascending: false })
   : { data: null, error: null };

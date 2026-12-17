@@ -471,7 +471,7 @@ const enrichWithProducts = async (items) => {
   const { data: products } = await supabase
     .from("catalog_products")
     .select(
-      "id,title,image_url,currency,seller_name,user_id,location,locations,shipping_rates,delivery_methods,stock,publication_type,publication_status,publication_expires_at",
+      "id,title,image_url,currency,seller_name,user_id,location,delivery_methods,stock,publication_type,publication_status,publication_expires_at",
     )
     .in("id", ids);
   const map = new Map((products ?? []).map((product) => [product.id, product]));

@@ -29,8 +29,6 @@ select
   p.currency,
   p.image_url,
   p.location,
-  p.locations,
-  p.shipping_rates,
   p.delivery_methods,
   p.seller_name,
   p.stock,
