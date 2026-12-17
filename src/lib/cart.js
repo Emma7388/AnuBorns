@@ -306,7 +306,7 @@ const splitOwnProductsFromLocalItems = async (userId, localItems) => {
   }
 
   const { data: products } = await supabase
-    .from("products")
+    .from("catalog_products")
     .select("id, user_id")
     .in("id", ids);
 
@@ -449,7 +449,7 @@ export const updateQuantity = async (productId, quantity) => {
     emitCartUpdate();
     return;
   }
-  const { data: product } = await supabase.from("products").select("stock").eq("id", productId).maybeSingle();
+  const { data: product } = await supabase.from("catalog_products").select("stock").eq("id", productId).maybeSingle();
   const safeQuantity = normalizeQuantity(quantity, product?.stock ?? 100);
   await supabase
     .from("cart_items")
@@ -469,9 +469,9 @@ const enrichWithProducts = async (items) => {
   const ids = items.map((item) => item.product_id).filter(Boolean);
   if (ids.length === 0) return items;
   const { data: products } = await supabase
-    .from("products")
+    .from("catalog_products")
     .select(
-      "id,title,image_url,currency,seller_name,contact,user_id,location,locations,shipping_rates,delivery_methods,stock,publication_type,publication_status,publication_expires_at",
+      "id,title,image_url,currency,seller_name,user_id,location,locations,shipping_rates,delivery_methods,stock,publication_type,publication_status,publication_expires_at",
     )
     .in("id", ids);
   const map = new Map((products ?? []).map((product) => [product.id, product]));
@@ -524,20 +524,20 @@ export const getCart = async () => {
     const { data } = await supabase
       .from("cart_items")
       .select(
-        "product_id, quantity, price_snapshot, products (id,title,image_url,currency,seller_name,contact,user_id,location,locations,shipping_rates,delivery_methods,stock,publication_type,publication_status,publication_expires_at)",
+        "product_id, quantity, price_snapshot",
       )
       .eq("cart_id", cartId);
-    const normalized = [...new Map(
+    const savedItems = [...new Map(
       (data ?? [])
         .map((item) => ({
           product_id: String(item?.product_id ?? "").trim(),
-          quantity: normalizeQuantity(item.quantity, item?.products?.stock ?? 100),
+          quantity: normalizeQuantity(item.quantity),
           price_snapshot: normalizePrice(item.price_snapshot),
-          product: item.products ?? null,
         }))
         .filter((item) => item.product_id)
         .map((item) => [item.product_id, item]),
     ).values()];
+    const normalized = await enrichWithProducts(savedItems);
     const { availableItems, removedCount } = await splitSoldProductsFromItems(normalized);
     if (removedCount > 0) {
       const soldIds = normalized

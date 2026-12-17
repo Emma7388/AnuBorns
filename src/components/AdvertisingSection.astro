@@ -2,6 +2,7 @@
 // Panel reutilizable de firmas comerciales, visible al desplegar las categorías de Compra.
 import TitleBadge from "./TitleBadge.astro";
 import { getSupabaseAdmin } from "../lib/supabaseServer.js";
+import { getPublicProviderHref } from "../lib/publicProviderRoute.js";
 
 const {
   title = "Nuestras firmas",
@@ -47,7 +48,7 @@ if (supabaseAdmin) {
           <img src={advertisement.image_url} alt={`Publicidad de ${advertisement.brand_name}`} loading="lazy" decoding="async" />
           <div class="ab-advertising-slot__footer">
             <strong>{advertisement.brand_name}</strong>
-            {advertisement.hasCatalog && <a href={`/proveedor-publico/${advertisement.user_id}`}>Ver catálogo</a>}
+            {advertisement.hasCatalog && <a href={getPublicProviderHref(advertisement.user_id, advertisement.brand_name)}>Ver catálogo</a>}
           </div>
         </article>
       ))}

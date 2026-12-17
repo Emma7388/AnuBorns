@@ -34,6 +34,7 @@ const writeSeenMap = (userId, value) => {
 };
 
 const extractCategorySlug = (product) => {
+  if (product?.category_slug) return String(product.category_slug).trim();
   if (Array.isArray(product?.categories) && product.categories[0]?.slug) {
     return String(product.categories[0].slug).trim();
   }
@@ -45,8 +46,8 @@ const extractCategorySlug = (product) => {
 
 const queryLatestByCategory = async () => {
   const { data, error } = await supabase
-    .from("products")
-    .select("id, created_at, categories!inner(slug)")
+    .from("catalog_products")
+    .select("id, created_at, category_slug")
     .order("created_at", { ascending: false })
     .limit(300);
 

@@ -2,6 +2,7 @@
 import { formatProductLocation } from "../lib/productLocation.js";
 import { supabase } from "../lib/supabaseClient.js";
 import { getPublicProductHref } from "../lib/publicProductRoute.js";
+import { getPublicProviderHref } from "../lib/publicProviderRoute.js";
 
 const formatPrice = (value) => {
   const safe = Number(value ?? 0);
@@ -20,13 +21,13 @@ const getProductHref = (item) => {
   const sellerUserId = String(item?.sellerUserId ?? "").trim();
   const productId = String(item?.productId ?? "").trim();
   if (productId) return getPublicProductHref(productId);
-  if (sellerUserId) return `/proveedor-publico/${encodeURIComponent(sellerUserId)}`;
+  if (sellerUserId) return getPublicProviderHref(sellerUserId, item?.sellerName);
   return "#";
 };
 
 const getProviderHref = (item) => {
   const sellerUserId = String(item?.sellerUserId ?? "").trim();
-  return sellerUserId ? `/proveedor-publico/${encodeURIComponent(sellerUserId)}` : "#";
+  return getPublicProviderHref(sellerUserId, item?.sellerName);
 };
 
 const serializeDelivery = (value) =>
@@ -70,10 +71,10 @@ const createCarouselButton = (direction) => {
   return button;
 };
 
-const createSellerLink = (sellerUserId) => {
+const createSellerLink = (sellerUserId, sellerName = "") => {
   const providerLink = document.createElement("a");
   providerLink.className = "ab-featured-seller-link";
-  providerLink.href = sellerUserId ? withReturnPath(`/proveedor-publico/${encodeURIComponent(sellerUserId)}`) : "#";
+  providerLink.href = getPublicProviderHref(sellerUserId, sellerName);
   providerLink.innerHTML = "<span>A la venta por <strong>Proveedor</strong></span>";
   if (!sellerUserId) providerLink.setAttribute("aria-disabled", "true");
   return providerLink;
@@ -102,7 +103,7 @@ const ensureFeaturedCarouselMarkup = (section) => {
     const productId = String(card.dataset.cartId ?? "").trim();
     const actions = document.createElement("div");
     actions.className = "ab-provider-product-card__actions ab-provider-product-card__actions--split ab-featured-products-actions";
-    card.insertBefore(createSellerLink(sellerUserId), addButton);
+    card.insertBefore(createSellerLink(sellerUserId, card.dataset.provider), addButton);
     card.insertBefore(actions, addButton);
     actions.appendChild(createDetailLink(productId));
     actions.appendChild(addButton);
@@ -229,7 +230,6 @@ const renderFeaturedSection = (section, items) => {
     const providerHref = getProviderHref(item);
     const sellerUserId = String(item?.sellerUserId ?? "").trim();
     const productId = String(item?.productId ?? "").trim();
-    const pickupAddress = String(item?.pickupAddress ?? "").trim();
     const card = document.createElement("article");
     card.className = "ab-provider-product-card";
     card.dataset.userId = sellerUserId;
@@ -273,7 +273,6 @@ const renderFeaturedSection = (section, items) => {
       <ul class="ab-provider-product-card__details">
         <li>Fecha: <strong>${escapeHtml(formatDate(item?.createdAt))}</strong></li>
         <li>Ubicación: <strong>${escapeHtml(formatProductLocation(item?.location))}</strong></li>
-        ${pickupAddress ? `<li>Dirección: <strong>${escapeHtml(pickupAddress)}</strong></li>` : ""}
         <li>Entrega: <strong>${escapeHtml(formatDelivery(item?.deliveryMethods))}</strong></li>
       </ul>
 

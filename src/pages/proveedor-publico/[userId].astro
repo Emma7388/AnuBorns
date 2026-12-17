@@ -9,8 +9,9 @@ import { filterAvailableProducts } from "../../lib/soldProducts.js";
 import { getSupabaseAdmin } from "../../lib/supabaseServer.js";
 import { formatProductLocations } from "../../lib/productLocation.js";
 import { getPublicProductHref } from "../../lib/publicProductRoute.js";
+import { getProviderIdFromRouteParam, getPublicProviderHref, isPublicProviderId } from "../../lib/publicProviderRoute.js";
 
-const { userId } = Astro.params;
+const { userId: routeParam } = Astro.params;
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 
@@ -22,7 +23,9 @@ if (Astro.url.searchParams.has("from")) {
   return Astro.redirect(`${canonicalUrl.pathname}${canonicalUrl.search}`, 302);
 }
 
-const safeUserId = encodeURIComponent(userId ?? "");
+const profileUserId = getProviderIdFromRouteParam(routeParam);
+const isProfileUserIdValid = isPublicProviderId(profileUserId);
+const safeUserId = encodeURIComponent(profileUserId);
 
 const fetchJson = async (url) => {
   const response = await fetch(url, {
@@ -37,38 +40,32 @@ const fetchJson = async (url) => {
   return response.json();
 };
 
-const products = supabaseUrl && supabaseAnonKey && safeUserId
-  ? await fetchJson(
-      `${supabaseUrl}/rest/v1/products?select=id,title,description,price,currency,image_url,location,locations,shipping_rates,delivery_methods,pickup_address,contact,seller_name,user_id,stock,publication_type,publication_status,publication_expires_at,created_at,categories(slug,name)&user_id=eq.${safeUserId}&order=created_at.desc`
-    )
-  : [];
-
-const rawProducts = Array.isArray(products) ? products : [];
 const supabaseAdmin = getSupabaseAdmin();
-const profileUserId = String(userId ?? "").trim();
-const isProfileUserIdValid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(profileUserId);
-const { data: publicProfile } = supabaseAdmin && isProfileUserIdValid
-  ? await supabaseAdmin
-      .from("profiles")
-      .select("phone")
-      .eq("user_id", profileUserId)
-      .maybeSingle()
-  : { data: null };
+/* Catálogo público: no se leen contacto, teléfono ni dirección de retiro. */
+const serverProductSelect = "id,title,description,price,currency,image_url,location,locations,shipping_rates,delivery_methods,seller_name,user_id,stock,publication_type,publication_status,publication_expires_at,created_at,categories(slug,name)";
+const publicProductSelect = "id,title,description,price,currency,image_url,location,locations,shipping_rates,delivery_methods,seller_name,user_id,stock,publication_type,publication_status,publication_expires_at,created_at,category_slug,category_name";
+const { data: serverProducts, error: serverProductsError } = supabaseAdmin && isProfileUserIdValid
+  ? await supabaseAdmin.from("products").select(serverProductSelect).eq("user_id", profileUserId).order("created_at", { ascending: false })
+  : { data: null, error: null };
+/* Fallback para desarrollo sin service role; producción obtiene el catálogo desde servidor. */
+const products = !serverProductsError && Array.isArray(serverProducts)
+  ? serverProducts
+  : supabaseUrl && supabaseAnonKey && safeUserId
+    ? await fetchJson(`${supabaseUrl}/rest/v1/catalog_products?select=${publicProductSelect}&user_id=eq.${safeUserId}&order=created_at.desc`)
+      ?? await fetchJson(`${supabaseUrl}/rest/v1/products?select=${serverProductSelect}&user_id=eq.${safeUserId}&order=created_at.desc`)
+    : [];
+const rawProducts = Array.isArray(products) ? products : [];
 const safeProducts = supabaseAdmin
   ? await filterAvailableProducts(supabaseAdmin, rawProducts)
   : rawProducts;
-const first = rawProducts[0] ?? null;
+const first = safeProducts[0] ?? null;
+const providerExists = Boolean(isProfileUserIdValid && first);
 
 const sellerName = first?.seller_name || "Proveedor";
-const rawContact = String(first?.contact ?? "").trim();
-const emailMatch = rawContact.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
-const publicEmail = emailMatch?.[0] ?? "";
-/* El teléfono público pertenece al perfil del proveedor, no a una publicación. */
-const publicPhone = String(publicProfile?.phone ?? "").trim();
-const phoneDigits = publicPhone.replace(/\D+/g, "");
-const publicAddress = String(first?.pickup_address ?? "").trim();
-const publicLocation = formatProductLocations(first?.locations, first?.location, "");
-
+/* Los UUID históricos siguen funcionando, pero se reemplazan por la URL legible. */
+if (providerExists && String(routeParam ?? "").trim() === profileUserId) {
+  return Astro.redirect(getPublicProviderHref(profileUserId, sellerName), 302);
+}
 const formatPrice = (value) => {
   const safe = Number(value ?? 0);
   return safe.toLocaleString("es-AR");
@@ -101,12 +98,12 @@ const resolveProductCategory = (product) => {
   const linkedCategory = Array.isArray(product?.categories)
     ? product.categories[0]
     : product?.categories;
-  const slug = String(linkedCategory?.slug ?? "").trim();
+  const slug = String(product?.category_slug ?? linkedCategory?.slug ?? "").trim();
   if (!slug) return null;
   const fallback = categoryCatalogBySlug.get(slug);
   return {
     slug,
-    name: String(linkedCategory?.name || fallback?.name || slug),
+    name: String(product?.category_name || linkedCategory?.name || fallback?.name || slug),
     icon: String(fallback?.icon || "/icons/destacado.svg"),
     order: Number.isFinite(fallback?.order) ? fallback.order : Number.MAX_SAFE_INTEGER,
   };
@@ -124,54 +121,9 @@ const providerCategoryFilters = [...categoryFilterMap.values()]
 ---
 
 <MainLayout title={`Proveedor: ${sellerName}`} backHref="/comprar">
-  {first ? (
+  {providerExists ? (
     <section class="ab-dark-panel">
       <TitleBadge title={sellerName} icon="/icons/proveedor.svg" tone="primary" />
-
-      <div class="ab-provider-profile__meta" aria-label="Datos públicos del proveedor">
-        <p class="ab-provider-profile__item">
-          <span class="ab-provider-profile__icon" aria-hidden="true">
-            <img src="/icons/telefono.svg" alt="" loading="lazy" />
-          </span>
-          {publicPhone ? (
-            <a
-              href={`https://wa.me/${phoneDigits}?text=${encodeURIComponent(`Hola ${sellerName}, te contacto por Desoluciones.`)}`}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label={`Teléfono: ${publicPhone}`}
-              title="Teléfono"
-            >
-              {publicPhone}
-            </a>
-          ) : "No publicado"}
-        </p>
-        <p class="ab-provider-profile__item">
-          <span class="ab-provider-profile__icon" aria-hidden="true">
-            <img src="/icons/correo-electronico.svg" alt="" loading="lazy" />
-          </span>
-          {publicEmail ? (
-            <a href={`mailto:${publicEmail}`} aria-label={`Email: ${publicEmail}`} title="Email">
-              {publicEmail}
-            </a>
-          ) : "No publicado"}
-        </p>
-        <p class="ab-provider-profile__item">
-          <span class="ab-provider-profile__icon" aria-hidden="true">
-            <img src="/icons/mapa.svg" alt="" loading="lazy" />
-          </span>
-          <span aria-label={`Dirección: ${publicAddress || "No publicada"}`} title="Dirección">
-            {publicAddress || "No publicada"}
-          </span>
-        </p>
-        <p class="ab-provider-profile__item">
-          <span class="ab-provider-profile__icon" aria-hidden="true">
-            <img src="/icons/ciudad.svg" alt="" loading="lazy" />
-          </span>
-          <span aria-label={`Ubicación: ${publicLocation || "No publicada"}`} title="Ubicación">
-            {publicLocation || "No publicada"}
-          </span>
-        </p>
-      </div>
 
       <div class:list={["ab-sales-section-heading", "ab-sales-section-heading--spaced", safeProducts.length === 0 && "ab-profile-products-heading--empty"]}>
         <TitleBadge title="Productos publicados" icon="/icons/destacado.svg" level={2} tone="secondary" />
@@ -248,9 +200,6 @@ const providerCategoryFilters = [...categoryFilterMap.values()]
               <ul class="ab-provider-product-card__details">
                 <li>Fecha: <strong>{formatDate(product.created_at)}</strong></li>
                 <li>Ubicación: <strong>{formatProductLocations(product.locations, product.location)}</strong></li>
-                {product.pickup_address ? (
-                  <li>Dirección: <strong>{product.pickup_address}</strong></li>
-                ) : null}
                 <li>Entrega: <strong>{formatDelivery(product.delivery_methods)}</strong></li>
                 <li>Stock: <strong>{product.stock ?? 0}</strong></li>
               </ul>

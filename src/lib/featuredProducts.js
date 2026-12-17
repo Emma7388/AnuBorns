@@ -50,7 +50,6 @@ const toFeaturedItem = (product) => ({
   currency: String(product?.currency ?? "ARS"),
   imageUrl: String(product?.image_url ?? "").trim() || "/logo2.svg",
   location: String(product?.location ?? "").trim(),
-  pickupAddress: String(product?.pickup_address ?? "").trim(),
   createdAt: String(product?.created_at ?? "").trim(),
   sellerName: String(product?.seller_name ?? "Proveedor"),
   sellerUserId: String(product?.user_id ?? "").trim(),
@@ -112,7 +111,7 @@ const getRecentAvailableProducts = async (supabaseAdmin) => {
   const { data: products, error } = await runWithTimeout(
     supabaseAdmin
       .from("products")
-      .select("id, title, description, price, currency, image_url, location, pickup_address, seller_name, user_id, delivery_methods, stock, publication_type, publication_status, publication_expires_at, created_at")
+      .select("id, title, description, price, currency, image_url, location, seller_name, user_id, delivery_methods, stock, publication_type, publication_status, publication_expires_at, created_at")
       .order("created_at", { ascending: false })
       .limit(PRODUCTS_QUERY_LIMIT),
   );
@@ -133,7 +132,7 @@ const getAvailableProductsForSellers = async (supabaseAdmin, sellers) => {
   const { data: products, error } = await runWithTimeout(
     supabaseAdmin
       .from("products")
-      .select("id, title, description, price, currency, image_url, location, pickup_address, seller_name, user_id, delivery_methods, stock, publication_type, publication_status, publication_expires_at, created_at")
+      .select("id, title, description, price, currency, image_url, location, seller_name, user_id, delivery_methods, stock, publication_type, publication_status, publication_expires_at, created_at")
       .in("user_id", sellerIds)
       .order("created_at", { ascending: false })
       .limit(PRODUCTS_QUERY_LIMIT),

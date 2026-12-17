@@ -5,6 +5,7 @@ import TitleBadge from "./TitleBadge.astro";
 import ConfirmationModal from "./ConfirmationModal.astro";
 import { getCurrentInternalPath, withReturnPath } from "../lib/internalNavigation.js";
 import { formatProductLocation } from "../lib/productLocation.js";
+import { getPublicProviderHref } from "../lib/publicProviderRoute.js";
 
 const { title = "Productos destacados", featured } = Astro.props;
 const result = featured ?? await getFeaturedProducts();
@@ -36,13 +37,13 @@ const getProductHref = (item) => {
   const productId = String(item?.productId ?? "").trim();
   const sellerUserId = String(item?.sellerUserId ?? "").trim();
   if (productId) return withReturnPath(`/producto/${encodeURIComponent(productId)}`, currentPath);
-  if (sellerUserId) return `/proveedor-publico/${encodeURIComponent(sellerUserId)}`;
+  if (sellerUserId) return getPublicProviderHref(sellerUserId, item?.sellerName);
   return "#";
 };
 
 const getProviderHref = (item) => {
   const sellerUserId = String(item?.sellerUserId ?? "").trim();
-  return sellerUserId ? `/proveedor-publico/${encodeURIComponent(sellerUserId)}` : "#";
+  return getPublicProviderHref(sellerUserId, item?.sellerName);
 };
 
 const serializeDelivery = (value) =>
@@ -111,9 +112,6 @@ const serializeDelivery = (value) =>
           <ul class="ab-provider-product-card__details">
             <li>Fecha: <strong>{formatDate(item.createdAt)}</strong></li>
             <li>Ubicación: <strong>{formatProductLocation(item.location)}</strong></li>
-            {item.pickupAddress ? (
-              <li>Dirección: <strong>{item.pickupAddress}</strong></li>
-            ) : null}
             <li>Entrega: <strong>{formatDelivery(item.deliveryMethods)}</strong></li>
           </ul>
 

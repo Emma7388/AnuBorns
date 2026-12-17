@@ -9,6 +9,7 @@ import { formatProductLocation } from "../lib/productLocation.js";
 import { formatPublicationRemaining, getMonthlyPublicationTiming } from "../lib/publicationTiming.js";
 import { writeStorageValue } from "../lib/browserStorage.js";
 import { getPublicProductHref } from "../lib/publicProductRoute.js";
+import { getPublicProviderHref } from "../lib/publicProviderRoute.js";
 
 /* Referencias DOM. */
 let soldProductsList = document.getElementById("my-sold-products-list");
@@ -416,11 +417,7 @@ const escapeHtml = (value) =>
 
 const getProductDetailHref = (productId) => getPublicProductHref(productId);
 
-const getPublicProfileHref = (userId) => {
-  const safeUserId = String(userId ?? "").trim();
-  if (!safeUserId) return "";
-  return `/proveedor-publico/${encodeURIComponent(safeUserId)}`;
-};
+const getPublicProfileHref = (userId, displayName = "") => getPublicProviderHref(userId, displayName);
 
 const getLastSeenSaleStorageKey = () => `${LAST_SEEN_SALE_KEY}:${currentUserId || "anonymous"}`;
 
@@ -816,7 +813,7 @@ const renderSoldProducts = (products) => {
             safeBuyerName
               ? `<li>Cliente: <strong>${
                   safeBuyerUserId
-                    ? `<a class="ab-order-card__provider-link" href="${escapeHtml(getPublicProfileHref(sale.buyerUserId))}">${safeBuyerName}</a>`
+                    ? `<a class="ab-order-card__provider-link" href="${escapeHtml(getPublicProfileHref(sale.buyerUserId, safeBuyerName))}">${safeBuyerName}</a>`
                     : safeBuyerName
                 }</strong></li>`
               : ""

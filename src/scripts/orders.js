@@ -1,6 +1,7 @@
 import { resolvePurchaseProvider, purchaseProviderGroupKey } from "../lib/purchaseProvider.js";
 import { buildPurchaseDetailHtml, formatOrderPaymentStatus } from "../lib/purchaseDetail.js";
 import { normalizePaymentStatus } from "../lib/paymentStatus.js";
+import { getPublicProviderHref } from "../lib/publicProviderRoute.js";
 /* Historial de compras: local o remoto. */
 import { supabase } from "../lib/supabaseClient";
 import { readStorageJson, readStorageValue, writeStorageJson, writeStorageValue } from "../lib/browserStorage.js";
@@ -616,8 +617,8 @@ const buildProviderMetaMap = async (history = []) => {
     .flatMap((order) => Array.isArray(order?.order_items) ? order.order_items : [])
     .map((item) => String(item?.product_id ?? "").trim()).filter(Boolean))];
   if (!productIds.length) return {};
-  const { data, error } = await supabase.from("products")
-    .select("id, contact, user_id").in("id", productIds);
+  const { data, error } = await supabase.from("catalog_products")
+    .select("id, user_id").in("id", productIds);
   if (error || !Array.isArray(data)) return {};
   return Object.fromEntries(data.map((product) => [String(product.id), product]));
 };
@@ -635,7 +636,7 @@ const hydrateOrderItemImages = async (history = []) => {
   if (productIds.length === 0) return history;
 
   const { data: products, error } = await supabase
-    .from("products")
+    .from("catalog_products")
     .select("id, image_url")
     .in("id", productIds);
 
@@ -707,7 +708,7 @@ const renderHistory = (history = [], providerMetaMap = {}, fulfillmentMap = {}) 
       const contacts = providerItems.map((item) => resolvePurchaseProvider(item, providerMetaMap));
       const providerPhone = contacts.find((contact) => contact.phone)?.phone || "";
       const providerUserId = contacts.find((contact) => contact.userId)?.userId || "";
-      const providerProfileHref = providerUserId ? `/proveedor-publico/${encodeURIComponent(providerUserId)}` : "";
+      const providerProfileHref = getPublicProviderHref(providerUserId, provider);
       const waLink = buildWhatsappUrl(provider, providerPhone);
       const card = document.createElement("article");
       card.className = [

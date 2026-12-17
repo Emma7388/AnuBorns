@@ -8,6 +8,7 @@ import { getSoldProductIds } from "../../lib/soldProducts.js";
 import { getSupabaseAdmin } from "../../lib/supabaseServer.js";
 import { formatProductLocations } from "../../lib/productLocation.js";
 import { isPublicProductId } from "../../lib/publicProductRoute.js";
+import { getPublicProviderHref } from "../../lib/publicProviderRoute.js";
 
 const { id } = Astro.params;
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
@@ -37,10 +38,10 @@ const fetchJson = async (url) => {
   return response.json();
 };
 
+const publicProductSelect = "id,user_id,title,description,price,currency,image_url,location,locations,shipping_rates,delivery_methods,seller_name,stock,publication_type,publication_status,publication_expires_at,created_at";
 const product = supabaseUrl && supabaseAnonKey && safeId
-  ? await fetchJson(
-      `${supabaseUrl}/rest/v1/products?select=id,user_id,title,description,price,currency,image_url,location,locations,shipping_rates,delivery_methods,pickup_address,seller_name,stock,publication_type,publication_status,publication_expires_at,created_at&id=eq.${safeId}&limit=1`
-    )
+  ? await fetchJson(`${supabaseUrl}/rest/v1/catalog_products?select=${publicProductSelect}&id=eq.${safeId}&limit=1`)
+    ?? await fetchJson(`${supabaseUrl}/rest/v1/products?select=${publicProductSelect}&id=eq.${safeId}&limit=1`)
   : null;
 
 const rawCurrent = Array.isArray(product) ? product[0] : null;
@@ -52,7 +53,7 @@ const current = rawCurrent && !soldProductIds.has(String(rawCurrent.id ?? "").tr
   ? rawCurrent
   : null;
 const providerHref = current?.user_id
-  ? `/proveedor-publico/${encodeURIComponent(current.user_id)}`
+  ? getPublicProviderHref(current.user_id, current.seller_name)
   : "";
 const formatPrice = (value) => {
   const safe = Number(value ?? 0);
@@ -122,7 +123,6 @@ const shortId = (value) => {
         <ul class="ab-provider-product-card__details">
           <li>Fecha: <strong>{formatDate(current.created_at)}</strong></li>
           <li>Ubicación: <strong>{formatProductLocations(current.locations, current.location)}</strong></li>
-          {current.pickup_address ? <li>Dirección: <strong>{current.pickup_address}</strong></li> : null}
           <li>Entrega: <strong>{formatDelivery(current.delivery_methods)}</strong></li>
           <li>Stock: <strong>{current.stock ?? 0}</strong></li>
         </ul>
