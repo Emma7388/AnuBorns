@@ -153,9 +153,9 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 - `src/pages/auth/callback.astro`: confirmación/verificación de cuenta con `auth-callback.js`.
 - `src/components/AccountNavigation.astro`: navegación compartida de Mi perfil, Mis compras y Mis ventas.
 - `src/pages/mis-datos.astro`: pantalla **Mi perfil**, con edición y avatar (`profile.js`).
-- `src/pages/mis-compras.astro`: historial de órdenes y accesos a proveedor público, dentro de la navegación de cuenta (`orders.js`).
+- `src/pages/mis-compras.astro`: historial de órdenes y accesos al catálogo público de cada vendedor, dentro de la navegación de cuenta (`orders.js`).
 - `src/pages/mis-ventas.astro`: tablero de ventas + grilla de productos publicados, dentro de la navegación de cuenta (`mis-ventas.js`).
-- `src/pages/proveedor-publico/[userId].astro`: vidriera pública de productos por vendedor real (`products` en Supabase).
+- `src/pages/vendedor-publico/[userId].astro`: vidriera pública de productos por vendedor real (`products` en Supabase). La ruta histórica `proveedor-publico` sólo redirige a ésta.
 
 - `src/pages/comprar.astro`: entrada de segundo nivel para flujo de compra.
 - `src/pages/comprar/productos.astro`: grilla de categorías para comprar productos.

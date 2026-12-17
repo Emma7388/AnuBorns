@@ -229,7 +229,7 @@ export const ADMIN_HEALTH_OPERATION_CHECKS = [
   {
     id: "multiseller-cart",
     area: "Carrito",
-    label: "Carrito multiproveedor",
+    label: "Carrito multivendedor",
     detail: "El checkout debe finalizar un vendedor por vez y validar en servidor.",
   },
   {

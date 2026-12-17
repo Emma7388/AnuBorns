@@ -13,7 +13,7 @@ const normalizeProviderName = (value) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 
-/* Las órdenes nuevas guardan "Proveedor: dirección | Proveedor: dirección". */
+/* Las órdenes nuevas guardan "Vendedor: dirección | Vendedor: dirección". */
 const getGroupedShippingEntries = (shippingAddress) =>
   String(shippingAddress ?? "")
     .split("|")
@@ -27,7 +27,7 @@ const getGroupedShippingEntries = (shippingAddress) =>
     .filter((entry) => entry.provider && entry.address);
 
 const usesGroupedShippingFormat = (shippingAddress, shippingCity) =>
-  normalizeProviderName(shippingCity) === "por proveedor" || String(shippingAddress ?? "").includes("|");
+  ["por vendedor", "por proveedor"].includes(normalizeProviderName(shippingCity)) || String(shippingAddress ?? "").includes("|");
 
 export const isSellerShippingRequested = ({ shippingRequested, shippingAddress, shippingCity, providerName }) => {
   if (!shippingRequested) return false;

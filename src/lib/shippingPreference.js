@@ -1,4 +1,4 @@
-/* Preferencias locales de envío por proveedor para carrito y checkout. */
+/* Preferencias locales de envío por vendedor para carrito y checkout. */
 import {
   readStorageJson,
   readStorageValue,
@@ -42,7 +42,7 @@ export const setShippingPreference = (preference) => {
   if (writeStorageJson(SHIPPING_KEY, next)) emitShippingPreferenceUpdate(next);
 };
 
-/* Devuelve preferencias agrupadas por proveedor. */
+/* Devuelve preferencias agrupadas por vendedor. */
 export const getProviderShippingPreferences = () => {
   const parsed = readRawPreference();
   const rawGroups = parsed?.groups && typeof parsed.groups === "object" ? parsed.groups : {};
@@ -57,11 +57,11 @@ export const getProviderShippingPreferences = () => {
   );
 };
 
-/* Preferencia segura para un proveedor puntual. */
+/* Preferencia segura para un vendedor puntual. */
 export const getProviderShippingPreference = (providerKey) =>
   getProviderShippingPreferences()[providerKey] ?? emptyPreference();
 
-/* Guarda o actualiza la preferencia de envío de un proveedor. */
+/* Guarda o actualiza la preferencia de envío de un vendedor. */
 export const setProviderShippingPreference = (providerKey, preference) => {
   if (typeof window === "undefined" || !providerKey) return;
   const groups = getProviderShippingPreferences();
@@ -77,7 +77,7 @@ export const setProviderShippingPreference = (providerKey, preference) => {
   if (writeStorageJson(SHIPPING_KEY, next)) emitShippingPreferenceUpdate(next);
 };
 
-/* Elimina preferencias de proveedores que ya no están en el carrito. */
+/* Elimina preferencias de vendedores que ya no están en el carrito. */
 export const clearUnavailableProviderShippingPreferences = (activeProviderKeys) => {
   if (typeof window === "undefined") return;
   const active = new Set(activeProviderKeys);
@@ -86,7 +86,7 @@ export const clearUnavailableProviderShippingPreferences = (activeProviderKeys) 
   writeStorageJson(SHIPPING_KEY, { groups: nextGroups });
 };
 
-/* Lista solo los proveedores que solicitaron envío. */
+/* Lista solo los vendedores que solicitaron envío. */
 export const getRequestedProviderShippingPreferences = () =>
   Object.entries(getProviderShippingPreferences())
     .filter(([, preference]) => preference.requested)

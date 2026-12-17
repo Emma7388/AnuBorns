@@ -200,7 +200,7 @@ const buildOperationChecks = ({
     ...ADMIN_HEALTH_OPERATION_CHECKS.find((check) => check.id === "multiseller-cart"),
     status: multisellerReady ? "ok" : "error",
     detail: multisellerReady
-      ? "Carrito multiproveedor puede validar productos y finalizar por vendedor."
+      ? "Carrito multivendedor puede validar productos y finalizar por vendedor."
       : "Faltan tablas para validar compra por vendedor.",
     action: multisellerReady ? "" : "Revisar products, orders y order_items.",
   }));

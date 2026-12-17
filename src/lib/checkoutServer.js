@@ -26,7 +26,7 @@ export const normalizeDeliveryMethods = (value) => {
     .filter(Boolean);
 };
 
-/* Lee grupos de envío por proveedor desde el payload validado por frontend. */
+/* Lee grupos de envío por vendedor desde el payload validado por frontend. */
 const parseRequestedShippingGroups = (shipping = {}) =>
   (Array.isArray(shipping?.groups) ? shipping.groups : [])
     .map((group) => ({
@@ -37,7 +37,7 @@ const parseRequestedShippingGroups = (shipping = {}) =>
     }))
     .filter((group) => group.providerKey);
 
-/* Encuentra productos de un proveedor por user_id o por nombre legacy. */
+/* Encuentra productos de un vendedor por user_id o por nombre legacy. */
 const getProviderGroupItems = (serverItems, providerKey) => {
   const providerUserId = providerKey.startsWith("id:") ? providerKey.slice(3) : "";
   return serverItems.filter((item) =>
@@ -159,7 +159,7 @@ export const buildCheckoutContext = async (
   }
 
   if (shippingRequested) {
-    /* Compatibilidad con checkout viejo: envío único sin grupos por proveedor. */
+    /* Compatibilidad con checkout viejo: envío único sin grupos por vendedor. */
     if (requestedShippingGroups.length === 0) {
       const allItemsSupportShipping = serverItems.every((item) => item.delivery_methods.includes("envio"));
       if (!allItemsSupportShipping) {
@@ -170,10 +170,10 @@ export const buildCheckoutContext = async (
       }
     }
 
-    /* Validación por proveedor para compras multiproveedor. */
+    /* Validación por vendedor para compras multivendedor. */
     for (const group of requestedShippingGroups) {
       if (!group.address || !group.city) {
-        return { ok: false, status: 400, error: "Faltan direccion y ciudad para un proveedor." };
+        return { ok: false, status: 400, error: "Faltan dirección y ciudad para un vendedor." };
       }
       const providerItems = getProviderGroupItems(serverItems, group.providerKey);
       if (providerItems.length === 0 || providerItems.some((item) => !item.delivery_methods.includes("envio"))) {
@@ -183,7 +183,7 @@ export const buildCheckoutContext = async (
   }
 
   /* Totales finales derivados del servidor. */
-  /* Una orden usa un destino por proveedor. Varios productos al mismo destino pagan un solo viaje: la tarifa mayor. */
+  /* Una orden usa un destino por vendedor. Varios productos al mismo destino pagan un solo viaje: la tarifa mayor. */
   const resolvedShippingGroups = requestedShippingGroups.map((group) => {
     const providerItems = getProviderGroupItems(serverItems, group.providerKey);
     const rates = providerItems.map((item) =>

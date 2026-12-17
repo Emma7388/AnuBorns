@@ -89,7 +89,7 @@ const shortId = (value) => {
         data-title={current.title || ""}
         data-price={current.price ?? 0}
         data-image={current.image_url || "/logo2.svg"}
-        data-provider={current.seller_name || "Proveedor"}
+        data-provider={current.seller_name || "Vendedor"}
         data-currency={current.currency || "ARS"}
         data-delivery={serializeDelivery(current.delivery_methods)}
         data-location={current.location || ""}
@@ -114,8 +114,8 @@ const shortId = (value) => {
         <div class="ab-product-detail-seller-meta">
           <p class="ab-provider-product-card__code">
             Vendedor: {providerHref ? (
-              <a class="ab-product-detail-seller" href={providerHref}>{current.seller_name || "Proveedor"}</a>
-            ) : current.seller_name || "Proveedor"}
+              <a class="ab-product-detail-seller" href={providerHref}>{current.seller_name || "Vendedor"}</a>
+            ) : current.seller_name || "Vendedor"}
           </p>
           <p class="ab-provider-product-card__label">ID {shortId(current.id)}</p>
         </div>

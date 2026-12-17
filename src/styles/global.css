@@ -3439,7 +3439,7 @@ input[type="submit"] {
   -webkit-box-orient: vertical;
 }
 
-/* Presentación compartida del catálogo por categoría y del perfil del proveedor. */
+/* Presentación compartida del catálogo por categoría y del perfil del vendedor. */
   @media (min-width: 560px) {
     .ab-provider-products-grid.ab-transaction-list.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) {
       grid-template-columns: 150px minmax(0, 1fr);
@@ -4164,6 +4164,22 @@ input[type="submit"] {
   border-color: transparent;
   background: transparent;
   box-shadow: none;
+}
+
+/* El catálogo público es un único contenedor elevado: no conserva el borde
+   exterior de un píxel, pero sí una profundidad sutil. */
+main[data-ab-pathname^="/vendedor-publico/"] > .ab-dark-panel {
+  border: 0;
+  box-shadow:
+    0 18px 34px rgba(0, 0, 0, 0.34),
+    0 5px 12px rgba(0, 0, 0, 0.2);
+}
+
+main[data-ab-pathname^="/vendedor-publico/"] > .ab-dark-panel:hover {
+  border-color: transparent;
+  box-shadow:
+    0 22px 40px rgba(0, 0, 0, 0.42),
+    0 7px 16px rgba(0, 0, 0, 0.24);
 }
 
 :is(.ab-card-row, .ab-profile-products-list).ab-provider-products-grid.ab-transaction-list.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-provider-product-card__image {

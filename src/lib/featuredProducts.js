@@ -51,7 +51,7 @@ const toFeaturedItem = (product) => ({
   imageUrl: String(product?.image_url ?? "").trim() || "/logo2.svg",
   location: String(product?.location ?? "").trim(),
   createdAt: String(product?.created_at ?? "").trim(),
-  sellerName: String(product?.seller_name ?? "Proveedor"),
+  sellerName: String(product?.seller_name ?? "Vendedor"),
   sellerUserId: String(product?.user_id ?? "").trim(),
   deliveryMethods: Array.isArray(product?.delivery_methods)
     ? product.delivery_methods.map((item) => String(item ?? "").trim().toLowerCase()).filter(Boolean)
@@ -86,7 +86,7 @@ const buildSellerRanking = async (supabaseAdmin) => {
 
     const current = sellerMap.get(seller.sellerUserId) ?? {
       sellerUserId: seller.sellerUserId,
-      sellerName: seller.sellerName || "Proveedor",
+      sellerName: seller.sellerName || "Vendedor",
       soldQty: 0,
       revenue: 0,
     };

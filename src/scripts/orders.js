@@ -704,7 +704,7 @@ const renderHistory = (history = [], providerMetaMap = {}, fulfillmentMap = {}) 
     });
 
     Array.from(itemsByProvider.values()).forEach((providerItems) => {
-      const provider = String(providerItems[0]?.provider ?? "Proveedor").trim() || "Proveedor";
+      const provider = String(providerItems[0]?.provider ?? "Vendedor").trim() || "Vendedor";
       const contacts = providerItems.map((item) => resolvePurchaseProvider(item, providerMetaMap));
       const providerPhone = contacts.find((contact) => contact.phone)?.phone || "";
       const providerUserId = contacts.find((contact) => contact.userId)?.userId || "";

@@ -4,7 +4,7 @@
 -- No cambia datos ni policies. Si la base ya tiene alguno de estos indices,
 -- create index if not exists lo deja intacto.
 
--- Productos por vendedor y fecha: /mis-ventas, perfil publico del proveedor.
+-- Productos por vendedor y fecha: /mis-ventas, perfil público del vendedor.
 create index if not exists products_user_created_at_idx
   on public.products (user_id, created_at desc);
 

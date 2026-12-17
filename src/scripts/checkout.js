@@ -263,7 +263,7 @@ const initCheckoutPage = () => {
       cost: currentShippingGroups.reduce((sum, group) => sum + (Number(group.shippingCost) || 0), 0),
       fullName: String(document.getElementById("full-name")?.value ?? "").trim(),
       address: shippingRequested ? shippingAddressSummary : "",
-      city: shippingRequested ? "Por proveedor" : "",
+      city: shippingRequested ? "Por vendedor" : "",
       phone: String(document.getElementById("phone")?.value ?? "").trim(),
       groups: requestedShippingGroups.map((group) => ({
         provider_key: group.key,

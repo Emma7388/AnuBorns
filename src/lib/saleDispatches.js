@@ -13,7 +13,7 @@ const uniqueStrings = (values = []) => [
   ),
 ];
 
-/* Normaliza nombres de proveedor para comparar texto de envío guardado. */
+/* Normaliza nombres de vendedor para comparar texto de envío guardado. */
 const normalizeProviderName = (value) =>
   String(value ?? "")
     .trim()
@@ -21,7 +21,7 @@ const normalizeProviderName = (value) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 
-/* Extrae proveedores con envío desde el resumen serializado de dirección. */
+/* Extrae vendedores con envío desde el resumen serializado de dirección. */
 const getShippingProviderNames = (shippingAddress) =>
   String(shippingAddress ?? "")
     .split("|")
@@ -80,7 +80,7 @@ export const createInitialSaleDispatches = async (
       .map((product) => [String(product?.id ?? "").trim(), product])
       .filter(([productId]) => productId),
   );
-  /* order_items conserva el nombre de proveedor usado al momento de la compra. */
+  /* order_items conserva el nombre de vendedor usado al momento de la compra. */
   const providerByProduct = new Map(
     (orderItems ?? [])
       .map((item) => [String(item?.product_id ?? "").trim(), String(item?.provider ?? "").trim()])
@@ -107,7 +107,7 @@ export const createInitialSaleDispatches = async (
         ? INITIAL_FULFILLMENT_BY_DELIVERY.shipping
         : INITIAL_FULFILLMENT_BY_DELIVERY.pickup;
     }
-    /* Compatibilidad con órdenes que solo guardaron proveedores en shipping_address. */
+    /* Compatibilidad con órdenes que sólo guardaron vendedores en shipping_address. */
     if (requestedProviderNames.length > 0) {
       const product = productsById.get(productId);
       const providerName = providerByProduct.get(productId) || String(product?.seller_name ?? "");

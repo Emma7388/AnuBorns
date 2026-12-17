@@ -6,7 +6,7 @@ Marketplace argentino desarrollado con Astro para comprar y vender productos y g
 
 Actualizado al 6 de diciembre de 2026 — rama `V0.8`.
 
-El proyecto se encuentra en etapa de MVP avanzado/beta técnica. Los flujos principales de productos ya utilizan Supabase y el cobro se integra con Mercado Pago Checkout Pro. Una compra real posterior al reinicio comercial confirmó nuevamente la creación de la preferencia con OAuth del vendedor, el pago aprobado, la persistencia local y el split 1:1 con la comisión objetivo configurada al 1,5%. La experiencia multiproveedor quedó definida como un checkout independiente por vendedor. El principal pendiente de pagos es validar un reembolso real de punta a punta.
+El proyecto se encuentra en etapa de MVP avanzado/beta técnica. Los flujos principales de productos ya utilizan Supabase y el cobro se integra con Mercado Pago Checkout Pro. Una compra real posterior al reinicio comercial confirmó nuevamente la creación de la preferencia con OAuth del vendedor, el pago aprobado, la persistencia local y el split 1:1 con la comisión objetivo configurada al 1,5%. La experiencia multivendedor quedó definida como un checkout independiente por vendedor. El principal pendiente de pagos es validar un reembolso real de punta a punta.
 
 ### Registro de etapas de actualización
 
@@ -188,7 +188,7 @@ Ese redondeo debe considerarse una decisión comercial pendiente: ARS 500 × 1,5
 
 1. `/vender/productos`: conexión de Mercado Pago y publicación.
 2. `/mis-ventas`: productos publicados, ventas y despacho.
-3. `/proveedor-publico/[userId]`: vidriera pública del vendedor.
+3. `/vendedor-publico/[userId]`: vidriera pública del vendedor. La ruta anterior `/proveedor-publico/[userId]` redirige para conservar enlaces compartidos.
 
 ### Mercado Pago marketplace
 

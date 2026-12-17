@@ -433,7 +433,7 @@ const initCartPage = () => {
     }
     const groups = groupItemsByProvider(items);
     if (groups.length > 1) {
-      feedback.textContent = "Tenés productos de varios proveedores. Usá Comprar este producto en el bloque que quieras finalizar.";
+      feedback.textContent = "Tenés productos de varios vendedores. Usá Comprar este producto en el bloque que quieras finalizar.";
       return;
     }
     for (const group of groups) {

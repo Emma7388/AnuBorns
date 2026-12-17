@@ -1,4 +1,4 @@
-/* Construye enlaces públicos legibles de proveedores sin usar parámetros internos. */
+/* Construye enlaces públicos legibles de vendedores sin usar parámetros internos. */
 const PROVIDER_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ROUTE_SEPARATOR = "--";
 
@@ -24,6 +24,6 @@ export const getProviderIdFromRouteParam = (value) => {
 export const getPublicProviderHref = (userId, displayName = "") => {
   const safeUserId = String(userId ?? "").trim();
   if (!isPublicProviderId(safeUserId)) return "#";
-  const slug = toSlug(displayName) || "proveedor";
-  return `/proveedor-publico/${encodeURIComponent(`${slug}${ROUTE_SEPARATOR}${safeUserId}`)}`;
+  const slug = toSlug(displayName) || "vendedor";
+  return `/vendedor-publico/${encodeURIComponent(`${slug}${ROUTE_SEPARATOR}${safeUserId}`)}`;
 };

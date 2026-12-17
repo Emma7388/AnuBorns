@@ -17,7 +17,7 @@ test("las páginas públicas consumen el catálogo limitado y no renderizan dato
   const paths = [
     "src/pages/comprar/productos/[categoria].astro",
     "src/pages/producto/[id].astro",
-    "src/pages/proveedor-publico/[userId].astro",
+    "src/pages/vendedor-publico/[userId].astro",
   ];
   for (const path of paths) {
     const source = await read(path);

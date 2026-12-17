@@ -39,7 +39,7 @@ test("los scripts propios que se renderizan en línea se procesan para CSP", asy
   const files = [
     "src/layouts/BaseLayout.astro",
     "src/layouts/MainLayout.astro",
-    "src/pages/proveedor-publico/[userId].astro",
+    "src/pages/vendedor-publico/[userId].astro",
   ];
 
   for (const file of files) {

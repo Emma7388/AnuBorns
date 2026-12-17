@@ -46,7 +46,7 @@ const buildInvoiceItemsRows = (order) => {
       return `
         <tr>
           <td>${escapeHtml(item?.name ?? "Producto")}</td>
-          <td>${escapeHtml(item?.provider ?? "Proveedor")}</td>
+          <td>${escapeHtml(item?.provider ?? "Vendedor")}</td>
           <td class="number">${escapeHtml(qty)}</td>
           <td class="number">$${formatPrice(unitPrice)}</td>
           <td class="number">$${formatPrice(lineTotal)}</td>

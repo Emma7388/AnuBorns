@@ -1,0 +1,463 @@
+---
+// Página pública de vendedor por user_id.
+export const prerender = false;
+
+import MainLayout from "../../layouts/MainLayout.astro";
+import TitleBadge from "../../components/TitleBadge.astro";
+import { categories as categoryCatalog } from "../../data/categories.js";
+import { filterAvailableProducts } from "../../lib/soldProducts.js";
+import { getSupabaseAdmin } from "../../lib/supabaseServer.js";
+import { formatProductLocations } from "../../lib/productLocation.js";
+import { getPublicProductHref } from "../../lib/publicProductRoute.js";
+import { getProviderIdFromRouteParam, getPublicProviderHref, isPublicProviderId } from "../../lib/publicProviderRoute.js";
+
+const { userId: routeParam } = Astro.params;
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+
+// Los enlaces heredados con retorno se normalizan para que el perfil público
+// conserve una URL corta, copiable y sin parámetros de navegación internos.
+if (Astro.url.searchParams.has("from")) {
+  const canonicalUrl = new URL(Astro.url);
+  canonicalUrl.searchParams.delete("from");
+  return Astro.redirect(`${canonicalUrl.pathname}${canonicalUrl.search}`, 302);
+}
+
+const profileUserId = getProviderIdFromRouteParam(routeParam);
+const isProfileUserIdValid = isPublicProviderId(profileUserId);
+const safeUserId = encodeURIComponent(profileUserId);
+
+const fetchJson = async (url) => {
+  const response = await fetch(url, {
+    headers: {
+      apikey: supabaseAnonKey,
+      Authorization: `Bearer ${supabaseAnonKey}`,
+      "Cache-Control": "no-store",
+    },
+    cache: "no-store",
+  });
+  if (!response.ok) return null;
+  return response.json();
+};
+
+const supabaseAdmin = getSupabaseAdmin();
+/* Catálogo público: no se leen contacto, teléfono ni dirección de retiro. */
+/* No depende de la relación PostgREST de categorías: si falta, el catálogo
+   sigue mostrando sus productos y sólo omite ese filtro secundario. */
+const serverProductSelect = "id,title,description,price,currency,image_url,location,delivery_methods,seller_name,user_id,stock,publication_type,publication_status,publication_expires_at,created_at";
+const publicProductSelect = "id,title,description,price,currency,image_url,location,delivery_methods,seller_name,user_id,stock,publication_type,publication_status,publication_expires_at,created_at,category_slug,category_name";
+const { data: serverProducts, error: serverProductsError } = supabaseAdmin && isProfileUserIdValid
+  ? await supabaseAdmin.from("products").select(serverProductSelect).eq("user_id", profileUserId).order("created_at", { ascending: false })
+  : { data: null, error: null };
+/* Fallback para desarrollo sin service role; producción obtiene el catálogo desde servidor. */
+const products = !serverProductsError && Array.isArray(serverProducts)
+  ? serverProducts
+  : supabaseUrl && supabaseAnonKey && safeUserId
+    ? await fetchJson(`${supabaseUrl}/rest/v1/catalog_products?select=${publicProductSelect}&user_id=eq.${safeUserId}&order=created_at.desc`)
+      ?? await fetchJson(`${supabaseUrl}/rest/v1/products?select=${serverProductSelect}&user_id=eq.${safeUserId}&order=created_at.desc`)
+    : [];
+const rawProducts = Array.isArray(products) ? products : [];
+const safeProducts = supabaseAdmin
+  ? await filterAvailableProducts(supabaseAdmin, rawProducts)
+  : rawProducts;
+const first = safeProducts[0] ?? null;
+const providerExists = Boolean(isProfileUserIdValid && first);
+
+const sellerName = first?.seller_name || "Vendedor";
+/* Los UUID históricos siguen funcionando, pero se reemplazan por la URL legible. */
+if (providerExists && String(routeParam ?? "").trim() === profileUserId) {
+  return Astro.redirect(getPublicProviderHref(profileUserId, sellerName), 302);
+}
+const formatPrice = (value) => {
+  const safe = Number(value ?? 0);
+  return safe.toLocaleString("es-AR");
+};
+const formatDate = (value) => {
+  if (!value) return "Sin fecha";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Sin fecha";
+  return date.toLocaleDateString("es-AR", { day: "2-digit", month: "short", year: "numeric" });
+};
+const formatDelivery = (value) => {
+  if (!Array.isArray(value) || value.length === 0) return "No especificada";
+  const methods = value.map((item) => String(item ?? "").trim().toLowerCase());
+  if (methods.includes("envio")) return "Envío";
+  if (methods.includes("retiro")) return "Retiro";
+  return value.map((item) => String(item ?? "").trim()).filter(Boolean).join(" + ") || "No especificada";
+};
+const serializeDelivery = (value) =>
+  Array.isArray(value) ? value.map((item) => String(item ?? "").trim().toLowerCase()).filter(Boolean).join(",") : "";
+const getProductHref = (product) => getPublicProductHref(product?.id);
+const shortId = (value) => {
+  const raw = String(value ?? "").replace(/-/g, "");
+  return raw ? raw.slice(0, 6).toUpperCase() : "N/A";
+};
+const categoryCatalogBySlug = new Map(categoryCatalog.map((category, index) => [
+  category.slug,
+  { ...category, order: index },
+]));
+const resolveProductCategory = (product) => {
+  const linkedCategory = Array.isArray(product?.categories)
+    ? product.categories[0]
+    : product?.categories;
+  const slug = String(product?.category_slug ?? linkedCategory?.slug ?? "").trim();
+  if (!slug) return null;
+  const fallback = categoryCatalogBySlug.get(slug);
+  return {
+    slug,
+    name: String(product?.category_name || linkedCategory?.name || fallback?.name || slug),
+    icon: String(fallback?.icon || "/icons/destacado.svg"),
+    order: Number.isFinite(fallback?.order) ? fallback.order : Number.MAX_SAFE_INTEGER,
+  };
+};
+const categoryFilterMap = new Map();
+safeProducts.forEach((product) => {
+  const category = resolveProductCategory(product);
+  if (!category) return;
+  const current = categoryFilterMap.get(category.slug) ?? { ...category, count: 0 };
+  current.count += 1;
+  categoryFilterMap.set(category.slug, current);
+});
+const providerCategoryFilters = [...categoryFilterMap.values()]
+  .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, "es"));
+---
+
+<MainLayout title={`Vendedor: ${sellerName}`} backHref="/comprar">
+  {providerExists ? (
+    <section class="ab-dark-panel">
+      <TitleBadge title={sellerName} icon="/icons/proveedor.svg" tone="primary" />
+
+      <div class:list={["ab-sales-section-heading", "ab-sales-section-heading--spaced", safeProducts.length === 0 && "ab-profile-products-heading--empty"]}>
+        <TitleBadge title="Productos publicados" icon="/icons/destacado.svg" level={2} tone="secondary" />
+        <button
+          type="button"
+          class="ab-sales-show-all"
+          data-profile-product-category="all"
+          aria-pressed="true"
+          disabled={safeProducts.length === 0}
+        >
+          Mostrar todos
+        </button>
+      </div>
+      <div class:list={["ab-profile-products-filter", safeProducts.length === 0 && "ab-profile-products-filter--empty"]} aria-label="Filtrar productos publicados por categoría">
+        {providerCategoryFilters.length > 0 ? (
+          providerCategoryFilters.map((category) => (
+            <button
+              type="button"
+              class="ab-profile-products-filter__button"
+              data-profile-product-category={category.slug}
+              aria-pressed="false"
+            >
+              <img src={category.icon} alt="" aria-hidden="true" loading="lazy" />
+              <span>{category.name}</span>
+              <strong>{category.count}</strong>
+            </button>
+          ))
+        ) : (
+          <button type="button" class="ab-profile-products-filter__button" disabled>
+            <span>{safeProducts.length === 0 ? "Sin productos publicados" : "Sin categorías"}</span>
+          </button>
+        )}
+      </div>
+      <p class="ab-muted-text ab-profile-products-filter__status" data-profile-products-status aria-live="polite"></p>
+      {safeProducts.length === 0 ? (
+        <div class="ab-cart-empty">
+          <p>Este vendedor todavía no publicó productos.</p>
+        </div>
+      ) : (
+        <div class="ab-provider-products-grid ab-transaction-list ab-catalog-products-list ab-profile-products-list">
+          {safeProducts.map((product) => (
+            <article
+              class="ab-provider-product-card"
+              data-user-id={product.user_id || ""}
+              data-title={product.title || ""}
+              data-price={product.price ?? 0}
+              data-image={product.image_url || "/logo2.svg"}
+              data-provider={product.seller_name || sellerName || "Vendedor"}
+              data-currency={product.currency || "ARS"}
+              data-delivery={serializeDelivery(product.delivery_methods)}
+              data-location={product.location || ""}
+              data-locations={JSON.stringify(product.locations || [])}
+              data-shipping-rates={JSON.stringify(product.shipping_rates || {})}
+              data-category-slug={resolveProductCategory(product)?.slug || ""}
+              data-cart-id={product.id || ""}
+              data-stock={product.stock ?? 1}
+            >
+              <img
+                class="ab-provider-product-card__image"
+                src={product.image_url || "/logo2.svg"}
+                alt={product.title || "Producto"}
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="ab-category-product-heading">
+                <h2>{product.title || "Sin título"}</h2>
+                <div class="ab-provider-product-card__meta">
+                  <p class="ab-provider-product-card__price">
+                    ${formatPrice(product.price)} <span>{product.currency || "ARS"}</span>
+                  </p>
+                </div>
+              </div>
+              <p class="ab-provider-product-card__description"><strong>Detalle:</strong> {product.description || "Sin descripción"}</p>
+              <ul class="ab-provider-product-card__details">
+                <li>Fecha: <strong>{formatDate(product.created_at)}</strong></li>
+                <li>Ubicación: <strong>{formatProductLocations(product.locations, product.location)}</strong></li>
+                <li>Entrega: <strong>{formatDelivery(product.delivery_methods)}</strong></li>
+                <li>Stock: <strong>{product.stock ?? 0}</strong></li>
+              </ul>
+              <div class="ab-provider-product-card__actions ab-provider-product-card__actions--split">
+                <a
+                  class="ab-featured-products-detail"
+                  href={getProductHref(product)}
+                  aria-disabled={product.id ? null : "true"}
+                >
+                  <img src="/icons/detalle.svg" alt="" aria-hidden="true" />
+                  <span>Detalle</span>
+                </a>
+                <button
+                  type="button"
+                  class="ab-provider-product-card__add"
+                  aria-label="Enviar al carrito"
+                  title="Enviar al carrito"
+                  >
+                    <img src="/icons/carrito.svg" alt="" aria-hidden="true" />
+                    <span>Enviar al carrito</span>
+                  </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  ) : (
+    <section class="ab-dark-panel">
+      <TitleBadge title="Vendedor no encontrado" icon="/icons/proveedor.svg" tone="warning" />
+      <p>Este vendedor no tiene datos públicos cargados todavía.</p>
+    </section>
+  )}
+</MainLayout>
+
+<script>
+  import "../../scripts/comprar-productos.js";
+</script>
+
+<script>
+  const initProviderProductCategoryFilter = () => {
+    const buttons = Array.from(document.querySelectorAll("[data-profile-product-category]"));
+    const cards = Array.from(document.querySelectorAll(".ab-profile-products-list > .ab-provider-product-card"));
+    const status = document.querySelector("[data-profile-products-status]");
+    if (buttons.length === 0) return;
+
+    const setActiveCategory = (categorySlug) => {
+      const safeSlug = String(categorySlug || "all");
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const matches = safeSlug === "all" || card.getAttribute("data-category-slug") === safeSlug;
+        card.classList.toggle("ab-profile-product-card--hidden", !matches);
+        if (matches) visibleCount += 1;
+      });
+      buttons.forEach((button) => {
+        const isActive = button.getAttribute("data-profile-product-category") === safeSlug;
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-pressed", isActive ? "true" : "false");
+      });
+      if (status) {
+        status.textContent = safeSlug === "all" || visibleCount === cards.length
+          ? ""
+          : `Mostrando ${visibleCount} producto${visibleCount === 1 ? "" : "s"} publicado${visibleCount === 1 ? "" : "s"}.`;
+      }
+    };
+
+    buttons.forEach((button) => {
+      if (button.dataset.abProfileCategoryBound === "true") return;
+      button.addEventListener("click", () => {
+        if (button.disabled) return;
+        setActiveCategory(button.getAttribute("data-profile-product-category"));
+      });
+      button.dataset.abProfileCategoryBound = "true";
+    });
+  };
+
+  initProviderProductCategoryFilter();
+  document.addEventListener("astro:page-load", initProviderProductCategoryFilter);
+  document.addEventListener("astro:after-swap", initProviderProductCategoryFilter);
+  window.addEventListener("pageshow", initProviderProductCategoryFilter);
+</script>
+
+<style>
+  .ab-profile-products-heading--empty {
+    opacity: 0.64;
+  }
+
+  .ab-profile-products-filter {
+    width: min(620px, 100%);
+    margin: 8px auto 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .ab-profile-products-filter__button {
+    min-height: 40px;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 999px;
+    background: var(--color-panel-tint);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 800;
+    line-height: 1.15;
+    cursor: pointer;
+    transition:
+      transform 0.16s ease,
+      border-color 0.16s ease,
+      background 0.16s ease,
+      box-shadow 0.16s ease,
+      opacity 0.16s ease;
+  }
+
+  .ab-profile-products-filter__button img {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    object-fit: contain;
+  }
+
+  .ab-profile-products-filter__button strong {
+    min-width: 22px;
+    height: 22px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    background: rgba(22, 199, 132, 0.16);
+    color: var(--color-link);
+    font-size: 0.74rem;
+    font-weight: 900;
+  }
+
+  .ab-profile-products-filter__button:hover,
+  .ab-profile-products-filter__button:focus-visible,
+  .ab-profile-products-filter__button.is-active {
+    border-color: rgba(22, 199, 132, 0.55);
+    background: var(--glass-green-bg);
+    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .ab-profile-products-filter__button:hover,
+  .ab-profile-products-filter__button:focus-visible {
+    transform: translateY(-1px);
+  }
+
+  .ab-profile-products-filter__button:disabled,
+  .ab-profile-products-filter--empty .ab-profile-products-filter__button {
+    border-color: rgba(107, 114, 128, 0.24);
+    background: rgba(107, 114, 128, 0.12);
+    color: var(--color-text-muted);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.75;
+    transform: none;
+  }
+
+  .ab-profile-products-filter__status {
+    min-height: 1.2em;
+    margin: -6px auto 12px;
+    text-align: center;
+  }
+
+  .ab-profile-product-card--hidden {
+    display: none !important;
+  }
+
+  .ab-provider-profile__meta {
+    width: min(620px, 100%);
+    margin: 14px auto 22px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ab-provider-profile__item {
+    min-width: 0;
+    min-height: 54px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 11px;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--button-radius);
+    background: var(--color-panel-tint);
+    color: var(--color-text);
+    font-size: 0.95rem;
+    font-weight: 750;
+    line-height: 1.2;
+  }
+
+  .ab-provider-profile__item a,
+  .ab-provider-profile__item span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ab-provider-profile__item a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .ab-provider-profile__item a:hover,
+  .ab-provider-profile__item a:focus-visible {
+    color: var(--color-link);
+    text-decoration: underline;
+  }
+
+  .ab-provider-profile__icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: var(--button-radius);
+    border: 1px solid var(--button-elevated-border);
+    background: var(--action-secondary);
+    box-shadow: var(--button-elevated-shadow);
+  }
+
+  .ab-provider-profile__icon svg,
+  .ab-provider-profile__icon img {
+    width: 22px;
+    height: 22px;
+    display: block;
+    object-fit: contain;
+    fill: #ffffff;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
+  }
+
+  .ab-provider-profile__item:nth-child(1) .ab-provider-profile__icon,
+  .ab-provider-profile__item:nth-child(3) .ab-provider-profile__icon {
+    background: var(--action-success);
+  }
+
+  .ab-provider-profile__item:nth-child(4) .ab-provider-profile__icon {
+    background: var(--action-primary);
+  }
+
+  @media (max-width: 620px) {
+    .ab-provider-profile__meta {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ab-provider-products-grid.ab-transaction-list.ab-profile-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) .ab-provider-product-card__price {
+      font-size: 1.45rem;
+    }
+  }
+</style>

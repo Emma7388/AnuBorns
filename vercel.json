@@ -25,7 +25,7 @@
   "redirects": [
     {
       "source": "/comprar/pages/Proveedor/:slug",
-      "destination": "/proveedor/:slug/",
+      "destination": "/comprar",
       "permanent": true
     }
   ]

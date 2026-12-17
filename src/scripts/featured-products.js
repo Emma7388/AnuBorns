@@ -75,7 +75,7 @@ const createSellerLink = (sellerUserId, sellerName = "") => {
   const providerLink = document.createElement("a");
   providerLink.className = "ab-featured-seller-link";
   providerLink.href = getPublicProviderHref(sellerUserId, sellerName);
-  providerLink.innerHTML = "<span>A la venta por <strong>Proveedor</strong></span>";
+  providerLink.innerHTML = "<span>A la venta por <strong>Vendedor</strong></span>";
   if (!sellerUserId) providerLink.setAttribute("aria-disabled", "true");
   return providerLink;
 };
@@ -237,7 +237,7 @@ const renderFeaturedSection = (section, items) => {
     card.dataset.price = String(item?.price ?? 0);
     card.dataset.title = String(item?.title ?? "");
     card.dataset.image = String(item?.imageUrl ?? "/logo2.svg");
-    card.dataset.provider = String(item?.sellerName ?? "Proveedor");
+    card.dataset.provider = String(item?.sellerName ?? "Vendedor");
     card.dataset.currency = String(item?.currency ?? "ARS");
     card.dataset.delivery = serializeDelivery(item?.deliveryMethods);
     card.dataset.stock = String(item?.stock ?? 1);
@@ -247,7 +247,7 @@ const renderFeaturedSection = (section, items) => {
         href="${escapeHtml(providerHref)}"
         ${sellerUserId ? "" : 'aria-disabled="true"'}
       >
-        <span>Vendedor: <strong>${escapeHtml(item?.sellerName ?? "Proveedor")}</strong></span>
+        <span>Vendedor: <strong>${escapeHtml(item?.sellerName ?? "Vendedor")}</strong></span>
       </a>
       <div class="ab-featured-product-body">
       <img
