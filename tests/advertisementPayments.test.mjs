@@ -1,0 +1,34 @@
+// Contratos de seguridad para la publicidad paga y su revisión humana.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFile } from "node:fs/promises";
+import {
+  ADVERTISEMENT_DURATION_DAYS,
+  ADVERTISEMENT_MONTHLY_PRICE,
+  ADVERTISEMENT_REFERENCE_PREFIX,
+  getAdvertisementPaymentIdFromReference,
+} from "../src/lib/advertisementPayments.js";
+
+test("la publicidad conserva un precio, duración y referencia independientes", () => {
+  assert.equal(ADVERTISEMENT_MONTHLY_PRICE, 5000);
+  assert.equal(ADVERTISEMENT_DURATION_DAYS, 30);
+  assert.equal(getAdvertisementPaymentIdFromReference(`${ADVERTISEMENT_REFERENCE_PREFIX}abc-123`), "abc-123");
+  assert.equal(getAdvertisementPaymentIdFromReference("publication:abc-123"), "");
+});
+
+test("el cobro publicitario usa la cuenta de plataforma y requiere revisión", async () => {
+  const [checkout, webhook, adminApi, migration] = await Promise.all([
+    readFile(new URL("../src/pages/api/advertisement-checkout.js", import.meta.url), "utf8"),
+    readFile(new URL("../src/pages/api/mercadopago-webhook.js", import.meta.url), "utf8"),
+    readFile(new URL("../src/pages/api/admin/advertisements.js", import.meta.url), "utf8"),
+    readFile(new URL("../docs/supabase-advertisements.sql", import.meta.url), "utf8"),
+  ]);
+  assert.match(checkout, /MERCADOPAGO_ACCESS_TOKEN/);
+  assert.doesNotMatch(checkout, /seller_mercadopago_accounts/);
+  assert.match(webhook, /applyAdvertisementPayment/);
+  assert.match(adminApi, /requireAdmin/);
+  assert.match(adminApi, /writeAdminAudit/);
+  assert.match(migration, /'pending_review'/);
+  assert.match(migration, /revoke insert, update, delete on public\.advertisements from public, anon, authenticated/i);
+});
+

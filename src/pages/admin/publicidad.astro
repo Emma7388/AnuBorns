@@ -1,0 +1,39 @@
+---
+// Revisión administrativa de las publicidades pagas antes de su visibilidad pública.
+import MainLayout from "../../layouts/MainLayout.astro";
+import AdminNavigation from "../../components/AdminNavigation.astro";
+import "../../styles/admin.css";
+---
+
+<MainLayout title="Publicidad" headerTitle="Publicidad" backHref="/admin/">
+  <AdminNavigation>
+    <section class="ab-dark-panel ab-admin-advertising" data-admin-advertising>
+      <div class="ab-admin-dashboard__head">
+        <div>
+          <p class="ab-admin-dashboard__eyebrow">Nuestras firmas</p>
+          <h2>Revisión de publicidad</h2>
+          <p class="ab-admin-dashboard__subtitle">Solo las piezas pagas, aprobadas y vigentes se muestran públicamente.</p>
+        </div>
+        <div class="ab-admin-dashboard__actions"><button id="admin-advertising-refresh" class="ab-admin-primary-button" type="button">Actualizar</button></div>
+      </div>
+      <div class="ab-admin-operations__filters">
+        <label><span>Estado</span><select id="admin-advertising-filter"><option value="all">Todos</option><option value="pending_review">Pendientes de revisión</option><option value="approved">Activas</option><option value="paid_pending_material">Falta imagen</option><option value="awaiting_payment">Pago pendiente</option><option value="rejected">Rechazadas</option><option value="expired">Vencidas</option></select></label>
+      </div>
+      <p id="admin-advertising-status" class="ab-muted-text" aria-live="polite">Cargando publicidades...</p>
+      <div id="admin-advertising-list" class="ab-admin-advertising__list"></div>
+    </section>
+  </AdminNavigation>
+</MainLayout>
+
+<script>
+  import "../../scripts/admin-advertisements.js";
+</script>
+
+<style>
+  .ab-admin-advertising__list { display: grid; gap: 10px; }
+  .ab-admin-advertising__image { width: min(100%, 360px); height: 180px; margin: 8px 0; border-radius: 8px; background: #050505; object-fit: contain; }
+  .ab-admin-advertising__review { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 7px; margin-top: 9px; }
+  .ab-admin-advertising__review textarea { min-height: 42px; padding: 8px; border: 1px solid rgba(23, 35, 31, .16); border-radius: 8px; background: var(--admin-surface-soft); color: var(--admin-text); font: inherit; font-size: 12px; resize: vertical; }
+  @media (max-width: 620px) { .ab-admin-advertising__review { grid-template-columns: 1fr 1fr; } .ab-admin-advertising__review textarea { grid-column: 1 / -1; } .ab-admin-advertising__image { width: 100%; } }
+</style>
+

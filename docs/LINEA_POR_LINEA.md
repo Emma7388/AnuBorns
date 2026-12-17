@@ -20,7 +20,9 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 
 ## Componentes
 
-- `src/components/AdvertisingSection.astro`: bloque reutilizable de Nuestras firmas en Compra; muestra recursos públicos sin depender de datos comerciales.
+- `src/components/AdvertisingSection.astro`: bloque reutilizable de Nuestras firmas en Compra; muestra únicamente anuncios aprobados, vigentes y seguros para la superficie pública.
+- `src/pages/publicidad.astro` y `src/scripts/advertisements.js`: área privada para crear el borrador, pagar, cargar el arte y consultar comprobantes/vencimientos de una firma.
+- `src/pages/admin/publicidad.astro` y `src/scripts/admin-advertisements.js`: cola administrativa que aprueba o rechaza material acreditado, con motivo y auditoría.
 - `src/scripts/buy-content-switch.js`: intercambia Productos destacados y Nuestras firmas según el estado del menú de categorías de Compra, con transición visual y semántica accesible.
 - `src/components/DeferredListControls.astro`: filtros compartidos de compras, ventas y publicaciones; habilitación de Buscar por fecha y mensaje inicial opcional.
 - `src/components/ConfirmationModal.astro`: contenedor compartido de confirmaciones de carrito, checkout y eliminación de publicaciones.

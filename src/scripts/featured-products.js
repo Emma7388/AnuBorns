@@ -16,24 +16,17 @@ const escapeHtml = (value) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 
-const getCurrentInternalPath = () => `${window.location.pathname}${window.location.search}`;
-
-const withReturnPath = (destination) => {
-  const currentPath = getCurrentInternalPath();
-  return `${destination}${destination.includes("?") ? "&" : "?"}from=${encodeURIComponent(currentPath)}`;
-};
-
 const getProductHref = (item) => {
   const sellerUserId = String(item?.sellerUserId ?? "").trim();
   const productId = String(item?.productId ?? "").trim();
   if (productId) return getPublicProductHref(productId);
-  if (sellerUserId) return withReturnPath(`/proveedor-publico/${encodeURIComponent(sellerUserId)}`);
+  if (sellerUserId) return `/proveedor-publico/${encodeURIComponent(sellerUserId)}`;
   return "#";
 };
 
 const getProviderHref = (item) => {
   const sellerUserId = String(item?.sellerUserId ?? "").trim();
-  return sellerUserId ? withReturnPath(`/proveedor-publico/${encodeURIComponent(sellerUserId)}`) : "#";
+  return sellerUserId ? `/proveedor-publico/${encodeURIComponent(sellerUserId)}` : "#";
 };
 
 const serializeDelivery = (value) =>

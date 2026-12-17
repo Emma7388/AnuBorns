@@ -37,7 +37,7 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 
 ### Layouts y componentes
 
-- `src/components/AdvertisingSection.astro`: panel reutilizable de Nuestras firmas en Compra, alimentado por recursos públicos del proyecto.
+- `src/components/AdvertisingSection.astro`: panel reutilizable de Nuestras firmas en Compra; sólo muestra publicidades aprobadas y vigentes, con imagen propia y enlace limpio al catálogo cuando el anunciante posee stock activo.
 - `src/layouts/BaseLayout.astro`: documento HTML y metadatos base.
 - `src/layouts/MainLayout.astro`: header, footer, estilos globales y navegación de regreso segura.
 - `src/components/Header.astro`: sesión, carrito, avatar y cierre de sesión.
@@ -48,7 +48,7 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 - `src/scripts/theme.js`: selector persistente de temas `light` y `dark`.
 - `src/components/DeferredListControls.astro`: controles de carga diferida y fechas; evita búsquedas sin fechas y permite ocultar encabezados repetidos.
 - `src/components/ConfirmationModal.astro`: estructura común de confirmación en carrito, checkout y ventas, conservando los identificadores de eventos.
-- `src/components/AccountNavigation.astro`: menú compartido de Mi perfil, Mis compras y Mis ventas. Marca la sección activa y fuerza recarga completa entre superficies privadas.
+- `src/components/AccountNavigation.astro`: menú compartido de Mi perfil, Mis compras, Mis ventas y Publicidad. Marca la sección activa y fuerza recarga completa entre superficies privadas.
 - `src/pages/mis-datos.astro`: superficie visible **Mi perfil**. Conserva la ruta estable para autenticación y retornos, y utiliza la navegación de cuenta compartida.
 - `ab-transaction-list` en `global.css`: presentación compartida de compras y ventas, independiente de las tarjetas compactas del catálogo.
 - Las cards de producto comparten `ab-provider-product-card__image`; en mobile el catálogo general mantiene un alto uniforme de 190px con `object-fit: contain`. `featured-products.css` usa 162px en destacados para conservar su escala reducida y oculta las flechas del carrusel en pantallas chicas.
@@ -66,6 +66,8 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 - `src/lib/mercadopagoIdentity.js`: compara nombre/apellido, email y DNI normalizados contra `/users/me`; mantiene la excepción explícita para MP User ID `1157622469`.
 - `src/lib/mercadopagoTokenCrypto.js`: cifrado autenticado AES-256-GCM de access/refresh tokens OAuth. Permite leer filas legadas durante la migración, pero todo alta o refresh nuevo se persiste cifrado.
 - `src/lib/publicationPayments.js`, `src/lib/publicationTiming.js`, `/api/publication-checkout` y `/api/publication-payment-sync`: cobro directo a plataforma, contador, renovación sólo en los últimos 7 días, idempotencia y extensión por 30 días después del vencimiento vigente.
+- `src/lib/advertisementPayments.js`, `/api/advertisement-checkout` y `/api/advertisement-payment-sync`: circuito independiente de Nuestras firmas. Cobra $5.000 a la cuenta de plataforma, conserva comprobantes propios y nunca publica automáticamente: el pago acreditado exige imagen y aprobación administrativa antes de activar 30 días de visibilidad.
+- `docs/supabase-advertisements.sql`: migración idempotente de publicidades, comprobantes, RLS server-only y bucket público limitado a JPG/PNG/WebP de hasta 2 MB. Debe ejecutarse manualmente después del despliegue compatible.
 - `docs/supabase-product-stock-publications.sql`: stock 1–100, reservas atómicas por cantidad, reposición, contratos de publicación, snapshots de vendedor, RLS y carrito único.
 - `docs/supabase-admin-control.sql`: tabla server-only de suspensiones, endurecimiento de permisos de `admin_users`, trigger de actualización, RPC serializadas para coordinar roles/suspensiones y no eliminar concurrentemente al último admin, más la auditoría final de la Etapa 2A.
 - `docs/supabase-profiles-search-path-hardening.sql`: endurecimiento idempotente de `set_profiles_updated_at()` con `search_path` vacío. Fue aplicado y auditado remotamente el 15 de octubre de 2026 sin modificar perfiles.

@@ -198,7 +198,7 @@
 
   .ab-account-menu {
     position: static;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .ab-account-menu__link {
@@ -212,7 +212,7 @@
   }
 
   .ab-account-menu {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
   }
 
@@ -242,6 +242,13 @@
   .ab-account-layout .ab-profile-data {
     padding: 10px;
   }
+}
+
+/* Con cuatro secciones, en anchos ultra chicos se prioriza legibilidad sobre
+   una fila demasiado angosta. */
+@media (max-width: 380px) {
+  .ab-account-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-account-menu__link { min-height: 38px; }
 }
 
 .ab-profile-action img {

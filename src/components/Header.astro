@@ -651,6 +651,37 @@ const loginHref = `/login?returnTo=${encodeURIComponent(currentPath)}`;
   display: none;
 }
 
+/* Los SVG entregados ya dibujan su propio botón. No heredan el halo circular
+   de los accesos antiguos; el foco conserva un contorno rectangular visible. */
+.nav-cart--provided-art,
+.nav-login--provided-art {
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nav-cart--provided-art:hover,
+.nav-login--provided-art:hover {
+  border-color: transparent;
+  box-shadow: none;
+  filter: brightness(1.04);
+  transform: none;
+}
+
+.nav-cart--provided-art:focus-visible,
+.nav-login--provided-art:focus-visible {
+  border-color: transparent;
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: none;
+  transform: none;
+}
+
+.nav-cart--provided-art:active,
+.nav-login--provided-art:active {
+  transform: none;
+}
+
 .nav-cart span {
   position: absolute;
   top: -4px;

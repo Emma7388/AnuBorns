@@ -1,16 +1,35 @@
 ---
 // Panel reutilizable de firmas comerciales, visible al desplegar las categorías de Compra.
 import TitleBadge from "./TitleBadge.astro";
+import { getSupabaseAdmin } from "../lib/supabaseServer.js";
 
 const {
   title = "Nuestras firmas",
-  advertisements = [
-    {
-      image: "/ads/axion-energy.webp",
-      alt: "Axion energy",
-    },
-  ],
 } = Astro.props;
+
+let advertisements = [];
+const supabaseAdmin = getSupabaseAdmin();
+if (supabaseAdmin) {
+  try {
+    const { data: rows, error } = await supabaseAdmin.from("advertisements")
+      .select("id,user_id,brand_name,image_url,link_to_catalog,expires_at")
+      .eq("status", "approved").gt("expires_at", new Date().toISOString())
+      .order("expires_at", { ascending: true }).limit(12);
+    if (!error && Array.isArray(rows) && rows.length > 0) {
+      const userIds = [...new Set(rows.map((row) => row.user_id).filter(Boolean))];
+      const { data: products } = await supabaseAdmin.from("products")
+        .select("user_id,stock,publication_type,publication_status,publication_expires_at")
+        .in("user_id", userIds).eq("publication_status", "active").gt("stock", 0).limit(500);
+      const now = Date.now();
+      const usersWithCatalog = new Set((products ?? []).filter((product) =>
+        product.publication_type !== "monthly" || Date.parse(product.publication_expires_at ?? "") > now
+      ).map((product) => product.user_id));
+      advertisements = rows.map((row) => ({ ...row, hasCatalog: Boolean(row.link_to_catalog && usersWithCatalog.has(row.user_id)) }));
+    }
+  } catch {
+    advertisements = [];
+  }
+}
 ---
 
 <section
@@ -21,16 +40,19 @@ const {
   hidden
 >
   <TitleBadge title={title} icon="/icons/destacado.svg" level={2} tone="warning" />
-  <div class="ab-advertising-slots">
-    {advertisements.map((advertisement) => (
-      <article class="ab-advertising-slot">
-        <img
-          src={advertisement.image}
-          alt={advertisement.alt}
-          loading="lazy"
-          decoding="async"
-        />
-      </article>
-    ))}
-  </div>
+  {advertisements.length > 0 ? (
+    <div class="ab-advertising-slots">
+      {advertisements.map((advertisement) => (
+        <article class="ab-advertising-slot">
+          <img src={advertisement.image_url} alt={`Publicidad de ${advertisement.brand_name}`} loading="lazy" decoding="async" />
+          <div class="ab-advertising-slot__footer">
+            <strong>{advertisement.brand_name}</strong>
+            {advertisement.hasCatalog && <a href={`/proveedor-publico/${advertisement.user_id}`}>Ver catálogo</a>}
+          </div>
+        </article>
+      ))}
+    </div>
+  ) : (
+    <div class="ab-advertising-empty"><p>Próximamente vas a conocer nuestras firmas.</p></div>
+  )}
 </section>

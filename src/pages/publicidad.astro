@@ -1,0 +1,80 @@
+---
+// Gestión privada de la publicidad mensual y sus comprobantes.
+import MainLayout from "../layouts/MainLayout.astro";
+import AccountNavigation from "../components/AccountNavigation.astro";
+---
+
+<MainLayout title="Publicidad" backHref="/mis-datos">
+  <div class="ab-account-layout">
+    <AccountNavigation active="advertising" />
+    <section class="ab-dark-panel ab-advertising-manager" data-advertising-manager>
+      <div class="ab-sales-section-heading">
+        <div>
+          <h2>Nuestras firmas</h2>
+          <p class="ab-muted-text">$5.000 por 30 días. El material se publica tras revisión administrativa.</p>
+        </div>
+      </div>
+
+      <form id="advertisement-create-form" class="ab-advertising-manager__form">
+        <label>
+          <span>Nombre de tu firma</span>
+          <input id="advertisement-brand-name" name="brand_name" maxlength="80" required autocomplete="organization" placeholder="Ej.: Mi negocio" />
+        </label>
+        <label class="ab-option">
+          <input id="advertisement-catalog-link" name="link_to_catalog" type="checkbox" />
+          <span>Mostrar un botón hacia mi catálogo si tengo productos activos con stock.</span>
+        </label>
+        <button class="ab-cta-button ab-profile-action ab-profile-action--buy" type="submit">
+          Crear publicidad
+        </button>
+      </form>
+
+      <div class="ab-advertising-manager__toolbar">
+        <label>
+          <span>Filtrar</span>
+          <select id="advertisement-status-filter">
+            <option value="all">Todos los estados</option>
+            <option value="draft">Borrador</option>
+            <option value="awaiting_payment">Pago pendiente</option>
+            <option value="paid_pending_material">Falta imagen</option>
+            <option value="pending_review">En revisión</option>
+            <option value="approved">Activa</option>
+            <option value="rejected">Requiere corrección</option>
+            <option value="expired">Vencida</option>
+          </select>
+        </label>
+      </div>
+
+      <p id="advertisement-status" class="ab-muted-text" aria-live="polite">Cargando publicidades...</p>
+      <div id="advertisement-list" class="ab-advertising-manager__list"></div>
+    </section>
+  </div>
+</MainLayout>
+
+<script>
+  import "../scripts/advertisements.js";
+</script>
+
+<style>
+  .ab-advertising-manager { width: 100%; min-width: 0; }
+  .ab-advertising-manager__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+  .ab-advertising-manager__form label:first-child { display: grid; gap: 5px; min-width: 0; font-weight: 700; }
+  .ab-advertising-manager__form input:not([type="checkbox"]), .ab-advertising-manager__toolbar select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--color-border-soft); border-radius: 9px; background: var(--color-field-bg); color: var(--color-text); font: inherit; }
+  .ab-advertising-manager__form .ab-option { grid-column: 1 / -1; font-size: .86rem; }
+  .ab-advertising-manager__form button { min-height: 40px; }
+  .ab-advertising-manager__toolbar { display: flex; justify-content: flex-end; margin-top: 14px; }
+  .ab-advertising-manager__toolbar label { display: grid; gap: 4px; min-width: min(100%, 220px); color: var(--color-text-muted); font-size: .78rem; font-weight: 800; }
+  .ab-advertising-manager__list { display: grid; gap: 10px; margin-top: 10px; }
+  .ab-advertising-record { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 12px; border-radius: 12px; background: var(--color-surface-alt); box-shadow: var(--card-depth-shadow); }
+  .ab-advertising-record__head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .ab-advertising-record__head h3, .ab-advertising-record__head p { margin: 0; }
+  .ab-advertising-record__expiry { color: var(--color-text-muted); font-size: .78rem; font-weight: 800; text-align: right; }
+  .ab-advertising-record__image { grid-row: span 2; width: 170px; height: 110px; border-radius: 8px; background: #050505; object-fit: contain; }
+  .ab-advertising-record__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ab-advertising-record__actions input[type="file"] { max-width: 100%; font-size: .78rem; }
+  .ab-advertising-record__note { grid-column: 1 / -1; margin: 0; padding: 7px 9px; border-radius: 8px; background: var(--color-panel-tint); font-size: .83rem; }
+  .ab-advertising-record__receipts { grid-column: 1 / -1; display: grid; gap: 4px; color: var(--color-text-muted); font-size: .76rem; }
+  @media (max-width: 620px) { .ab-advertising-manager__form { grid-template-columns: 1fr; } .ab-advertising-manager__form button { width: 100%; } .ab-advertising-manager__toolbar { justify-content: stretch; } .ab-advertising-manager__toolbar label { width: 100%; } }
+  @media (max-width: 520px) { .ab-advertising-record { grid-template-columns: 1fr; } .ab-advertising-record__image { grid-row: auto; width: 100%; height: 170px; } .ab-advertising-record__expiry { text-align: left; } }
+</style>
+

@@ -23,7 +23,8 @@ main[data-ab-pathname="/admin/"],
 main[data-ab-pathname="/admin/administracion"],
 main[data-ab-pathname="/admin/usuarios"],
 main[data-ab-pathname="/admin/operaciones"],
-main[data-ab-pathname="/admin/mercadopago"] {
+main[data-ab-pathname="/admin/mercadopago"],
+main[data-ab-pathname="/admin/publicidad"] {
   padding-inline: max(10px, 1vw);
 }
 
@@ -161,7 +162,8 @@ main[data-ab-pathname="/admin/"] .ab-dark-panel,
 main[data-ab-pathname="/admin/administracion"] .ab-dark-panel,
 main[data-ab-pathname="/admin/usuarios"] .ab-dark-panel,
 main[data-ab-pathname="/admin/operaciones"] .ab-dark-panel,
-main[data-ab-pathname="/admin/mercadopago"] .ab-dark-panel {
+main[data-ab-pathname="/admin/mercadopago"] .ab-dark-panel,
+main[data-ab-pathname="/admin/publicidad"] .ab-dark-panel {
   box-sizing: border-box;
   width: 100%;
   max-width: none;
@@ -2744,7 +2746,8 @@ main[data-ab-pathname="/admin/mercadopago"] .ab-dark-panel {
   main[data-ab-pathname="/admin/administracion"],
   main[data-ab-pathname="/admin/usuarios"],
   main[data-ab-pathname="/admin/operaciones"],
-  main[data-ab-pathname="/admin/mercadopago"] {
+  main[data-ab-pathname="/admin/mercadopago"],
+  main[data-ab-pathname="/admin/publicidad"] {
     padding-inline: 8px;
   }
 
@@ -2753,7 +2756,8 @@ main[data-ab-pathname="/admin/mercadopago"] .ab-dark-panel {
   main[data-ab-pathname="/admin/administracion"] .ab-dark-panel,
   main[data-ab-pathname="/admin/usuarios"] .ab-dark-panel,
   main[data-ab-pathname="/admin/operaciones"] .ab-dark-panel,
-  main[data-ab-pathname="/admin/mercadopago"] .ab-dark-panel {
+  main[data-ab-pathname="/admin/mercadopago"] .ab-dark-panel,
+  main[data-ab-pathname="/admin/publicidad"] .ab-dark-panel {
     width: 100%;
     margin: 0;
     padding: 10px;

@@ -11,6 +11,7 @@ import { isProductReservationConflictError } from "../../lib/atomicOrders.js";
 import { recordOrderPaymentMovement } from "../../lib/paymentMovement.js";
 import { readJsonBody } from "../../lib/serverRequest.js";
 import { applyPublicationPayment } from "../../lib/publicationPayments.js";
+import { applyAdvertisementPayment } from "../../lib/advertisementPayments.js";
 import { decryptMercadoPagoToken } from "../../lib/mercadopagoTokenCrypto.js";
 
 /* Tokens requeridos para consultar la API y validar firma. */
@@ -274,6 +275,17 @@ export const POST = async ({ request }) => {
       if (!publicationPayment.ok) {
         console.error("[mp-webhook] Publication payment update failed", { error: publicationPayment.error });
         return new Response("Publication update failed", { status: publicationPayment.status ?? 500 });
+      }
+      return new Response("OK", { status: 200 });
+    }
+
+    // La publicidad se cobra a la cuenta de plataforma y exige revisión humana
+    // antes de aparecer en Nuestras firmas.
+    const advertisementPayment = await applyAdvertisementPayment(supabaseAdmin, paymentData);
+    if (advertisementPayment.handled) {
+      if (!advertisementPayment.ok) {
+        console.error("[mp-webhook] Advertisement payment update failed", { error: advertisementPayment.error });
+        return new Response("Advertisement update failed", { status: advertisementPayment.status ?? 500 });
       }
       return new Response("OK", { status: 200 });
     }

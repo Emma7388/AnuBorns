@@ -1,0 +1,73 @@
+/* Gestiona borradores, cobros, imagen y comprobantes sin confiar en datos del DOM. */
+import { supabase } from "../lib/supabaseClient.js";
+import { formatCurrency, formatDateTime } from "../lib/displayFormat.js";
+
+const ADVERTISEMENT_IMAGE_BUCKET = "advertisement-images";
+
+const root = document.querySelector("[data-advertising-manager]");
+const form = document.getElementById("advertisement-create-form");
+const statusElement = document.getElementById("advertisement-status");
+const list = document.getElementById("advertisement-list");
+const filter = document.getElementById("advertisement-status-filter");
+let advertisements = [];
+let sessionUser = null;
+
+const setStatus = (message) => { if (statusElement) statusElement.textContent = message; };
+const labels = { draft: "Borrador", awaiting_payment: "Pago pendiente", paid_pending_material: "Pago aprobado · falta imagen", pending_review: "En revisión", approved: "Activa", rejected: "Requiere corrección", expired: "Vencida", cancelled: "Cancelada", pending: "Pendiente" };
+const readable = (value) => labels[String(value ?? "")] ?? String(value ?? "Sin estado");
+const request = async (url, options = {}) => {
+  const { data } = await supabase.auth.getSession();
+  const token = data?.session?.access_token;
+  if (!token) throw new Error("Iniciá sesión para administrar publicidad.");
+  const response = await fetch(url, { ...options, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(options.headers ?? {}) } });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload?.error || "No se pudo completar la operación.");
+  return payload;
+};
+const make = (tag, className, text) => { const element = document.createElement(tag); if (className) element.className = className; if (text !== undefined) element.textContent = text; return element; };
+
+const render = () => {
+  if (!list) return;
+  list.replaceChildren();
+  const selected = filter?.value || "all";
+  const rows = advertisements.filter((item) => selected === "all" || item.status === selected);
+  if (!rows.length) { list.append(make("div", "ab-cart-empty", "No hay publicidades para este filtro.")); return; }
+  for (const advertisement of rows) {
+    const card = make("article", "ab-advertising-record");
+    const head = make("div", "ab-advertising-record__head");
+    const copy = make("div");
+    copy.append(make("h3", "", advertisement.brand_name), make("p", "ab-muted-text", readable(advertisement.status)));
+    head.append(copy, make("span", "ab-advertising-record__expiry", advertisement.expires_at ? `Vence: ${formatDateTime(advertisement.expires_at)}` : "Sin vigencia activa"));
+    card.append(head);
+    if (advertisement.image_url) { const image = document.createElement("img"); image.className = "ab-advertising-record__image"; image.src = advertisement.image_url; image.alt = `Material de ${advertisement.brand_name}`; card.append(image); }
+    if (advertisement.review_note) card.append(make("p", "ab-advertising-record__note", `Revisión: ${advertisement.review_note}`));
+    const actions = make("div", "ab-advertising-record__actions");
+    if (["draft", "expired", "cancelled"].includes(advertisement.status)) { const button = make("button", "ab-cta-button ab-profile-action ab-profile-action--buy", "Pagar $5.000"); button.type = "button"; button.dataset.payAdvertisement = advertisement.id; actions.append(button); }
+    if (["paid_pending_material", "rejected"].includes(advertisement.status)) { const upload = document.createElement("input"); upload.type = "file"; upload.accept = "image/jpeg,image/png,image/webp"; upload.dataset.uploadAdvertisement = advertisement.id; upload.setAttribute("aria-label", `Cargar imagen para ${advertisement.brand_name}`); actions.append(upload); }
+    if (advertisement.status === "awaiting_payment") actions.append(make("span", "ab-muted-text", "Esperando acreditación de Mercado Pago."));
+    card.append(actions);
+    const receipts = make("div", "ab-advertising-record__receipts");
+    for (const payment of advertisement.payments ?? []) receipts.append(make("span", "", `${formatCurrency(payment.amount, { currency: payment.currency || "ARS", maximumFractionDigits: 0 })} · ${readable(payment.status)} · ${formatDateTime(payment.created_at)}`));
+    if (receipts.childElementCount) card.append(receipts);
+    list.append(card);
+  }
+};
+
+const load = async () => { try { setStatus("Cargando publicidades..."); const payload = await request("/api/advertisements"); advertisements = payload.advertisements ?? []; render(); setStatus(`${advertisements.length} ${advertisements.length === 1 ? "publicidad registrada" : "publicidades registradas"}.`); } catch (error) { setStatus(error.message); } };
+const pay = async (advertisementId) => { try { setStatus("Abriendo Mercado Pago..."); const payload = await request("/api/advertisement-checkout", { method: "POST", body: JSON.stringify({ advertisement_id: advertisementId }) }); window.location.assign(payload.init_point); } catch (error) { setStatus(error.message); } };
+const upload = async (advertisementId, file) => {
+  if (!sessionUser || !file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024) { setStatus("La imagen debe ser JPG, PNG o WebP y pesar hasta 2 MB."); return; }
+  const extension = file.name.split(".").pop()?.toLowerCase() || "webp";
+  const path = `${sessionUser.id}/${advertisementId}/${crypto.randomUUID()}.${extension}`;
+  try { setStatus("Subiendo imagen..."); const { error } = await supabase.storage.from(ADVERTISEMENT_IMAGE_BUCKET).upload(path, file, { contentType: file.type, upsert: false }); if (error) throw error; const { data } = supabase.storage.from(ADVERTISEMENT_IMAGE_BUCKET).getPublicUrl(path); await request(`/api/advertisements/${encodeURIComponent(advertisementId)}`, { method: "PATCH", body: JSON.stringify({ image_url: data.publicUrl }) }); setStatus("Imagen cargada: la publicidad quedó pendiente de revisión."); await load(); } catch (error) { setStatus(error.message || "No se pudo cargar la imagen."); }
+};
+
+form?.addEventListener("submit", async (event) => { event.preventDefault(); const values = new FormData(form); try { const payload = await request("/api/advertisements", { method: "POST", body: JSON.stringify({ brand_name: values.get("brand_name"), link_to_catalog: values.get("link_to_catalog") === "on" }) }); form.reset(); setStatus("Borrador creado. Ahora podés iniciar el pago."); advertisements.unshift({ ...payload.advertisement, payments: [] }); render(); } catch (error) { setStatus(error.message); } });
+list?.addEventListener("click", (event) => { const button = event.target.closest("[data-pay-advertisement]"); if (button) pay(button.dataset.payAdvertisement); });
+list?.addEventListener("change", (event) => { const input = event.target; if (input instanceof HTMLInputElement && input.dataset.uploadAdvertisement) upload(input.dataset.uploadAdvertisement, input.files?.[0]); });
+filter?.addEventListener("change", render);
+
+const initialize = async () => { if (!root) return; const { data } = await supabase.auth.getSession(); sessionUser = data?.session?.user ?? null; if (!sessionUser) { setStatus("Iniciá sesión para administrar publicidad."); return; } const params = new URLSearchParams(window.location.search); const payment = params.get("payment"); if (payment) { try { setStatus("Confirmando pago en Mercado Pago..."); await request("/api/advertisement-payment-sync", { method: "POST", body: JSON.stringify({ payment_record_id: payment }) }); window.history.replaceState({}, "", "/publicidad"); } catch (error) { setStatus(error.message); } } await load(); };
+initialize();
+

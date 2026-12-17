@@ -1,9 +1,26 @@
 ---
 // Interruptor del flujo comercial: abre categorías al comprar y enlaza la publicación al vender.
+/**
+ * @typedef {Object} CategoryMenuItem
+ * @property {string} name Nombre visible de la categoría.
+ * @property {string} slug Segmento seguro para la ruta.
+ * @property {string} [icon] Ícono simple usado como fallback.
+ * @property {string} [menuArtwork] SVG completo de la tarjeta de categoría.
+ */
+
+/**
+ * @typedef {Object} ActionSwitchProps
+ * @property {"buy"|"sell"} [mode] Define si el control abre el catálogo o enlaza a Vender.
+ * @property {CategoryMenuItem[]} [categories] Categorías que se presentan en el menú de Compra.
+ */
+
+/** @type {ActionSwitchProps} */
+const props = Astro.props;
+
 const {
   mode = "buy",
   categories = [],
-} = Astro.props;
+} = props;
 
 const isBuy = mode === "buy";
 const isSell = mode === "sell";

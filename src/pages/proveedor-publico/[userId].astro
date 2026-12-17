@@ -14,6 +14,14 @@ const { userId } = Astro.params;
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 
+// Los enlaces heredados con retorno se normalizan para que el perfil público
+// conserve una URL corta, copiable y sin parámetros de navegación internos.
+if (Astro.url.searchParams.has("from")) {
+  const canonicalUrl = new URL(Astro.url);
+  canonicalUrl.searchParams.delete("from");
+  return Astro.redirect(`${canonicalUrl.pathname}${canonicalUrl.search}`, 302);
+}
+
 const safeUserId = encodeURIComponent(userId ?? "");
 
 const fetchJson = async (url) => {

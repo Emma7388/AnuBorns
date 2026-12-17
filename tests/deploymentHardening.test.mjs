@@ -47,6 +47,7 @@ test("la navegación administrativa evita reutilizar módulos ligados a un DOM a
     "src/pages/admin/administracion.astro",
     "src/pages/admin/mercadopago.astro",
     "src/pages/admin/operaciones.astro",
+    "src/pages/admin/publicidad.astro",
     "src/pages/admin/usuarios.astro",
   ];
 
@@ -82,7 +83,7 @@ test("las páginas administrativas reutilizan una única navegación lateral", a
   }
 
   const navigation = await readProjectFile("src/components/AdminNavigation.astro");
-  assert.equal((navigation.match(/href:/g) ?? []).length, 5);
+  assert.equal((navigation.match(/href:/g) ?? []).length, 6);
   assert.match(navigation, /aria-current/);
   assert.match(navigation, /data-astro-reload/);
 });

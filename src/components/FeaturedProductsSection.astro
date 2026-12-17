@@ -36,13 +36,13 @@ const getProductHref = (item) => {
   const productId = String(item?.productId ?? "").trim();
   const sellerUserId = String(item?.sellerUserId ?? "").trim();
   if (productId) return withReturnPath(`/producto/${encodeURIComponent(productId)}`, currentPath);
-  if (sellerUserId) return withReturnPath(`/proveedor-publico/${encodeURIComponent(sellerUserId)}`, currentPath);
+  if (sellerUserId) return `/proveedor-publico/${encodeURIComponent(sellerUserId)}`;
   return "#";
 };
 
 const getProviderHref = (item) => {
   const sellerUserId = String(item?.sellerUserId ?? "").trim();
-  return sellerUserId ? withReturnPath(`/proveedor-publico/${encodeURIComponent(sellerUserId)}`, currentPath) : "#";
+  return sellerUserId ? `/proveedor-publico/${encodeURIComponent(sellerUserId)}` : "#";
 };
 
 const serializeDelivery = (value) =>

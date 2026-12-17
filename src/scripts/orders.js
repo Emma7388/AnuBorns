@@ -707,9 +707,7 @@ const renderHistory = (history = [], providerMetaMap = {}, fulfillmentMap = {}) 
       const contacts = providerItems.map((item) => resolvePurchaseProvider(item, providerMetaMap));
       const providerPhone = contacts.find((contact) => contact.phone)?.phone || "";
       const providerUserId = contacts.find((contact) => contact.userId)?.userId || "";
-      const providerProfileHref = providerUserId
-        ? `/proveedor-publico/${encodeURIComponent(providerUserId)}?from=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`
-        : "";
+      const providerProfileHref = providerUserId ? `/proveedor-publico/${encodeURIComponent(providerUserId)}` : "";
       const waLink = buildWhatsappUrl(provider, providerPhone);
       const card = document.createElement("article");
       card.className = [

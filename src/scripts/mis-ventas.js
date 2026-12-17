@@ -419,8 +419,7 @@ const getProductDetailHref = (productId) => getPublicProductHref(productId);
 const getPublicProfileHref = (userId) => {
   const safeUserId = String(userId ?? "").trim();
   if (!safeUserId) return "";
-  const from = `${window.location.pathname}${window.location.search}`;
-  return `/proveedor-publico/${encodeURIComponent(safeUserId)}?from=${encodeURIComponent(from)}`;
+  return `/proveedor-publico/${encodeURIComponent(safeUserId)}`;
 };
 
 const getLastSeenSaleStorageKey = () => `${LAST_SEEN_SALE_KEY}:${currentUserId || "anonymous"}`;
