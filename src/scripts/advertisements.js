@@ -5,6 +5,7 @@ import { formatCurrency, formatDateTime } from "../lib/displayFormat.js";
 const ADVERTISEMENT_IMAGE_BUCKET = "advertisement-images";
 
 const root = document.querySelector("[data-advertising-manager]");
+const page = document.querySelector("[data-advertising-page]");
 const form = document.getElementById("advertisement-create-form");
 const statusElement = document.getElementById("advertisement-status");
 const list = document.getElementById("advertisement-list");
@@ -13,12 +14,21 @@ let advertisements = [];
 let sessionUser = null;
 
 const setStatus = (message) => { if (statusElement) statusElement.textContent = message; };
+/* La sesión se guarda en el navegador; nunca se confía en este salto como control
+   de acceso. Las APIs vuelven a validar el Bearer token y la propiedad del dato. */
+const redirectToLogin = () => {
+  const returnTo = `${window.location.pathname}${window.location.search}`;
+  window.location.replace(`/login?returnTo=${encodeURIComponent(returnTo)}`);
+};
 const labels = { draft: "Borrador", awaiting_payment: "Pago pendiente", paid_pending_material: "Pago aprobado · falta imagen", pending_review: "En revisión", approved: "Activa", rejected: "Requiere corrección", expired: "Vencida", cancelled: "Cancelada", pending: "Pendiente" };
 const readable = (value) => labels[String(value ?? "")] ?? String(value ?? "Sin estado");
 const request = async (url, options = {}) => {
   const { data } = await supabase.auth.getSession();
   const token = data?.session?.access_token;
-  if (!token) throw new Error("Iniciá sesión para administrar publicidad.");
+  if (!token) {
+    redirectToLogin();
+    throw new Error("Iniciá sesión para administrar publicidad.");
+  }
   const response = await fetch(url, { ...options, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(options.headers ?? {}) } });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload?.error || "No se pudo completar la operación.");
@@ -68,6 +78,28 @@ list?.addEventListener("click", (event) => { const button = event.target.closest
 list?.addEventListener("change", (event) => { const input = event.target; if (input instanceof HTMLInputElement && input.dataset.uploadAdvertisement) upload(input.dataset.uploadAdvertisement, input.files?.[0]); });
 filter?.addEventListener("change", render);
 
-const initialize = async () => { if (!root) return; const { data } = await supabase.auth.getSession(); sessionUser = data?.session?.user ?? null; if (!sessionUser) { setStatus("Iniciá sesión para administrar publicidad."); return; } const params = new URLSearchParams(window.location.search); const payment = params.get("payment"); if (payment) { try { setStatus("Confirmando pago en Mercado Pago..."); await request("/api/advertisement-payment-sync", { method: "POST", body: JSON.stringify({ payment_record_id: payment }) }); window.history.replaceState({}, "", "/publicidad"); } catch (error) { setStatus(error.message); } } await load(); };
+const initialize = async () => {
+  if (!root) return;
+  const { data } = await supabase.auth.getSession();
+  sessionUser = data?.session?.user ?? null;
+  if (!sessionUser) {
+    redirectToLogin();
+    return;
+  }
+  page?.removeAttribute("hidden");
+  page?.setAttribute("aria-busy", "false");
+  const params = new URLSearchParams(window.location.search);
+  const payment = params.get("payment");
+  if (payment) {
+    try {
+      setStatus("Confirmando pago en Mercado Pago...");
+      await request("/api/advertisement-payment-sync", { method: "POST", body: JSON.stringify({ payment_record_id: payment }) });
+      window.history.replaceState({}, "", "/publicidad");
+    } catch (error) {
+      setStatus(error.message);
+    }
+  }
+  await load();
+};
 initialize();
 

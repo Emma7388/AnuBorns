@@ -17,11 +17,13 @@ test("la publicidad conserva un precio, duración y referencia independientes", 
 });
 
 test("el cobro publicitario usa la cuenta de plataforma y requiere revisión", async () => {
-  const [checkout, webhook, adminApi, migration] = await Promise.all([
+  const [checkout, webhook, adminApi, migration, page, client] = await Promise.all([
     readFile(new URL("../src/pages/api/advertisement-checkout.js", import.meta.url), "utf8"),
     readFile(new URL("../src/pages/api/mercadopago-webhook.js", import.meta.url), "utf8"),
     readFile(new URL("../src/pages/api/admin/advertisements.js", import.meta.url), "utf8"),
     readFile(new URL("../docs/supabase-advertisements.sql", import.meta.url), "utf8"),
+    readFile(new URL("../src/pages/publicidad.astro", import.meta.url), "utf8"),
+    readFile(new URL("../src/scripts/advertisements.js", import.meta.url), "utf8"),
   ]);
   assert.match(checkout, /MERCADOPAGO_ACCESS_TOKEN/);
   assert.doesNotMatch(checkout, /seller_mercadopago_accounts/);
@@ -30,5 +32,8 @@ test("el cobro publicitario usa la cuenta de plataforma y requiere revisión", a
   assert.match(adminApi, /writeAdminAudit/);
   assert.match(migration, /'pending_review'/);
   assert.match(migration, /revoke insert, update, delete on public\.advertisements from public, anon, authenticated/i);
+  assert.ok(checkout.indexOf("const auth = await getAuthenticatedUser") < checkout.indexOf("const accessToken"));
+  assert.match(page, /data-advertising-page aria-busy="true" hidden/);
+  assert.match(client, /window\.location\.replace\(`\/login\?returnTo=\$\{encodeURIComponent\(returnTo\)\}`\)/);
 });
 

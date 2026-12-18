@@ -50,8 +50,9 @@ const turnstileEnabled = Boolean(String(import.meta.env.PUBLIC_TURNSTILE_SITE_KE
         ¿Olvidaste tu contraseña?
       </button>
       <div class="ab-actions">
-        <button type="submit" class="ab-cta-button ab-login-submit--svg" id="login-submit" aria-label="Iniciar sesión">
-          <img src="/icons/accion-iniciar-sesion.svg" alt="" aria-hidden="true" />
+        <button type="submit" class="ab-cta-button" id="login-submit">
+          <img src="/icons/iniciarsesion.svg" alt="" aria-hidden="true" />
+          <span>Iniciar sesión</span>
         </button>
         <a class="ab-cta-button ab-cta-button--ghost" href="/registro">
           <img src="/icons/crearcuenta.svg" alt="" aria-hidden="true" />
@@ -102,20 +103,6 @@ const turnstileEnabled = Boolean(String(import.meta.env.PUBLIC_TURNSTILE_SITE_KE
     color: var(--color-text-muted);
     font-size: 0.9rem;
     line-height: 1.35;
-  }
-
-  :global(.ab-login-panel .ab-actions .ab-login-submit--svg) {
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  :global(.ab-login-panel .ab-actions .ab-login-submit--svg img) {
-    width: 100%;
-    height: auto;
-    display: block;
   }
 
   @media (max-width: 559px) {
@@ -181,16 +168,6 @@ const turnstileEnabled = Boolean(String(import.meta.env.PUBLIC_TURNSTILE_SITE_KE
     :global(.ab-login-panel .ab-actions .ab-cta-button img) {
       width: 17px;
       height: 17px;
-    }
-
-    :global(.ab-login-panel .ab-actions .ab-login-submit--svg) {
-      min-height: 0;
-      padding: 0;
-    }
-
-    :global(.ab-login-panel .ab-actions .ab-login-submit--svg img) {
-      width: 100%;
-      height: auto;
     }
 
     .ab-login-forgot {

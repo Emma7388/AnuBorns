@@ -18,11 +18,13 @@ export const POST = async ({ request }) => {
   const rate = await checkRateLimit({ request, routeKey: "advertisement-checkout", windowMs: 60_000, max: 10 });
   if (!rate.allowed) return jsonResponse({ error: "Demasiadas solicitudes." }, 429);
   const supabaseAdmin = getSupabaseAdmin();
-  const accessToken = String(process.env.MERCADOPAGO_ACCESS_TOKEN ?? "").trim();
-  const siteUrl = getSiteUrl();
-  if (!supabaseAdmin || !accessToken || !siteUrl) return jsonResponse({ error: "El cobro de publicidad no está configurado." }, 503);
+  if (!supabaseAdmin) return jsonResponse({ error: "Servicio no disponible." }, 503);
   const auth = await getAuthenticatedUser(supabaseAdmin, request);
   if (!auth.ok) return jsonResponse({ error: auth.error }, auth.status);
+  // No se revela el estado de Mercado Pago a visitantes sin sesión.
+  const accessToken = String(process.env.MERCADOPAGO_ACCESS_TOKEN ?? "").trim();
+  const siteUrl = getSiteUrl();
+  if (!accessToken || !siteUrl) return jsonResponse({ error: "El cobro de publicidad no está configurado." }, 503);
   const body = await readJsonBody(request, { maxBytes: 5_000 });
   if (!body.ok) return jsonResponse({ error: body.error }, body.status);
   const advertisementId = String(body.data?.advertisement_id ?? "").trim();

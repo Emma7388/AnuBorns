@@ -5,7 +5,7 @@ import AccountNavigation from "../components/AccountNavigation.astro";
 ---
 
 <MainLayout title="Publicidad" backHref="/mis-datos">
-  <div class="ab-account-layout">
+  <div class="ab-account-layout" data-advertising-page aria-busy="true" hidden>
     <AccountNavigation active="advertising" />
     <section class="ab-dark-panel ab-advertising-manager" data-advertising-manager>
       <div class="ab-sales-section-heading">
@@ -49,6 +49,9 @@ import AccountNavigation from "../components/AccountNavigation.astro";
       <div id="advertisement-list" class="ab-advertising-manager__list"></div>
     </section>
   </div>
+  <noscript>
+    <p class="ab-muted-text">Para administrar publicidad, <a href="/login?returnTo=%2Fpublicidad">iniciá sesión</a>.</p>
+  </noscript>
 </MainLayout>
 
 <script>
