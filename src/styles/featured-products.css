@@ -66,11 +66,45 @@
   object-fit: contain;
 }
 
-.ab-advertising-slot__footer { min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: var(--color-surface-alt); color: var(--color-text); }
-.ab-advertising-slot__footer strong { min-width: 0; overflow-wrap: anywhere; }
-.ab-advertising-slot__footer a { color: var(--color-link); font-size: .78rem; font-weight: 800; text-decoration: none; white-space: nowrap; }
-.ab-advertising-slot__footer a:hover, .ab-advertising-slot__footer a:focus-visible { text-decoration: underline; }
-.ab-advertising-empty { min-height: 230px; display: grid; place-items: center; margin-top: 12px; border-radius: 12px; background: var(--color-surface-alt); color: var(--color-text-muted); text-align: center; }
+.ab-advertising-slot__footer {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+.ab-advertising-slot__footer strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ab-advertising-slot__footer a {
+  color: var(--color-link);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ab-advertising-slot__footer a:hover,
+.ab-advertising-slot__footer a:focus-visible {
+  text-decoration: underline;
+}
+
+.ab-advertising-empty {
+  min-height: 230px;
+  display: grid;
+  place-items: center;
+  margin-top: 12px;
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  text-align: center;
+}
 
 .ab-featured-products-carousel {
   position: relative;

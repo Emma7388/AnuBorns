@@ -1,7 +1,6 @@
 @import "./featured-products.css";
 @import "./commerce-flow.css";
 @import "./account-flow.css";
-@import "./provider-profile.css";
 
 /* Transición nativa entre documentos; navegadores sin soporte hacen una carga normal. */
 @view-transition {
@@ -740,11 +739,6 @@ input[type="submit"] {
 .ab-upload-button {
   width: fit-content;
   border-radius: 999px;
-}
-
-.ab-upload-help {
-  display: block;
-  margin-top: 0.5rem;
 }
 
 .ab-upload-previews {
@@ -1687,19 +1681,6 @@ input[type="submit"] {
   color: var(--color-text-muted);
 }
 
-.ab-sales-pending-count {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  margin-top: 4px;
-  border: 1px solid var(--glass-green-border);
-  border-radius: 10px;
-  background: var(--glass-green-bg);
-  padding: 8px 10px;
-  color: var(--color-text);
-  font-weight: 850;
-}
-
 .ab-sold-products-scroll {
   max-height: var(--ab-sold-products-scroll-height);
   overflow-y: auto;
@@ -2008,19 +1989,6 @@ input[type="submit"] {
 .ab-provider-products-toolbar__copy:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--color-focus-ring);
-}
-
-.ab-provider-products-share-feedback {
-  min-height: 18px;
-  margin-top: 6px;
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.ab-provider-products-count {
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--color-text-muted);
 }
 
 .ab-provider-active-filters {
@@ -2545,13 +2513,6 @@ input[type="submit"] {
   100% {
     transform: scale(1);
   }
-}
-
-.ab-provider-product-card__seller-name {
-  margin: 2px 0 0;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--color-text);
 }
 
 .ab-provider-product-card__actions {

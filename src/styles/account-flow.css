@@ -1,47 +1,3 @@
-/* Contratación */
-.ab-contract__subtitle {
-  color: var(--color-text-soft);
-}
-
-.ab-contract__steps {
-  margin: 24px 0;
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--color-panel-tint);
-  border: 1px solid var(--color-border-subtle);
-}
-
-.ab-contract__steps h2 {
-  margin-top: 0;
-  font-size: 18px;
-}
-
-.ab-contract__steps ol {
-  margin: 0;
-  padding-left: 20px;
-  line-height: 1.5;
-}
-
-.ab-contract__form {
-  display: grid;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.ab-contract__form label {
-  font-weight: 600;
-}
-
-.ab-contract__form textarea,
-.ab-contract__form input {
-  border-radius: 10px;
-  border: 1px solid var(--color-border-soft);
-  background: var(--color-field-bg);
-  color: var(--color-text);
-  padding: 10px 12px;
-  font: inherit;
-}
-
 /* Confirmación */
 .ab-confirmation-panel {
   max-width: 760px;
@@ -99,7 +55,7 @@
   }
 }
 
-/* Mi perfil: el menú reúne compras y ventas sin dejar accesos sueltos. */
+/* Cuenta privada: el menú unifica perfil, compras, ventas y publicidad. */
 .ab-account-layout {
   width: min(1180px, calc(100% - (var(--app-gutter) * 2)));
   margin: 17px auto;
@@ -741,7 +697,6 @@ html.ab-profile-enter main {
     0 10px 20px rgba(24, 76, 93, 0.22);
 }
 
-.ab-provider-product-card__button,
 .ab-provider-products-toolbar__clear,
 .ab-provider-products-toolbar__copy,
 .ab-provider-products-toolbar__cart,
@@ -770,7 +725,6 @@ html.ab-profile-enter main {
     border-color 0.2s ease;
 }
 
-.ab-provider-product-card__button:hover,
 .ab-provider-products-toolbar__clear:hover,
 .ab-provider-products-toolbar__copy:hover,
 .ab-provider-products-toolbar__cart:hover,
@@ -786,7 +740,6 @@ html.ab-profile-enter main {
   transform: translateY(-1px);
 }
 
-.ab-provider-product-card__button:focus-visible,
 .ab-provider-products-toolbar__clear:focus-visible,
 .ab-provider-products-toolbar__copy:focus-visible,
 .ab-provider-products-toolbar__cart:focus-visible,
@@ -845,8 +798,6 @@ html.ab-profile-enter main {
   box-shadow: var(--button-elevated-shadow);
 }
 
-.ab-provider-product-card__button:disabled,
-.ab-provider-product-card__button[aria-disabled="true"],
 .ab-provider-products-pagination__button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -854,8 +805,6 @@ html.ab-profile-enter main {
   box-shadow: none;
 }
 
-.ab-provider-product-card__button:disabled:hover,
-.ab-provider-product-card__button[aria-disabled="true"]:hover,
 .ab-provider-products-pagination__button:disabled:hover {
   border-color: var(--glass-green-border);
   background: var(--glass-green-bg);

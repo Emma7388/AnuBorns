@@ -1,6 +1,6 @@
 # Guía de arquitectura
 
-Actualizado el 13 de diciembre de 2026.
+Actualizado el 19 de diciembre de 2026.
 
 AnuBorns es una aplicación Astro 7 desplegada en Vercel. Supabase provee autenticación, base de datos y almacenamiento; Mercado Pago procesa cobros de productos por medio de OAuth por vendedor.
 
@@ -105,6 +105,11 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 
 `node --test` valida la suite completa; la ejecución final del 24 de octubre de 2026 aprobó 179 pruebas sin fallos, auditoría de producción sin vulnerabilidades conocidas, control de secretos limpio y build Astro/Vercel correcto. Producción quedó desplegada desde `V0.8`/`7c03326`. Las regresiones cubren CAPTCHA, PKCE, Storage de avatar, cifrado OAuth, persistencia segura de tokens, sinks HTML, formateadores, encabezados, navegación administrativa y rate limit distribuido. La compra posterior al hotfix cerró su validación de ejecución; el reembolso con Mercado Pago continúa pendiente.
 
+La preparación local de `0.9.0` del 19 de diciembre aprobó 192 pruebas,
+verificó sintaxis en 128 módulos JavaScript no administrativos y no encontró
+secretos versionados. El build y el despliegue no se ejecutaron en esta etapa:
+permanecen bajo control del usuario.
+
 ### Flujos visibles
 
 1. `comprar` muestra categorías y catálogo de productos.
@@ -120,6 +125,33 @@ no acumulan bordes verdes, sino que se separan por superficie y profundidad. Las
 variables `--card-depth-*` y `--card-subtle-*` centralizan las sombras aplicadas
 en catálogo, compras, ventas, perfil y carrito. Los bordes internos se reservan
 para separar datos relacionados, encabezados o campos de formulario.
+
+### Responsabilidad de estilos y scripts (base V0.9)
+
+La interfaz no administrativa se organiza por responsabilidad, no por la página
+que se modificó por última vez. Esto evita que un ajuste visual de una card,
+botón o formulario se replique de forma accidental en otra superficie.
+
+- `src/styles/global.css` contiene tokens, reset, tipografía, paneles, cards de
+  producto, acciones comerciales y sus reglas responsive compartidas.
+- `src/styles/featured-products.css` es dueño exclusivamente de Destacados y
+  Nuestras firmas.
+- `src/styles/commerce-flow.css` contiene carrito, checkout, confirmaciones y
+  avisos de compra.
+- `src/styles/account-flow.css` contiene navegación y controles propios de Mi
+  perfil, Mis compras, Mis ventas y Publicidad. No redefine los botones base de
+  cards: esos viven en la capa global.
+- Los bloques `<style>` de páginas y componentes quedan reservados para una
+  geometría que sólo existe en ese markup (por ejemplo, el hero, el detalle de
+  producto o el modal de Turnstile). No deben usarse para cambiar el patrón
+  general de cards ni botones.
+- Los scripts de navegador se inicializan de forma idempotente: usan marcas
+  `data-*-bound` por control y una sola suscripción global cuando deben sobrevivir
+  a las transiciones de Astro. Las páginas no dependen de controles de otra ruta.
+
+El panel administrativo conserva `admin.css` y sus scripts propios; queda fuera
+de esta unificación visual para que los ajustes comerciales no afecten la
+operación interna.
 
 ## Navegación
 
