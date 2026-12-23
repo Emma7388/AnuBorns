@@ -106,6 +106,12 @@ El módulo de servicios no está expuesto en la aplicación. La decisión, el es
 - CSS propio compartido y estilos locales.
 - pnpm y Node.js 26; para desarrollo local, `.nvmrc` fija la versión LTS 26.13.1.
 
+Este es el stack acordado para todo el proyecto: mantener HTML, CSS, JavaScript
+y Astro, con los servicios y bibliotecas existentes. No incorporar React, Vue,
+Svelte, otra librería de interfaz ni cambiar de stack sin una decisión explícita
+del usuario. Las API de Astro se ejecutan del lado del servidor en Vercel; las
+credenciales privadas de Supabase y Mercado Pago nunca van al navegador.
+
 ## Scripts
 
 - `pnpm dev`: inicia el servidor local.

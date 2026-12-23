@@ -17,6 +17,9 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 - HTML, CSS, JavaScript y Astro.
 - Sin framework de cliente: no React, Vue, Svelte ni librerías UI salvo decisión explícita del usuario.
 - Mantener CSS propio y scripts del navegador en `src/scripts/` siguiendo los patrones existentes.
+- Todo código nuevo o modificado debe quedar comentado: documentar cada bloque, función y decisión necesaria para comprender su propósito, validaciones y efectos; mantener los comentarios actualizados junto con el código.
+- Backend en rutas API de Astro sobre Vercel; Supabase Auth, PostgreSQL, Storage y Realtime para identidad y datos; Mercado Pago SDK y Checkout Pro para pagos.
+- Node.js `26.x` y pnpm como entorno del proyecto. No sustituir el stack ni incorporar un framework o librería UI sin una decisión explícita del usuario.
 
 ## Backend
 
@@ -67,6 +70,7 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 - `src/lib/mercadopagoTokenCrypto.js`: cifrado autenticado AES-256-GCM de access/refresh tokens OAuth. Permite leer filas legadas durante la migración, pero todo alta o refresh nuevo se persiste cifrado.
 - `src/lib/publicationPayments.js`, `src/lib/publicationTiming.js`, `/api/publication-checkout` y `/api/publication-payment-sync`: cobro directo a plataforma, contador, renovación sólo en los últimos 7 días, idempotencia y extensión por 30 días después del vencimiento vigente.
 - `src/lib/advertisementPayments.js`, `/api/advertisement-checkout` y `/api/advertisement-payment-sync`: circuito independiente de Nuestras firmas. Cobra $5.000 a la cuenta de plataforma, conserva comprobantes propios y nunca publica automáticamente: el pago acreditado exige imagen y aprobación administrativa antes de activar 30 días de visibilidad.
+- **Publicidad: corrección de pagos en curso, no validada para producción.** Los cambios locales ofrecen «Continuar pago», comprueban la propiedad y consultan Mercado Pago antes de reutilizar la preferencia. Esto reduce el riesgo, pero no garantiza la ausencia de cobros duplicados: faltan la actualización atómica de comprobante y publicidad, la asociación de cada ciclo con su pago y pruebas de concurrencia, eventos fuera de orden y reembolsos. La suite existente no demuestra esas garantías. No realizar cobros reales de publicidad hasta completar y validar el circuito.
 - `/publicidad` se mantiene oculta hasta resolver la sesión del navegador y, si no existe, reemplaza la ruta por `/login?returnTo=%2Fpublicidad`. El redireccionamiento mejora la experiencia, pero no es el control de seguridad: las APIs validan el Bearer token, el propietario de cada registro y el checkout recién consulta la configuración de Mercado Pago después de autenticar.
 - `docs/supabase-advertisements.sql`: migración idempotente de publicidades, comprobantes, RLS server-only y bucket público limitado a JPG/PNG/WebP de hasta 2 MB. Debe ejecutarse manualmente después del despliegue compatible.
 - `docs/supabase-public-catalog-security.sql`: reemplaza la lectura pública completa de `products` por `catalog_products`, una vista con los datos estrictamente necesarios para vender. Teléfono, email y dirección de retiro no son parte del catálogo ni pueden obtenerse con la clave anónima.

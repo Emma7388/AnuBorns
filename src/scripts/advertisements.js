@@ -54,7 +54,13 @@ const render = () => {
     const actions = make("div", "ab-advertising-record__actions");
     if (["draft", "expired", "cancelled"].includes(advertisement.status)) { const button = make("button", "ab-cta-button ab-profile-action ab-profile-action--buy", "Pagar $5.000"); button.type = "button"; button.dataset.payAdvertisement = advertisement.id; actions.append(button); }
     if (["paid_pending_material", "rejected"].includes(advertisement.status)) { const upload = document.createElement("input"); upload.type = "file"; upload.accept = "image/jpeg,image/png,image/webp"; upload.dataset.uploadAdvertisement = advertisement.id; upload.setAttribute("aria-label", `Cargar imagen para ${advertisement.brand_name}`); actions.append(upload); }
-    if (advertisement.status === "awaiting_payment") actions.append(make("span", "ab-muted-text", "Esperando acreditación de Mercado Pago."));
+    // La API decide si puede retomarse el intento o si hay un estado que sincronizar.
+    if (advertisement.status === "awaiting_payment") {
+      const button = make("button", "ab-cta-button ab-profile-action ab-profile-action--buy", "Continuar pago");
+      button.type = "button";
+      button.dataset.payAdvertisement = advertisement.id;
+      actions.append(button);
+    }
     card.append(actions);
     const receipts = make("div", "ab-advertising-record__receipts");
     for (const payment of advertisement.payments ?? []) receipts.append(make("span", "", `${formatCurrency(payment.amount, { currency: payment.currency || "ARS", maximumFractionDigits: 0 })} · ${readable(payment.status)} · ${formatDateTime(payment.created_at)}`));
@@ -64,7 +70,8 @@ const render = () => {
 };
 
 const load = async () => { try { setStatus("Cargando publicidades..."); const payload = await request("/api/advertisements"); advertisements = payload.advertisements ?? []; render(); setStatus(`${advertisements.length} ${advertisements.length === 1 ? "publicidad registrada" : "publicidades registradas"}.`); } catch (error) { setStatus(error.message); } };
-const pay = async (advertisementId) => { try { setStatus("Abriendo Mercado Pago..."); const payload = await request("/api/advertisement-checkout", { method: "POST", body: JSON.stringify({ advertisement_id: advertisementId }) }); window.location.assign(payload.init_point); } catch (error) { setStatus(error.message); } };
+// Bloquea clics repetidos mientras se consulta el resultado del intento.
+const pay = async (advertisementId, button) => { if (button.disabled) return; button.disabled = true; try { setStatus("Verificando el estado del pago..."); const payload = await request("/api/advertisement-checkout", { method: "POST", body: JSON.stringify({ advertisement_id: advertisementId }) }); if (payload.init_point) { window.location.assign(payload.init_point); return; } await load(); setStatus(payload.message || "Estado de pago actualizado."); } catch (error) { setStatus(error.message); button.disabled = false; } };
 const upload = async (advertisementId, file) => {
   if (!sessionUser || !file) return;
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024) { setStatus("La imagen debe ser JPG, PNG o WebP y pesar hasta 2 MB."); return; }
@@ -74,7 +81,7 @@ const upload = async (advertisementId, file) => {
 };
 
 form?.addEventListener("submit", async (event) => { event.preventDefault(); const values = new FormData(form); try { const payload = await request("/api/advertisements", { method: "POST", body: JSON.stringify({ brand_name: values.get("brand_name"), link_to_catalog: values.get("link_to_catalog") === "on" }) }); form.reset(); setStatus("Borrador creado. Ahora podés iniciar el pago."); advertisements.unshift({ ...payload.advertisement, payments: [] }); render(); } catch (error) { setStatus(error.message); } });
-list?.addEventListener("click", (event) => { const button = event.target.closest("[data-pay-advertisement]"); if (button) pay(button.dataset.payAdvertisement); });
+list?.addEventListener("click", (event) => { const button = event.target.closest("[data-pay-advertisement]"); if (button) pay(button.dataset.payAdvertisement, button); });
 list?.addEventListener("change", (event) => { const input = event.target; if (input instanceof HTMLInputElement && input.dataset.uploadAdvertisement) upload(input.dataset.uploadAdvertisement, input.files?.[0]); });
 filter?.addEventListener("change", render);
 

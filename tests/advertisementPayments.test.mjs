@@ -37,3 +37,17 @@ test("el cobro publicitario usa la cuenta de plataforma y requiere revisión", a
   assert.match(client, /window\.location\.replace\(`\/login\?returnTo=\$\{encodeURIComponent\(returnTo\)\}`\)/);
 });
 
+// Control estático del contrato: no reemplaza pruebas de concurrencia ni un pago real.
+test("una publicidad pendiente ofrece retomar la preferencia sólo tras consultar Mercado Pago", async () => {
+  const [checkout, client] = await Promise.all([
+    readFile(new URL("../src/pages/api/advertisement-checkout.js", import.meta.url), "utf8"),
+    readFile(new URL("../src/scripts/advertisements.js", import.meta.url), "utf8"),
+  ]);
+  assert.match(client, /Continuar pago/);
+  assert.ok(checkout.indexOf("getAuthenticatedUser") < checkout.indexOf('eq("user_id", auth.user.id)'));
+  assert.ok(checkout.indexOf("payments/search?external_reference=") < checkout.indexOf("reused: true"));
+  assert.match(checkout, /applyAdvertisementPayment\(supabaseAdmin, payment\)/);
+  assert.match(checkout, /if \(pending\.payment_id\)/);
+  assert.doesNotMatch(checkout, /stale_preference/);
+});
+

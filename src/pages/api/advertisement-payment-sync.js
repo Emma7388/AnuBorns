@@ -27,8 +27,16 @@ export const POST = async ({ request }) => {
     const response = await fetch(endpoint, { headers: { Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(8_000) });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) return jsonResponse({ error: "Mercado Pago no pudo confirmar el estado." }, 502);
-    const payment = record.payment_id ? payload : payload?.results?.[0];
+    // Rechazar resultados incompletos o que no correspondan al comprobante propio.
+    const reference = `${ADVERTISEMENT_REFERENCE_PREFIX}${record.id}`;
+    if (!record.payment_id && (!Array.isArray(payload?.results) || Number(payload.paging?.total ?? payload.results.length) > payload.results.length)) {
+      return jsonResponse({ error: "No se pudo verificar el resultado completo de Mercado Pago." }, 502);
+    }
+    const payment = record.payment_id ? payload : payload.results.find((item) => item.status === "approved") ?? payload.results[0];
     if (!payment) return jsonResponse({ status: "pending", advertisement_status: "awaiting_payment" });
+    if (payment.external_reference !== reference || (record.payment_id && String(payment.id) !== String(record.payment_id))) {
+      return jsonResponse({ error: "El pago recibido no coincide con el comprobante." }, 409);
+    }
     const result = await applyAdvertisementPayment(supabaseAdmin, payment);
     return result.ok
       ? jsonResponse({ status: payment.status, advertisement_status: result.advertisementStatus ?? null })
