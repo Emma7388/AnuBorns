@@ -98,7 +98,8 @@ create policy advertisement_images_insert_own on storage.objects for insert to a
 with check (
   bucket_id = 'advertisement-images'
   and (storage.foldername(name))[1] = auth.uid()::text
-  and array_length(storage.foldername(name), 1) = 3
+  -- foldername excluye el archivo: la ruta tiene carpetas usuario y publicidad.
+  and array_length(storage.foldername(name), 1) = 2
   and lower(storage.extension(name)) in ('jpg', 'jpeg', 'png', 'webp')
 );
 drop policy if exists advertisement_images_update_own on storage.objects;

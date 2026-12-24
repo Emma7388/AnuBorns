@@ -30,8 +30,9 @@ export const PATCH = async ({ request, params }) => {
     if (["paid_pending_material", "rejected"].includes(current.status)) parsed.data.status = "pending_review";
   }
   if (Object.keys(parsed.data).length === 0) return jsonResponse({ error: "No hay cambios válidos." }, 400);
+  // No sobrescribir una cancelación o revisión que ocurrió durante la carga.
   const { data, error } = await supabaseAdmin.from("advertisements").update(parsed.data)
-    .eq("id", current.id).eq("user_id", auth.user.id)
+    .eq("id", current.id).eq("user_id", auth.user.id).eq("status", current.status)
     .select("id,brand_name,image_url,link_to_catalog,status,starts_at,expires_at,review_note,created_at,updated_at").single();
   return error ? jsonResponse({ error: "No se pudo actualizar la publicidad." }, 500) : jsonResponse({ advertisement: data });
 };

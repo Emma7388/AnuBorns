@@ -12,11 +12,21 @@ let advertisements = [];
 const supabaseAdmin = getSupabaseAdmin();
 if (supabaseAdmin) {
   try {
-    const { data: rows, error } = await supabaseAdmin.from("advertisements")
-      .select("id,user_id,brand_name,image_url,link_to_catalog,expires_at")
-      .eq("status", "approved").gt("expires_at", new Date().toISOString())
-      .order("expires_at", { ascending: true }).limit(12);
-    if (!error && Array.isArray(rows) && rows.length > 0) {
+    // Paginar para que el límite de respuesta de Supabase no excluya firmas pagas.
+    const rows = [];
+    const pageSize = 100;
+    const nowIso = new Date().toISOString();
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await supabaseAdmin.from("advertisements")
+        .select("id,user_id,brand_name,image_url,link_to_catalog,expires_at")
+        .eq("status", "approved").gt("expires_at", nowIso)
+        .order("expires_at", { ascending: true }).order("id", { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (error || !Array.isArray(data)) throw error || new Error("advertisement_query_failed");
+      rows.push(...data);
+      if (data.length < pageSize) break;
+    }
+    if (rows.length > 0) {
       const userIds = [...new Set(rows.map((row) => row.user_id).filter(Boolean))];
       const { data: products } = await supabaseAdmin.from("products")
         .select("user_id,stock,publication_type,publication_status,publication_expires_at")
@@ -42,18 +52,30 @@ if (supabaseAdmin) {
 >
   <TitleBadge title={title} icon="/icons/destacado.svg" level={2} tone="warning" />
   {advertisements.length > 0 ? (
-    <div class="ab-advertising-slots">
-      {advertisements.map((advertisement) => (
-        <article class="ab-advertising-slot">
+    <div class="ab-advertising-carousel" data-advertising-carousel aria-label="Publicidades de nuestras firmas">
+      <div class="ab-advertising-slots">
+      {advertisements.map((advertisement, index) => (
+        <article class="ab-advertising-slot" data-advertising-slide hidden={index !== 0} aria-hidden={index !== 0 ? "true" : "false"}>
           <img src={advertisement.image_url} alt={`Publicidad de ${advertisement.brand_name}`} loading="lazy" decoding="async" />
           <div class="ab-advertising-slot__footer">
             <strong>{advertisement.brand_name}</strong>
-            {advertisement.hasCatalog && <a href={getPublicProviderHref(advertisement.user_id, advertisement.brand_name)}>Ver catálogo</a>}
+            {/* El acceso usa la misma acción secundaria de las demás pantallas. */}
+            {advertisement.hasCatalog && <a class="ab-cta-button ab-profile-action ab-profile-action--edit ab-advertising-slot__catalog" href={getPublicProviderHref(advertisement.user_id, advertisement.brand_name)}>Productos publicados</a>}
           </div>
         </article>
       ))}
+      </div>
+      {advertisements.length > 1 && <div class="ab-advertising-controls" aria-label="Controles de publicidades">
+        <button type="button" class="ab-cta-button ab-profile-action ab-profile-action--edit" data-advertising-prev aria-label="Publicidad anterior">‹</button>
+        <button type="button" class="ab-cta-button ab-profile-action ab-profile-action--edit" data-advertising-pause aria-pressed="false">Pausar</button>
+        <button type="button" class="ab-cta-button ab-profile-action ab-profile-action--edit" data-advertising-next aria-label="Publicidad siguiente">›</button>
+      </div>}
     </div>
   ) : (
     <div class="ab-advertising-empty"><p>Próximamente vas a conocer nuestras firmas.</p></div>
   )}
 </section>
+
+<script>
+  import "../scripts/advertising-carousel.js";
+</script>

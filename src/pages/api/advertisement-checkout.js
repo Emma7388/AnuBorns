@@ -2,6 +2,7 @@
 import { MercadoPagoConfig, Preference } from "mercadopago";
 import { jsonResponse } from "../../lib/apiResponse.js";
 import { ADVERTISEMENT_MONTHLY_PRICE, ADVERTISEMENT_REFERENCE_PREFIX, applyAdvertisementPayment } from "../../lib/advertisementPayments.js";
+import { classifyAdvertisementPayments } from "../../lib/advertisementPaymentSearch.js";
 import { readJsonBody } from "../../lib/serverRequest.js";
 import { checkRateLimit } from "../../lib/serverRateLimit.js";
 import { getAuthenticatedUser } from "../../lib/serverAuth.js";
@@ -33,8 +34,11 @@ export const POST = async ({ request }) => {
   if (!advertisement) return jsonResponse({ error: "Publicidad no encontrada." }, 404);
   let advertisementStatus = advertisement.status;
   if (advertisementStatus === "approved" && Date.parse(advertisement.expires_at ?? "") <= Date.now()) {
-    await supabaseAdmin.from("advertisements").update({ status: "expired" })
-      .eq("id", advertisement.id).eq("user_id", auth.user.id);
+    // No vencer una publicidad cuyo ciclo cambió desde la lectura anterior.
+    const { data: expired, error: expiryError } = await supabaseAdmin.from("advertisements").update({ status: "expired" })
+      .eq("id", advertisement.id).eq("user_id", auth.user.id).eq("status", "approved")
+      .eq("expires_at", advertisement.expires_at).select("id").maybeSingle();
+    if (expiryError || !expired) return jsonResponse({ error: "La publicidad cambió. Actualizá la página e intentá nuevamente." }, 409);
     advertisementStatus = "expired";
   }
   if (["paid_pending_material", "pending_review", "approved"].includes(advertisementStatus)) {
@@ -56,17 +60,17 @@ export const POST = async ({ request }) => {
         signal: AbortSignal.timeout(8_000),
       });
       const result = await response.json();
-      if (!response.ok || !Array.isArray(result.results)) throw new Error("payment_search_failed");
-      // Una respuesta parcial o de otra referencia no permite decidir si se puede continuar.
-      if (Number(result.paging?.total ?? result.results.length) > result.results.length || result.results.some((item) => item.external_reference !== reference)) throw new Error("incomplete_payment_search");
-      if (result.results.length > 0) {
-        // Una aprobación prevalece sobre intentos posteriores rechazados.
-        const payment = result.results.find((item) => item.status === "approved") ?? result.results[0];
+      if (!response.ok) throw new Error("payment_search_failed");
+      // Guardar todos los intentos antes de decidir si es seguro reabrir el checkout.
+      const search = classifyAdvertisementPayments(result, reference);
+      for (const payment of search.payments) {
         const applied = await applyAdvertisementPayment(supabaseAdmin, payment);
         if (!applied.ok) return jsonResponse({ error: applied.error || "No se pudo actualizar el pago." }, applied.status ?? 500);
-        return jsonResponse({ message: ["paid_pending_material", "pending_review", "approved"].includes(applied.advertisementStatus) ? "Pago confirmado. Revisá el estado de tu publicidad." : "Mercado Pago registró un intento. Consultá su estado en el comprobante." });
       }
-      if (pending.payment_id) {
+      if (!search.mayResume) {
+        return jsonResponse({ message: "Mercado Pago registró un pago. Revisá el estado de tu publicidad." });
+      }
+      if (pending.payment_id && search.payments.length === 0) {
         return jsonResponse({ error: "No se pudo confirmar el estado del pago registrado. Intentá nuevamente más tarde." }, 503);
       }
     } catch {
@@ -79,13 +83,13 @@ export const POST = async ({ request }) => {
     return jsonResponse({ error: "No encontramos un pago pendiente para retomar. Contactá a soporte para revisarlo." }, 409);
   }
 
-  const { data: payment, error: paymentError } = await supabaseAdmin.from("advertisement_payments").insert({
-    advertisement_id: advertisement.id,
-    user_id: auth.user.id,
-    amount: ADVERTISEMENT_MONTHLY_PRICE,
-    currency: "ARS",
-  }).select("id").single();
-  if (paymentError || !payment?.id) return jsonResponse({ error: "No se pudo iniciar el pago de publicidad." }, 500);
+  // Reservar comprobante y ciclo bajo un mismo bloqueo antes de llamar a MP.
+  const { data: reservation, error: paymentError } = await supabaseAdmin.rpc("begin_advertisement_payment", {
+    p_ad_id: advertisement.id,
+    p_user_id: auth.user.id,
+  });
+  if (paymentError || !reservation?.payment_id) return jsonResponse({ error: "No se pudo iniciar el pago. Revisá el estado de la publicidad e intentá nuevamente." }, 409);
+  const payment = { id: reservation.payment_id };
   const reference = `${ADVERTISEMENT_REFERENCE_PREFIX}${payment.id}`;
   try {
     const preference = new Preference(new MercadoPagoConfig({ accessToken }));
@@ -103,13 +107,11 @@ export const POST = async ({ request }) => {
       payer: { email: auth.user.email ?? undefined },
     }});
     if (!response?.id || !response?.init_point) throw new Error("invalid_preference");
-    // Guardar el enlace y el estado del anuncio; esta secuencia aún no es atómica.
-    const { error: preferenceSaveError } = await supabaseAdmin.from("advertisement_payments").update({ preference_id: String(response.id), init_point: String(response.init_point) })
-      .eq("id", payment.id).eq("user_id", auth.user.id).eq("status", "pending");
-    if (preferenceSaveError) throw new Error("preference_save_failed");
-    const { error: advertisementSaveError } = await supabaseAdmin.from("advertisements").update({ status: "awaiting_payment" })
-      .eq("id", advertisement.id).eq("user_id", auth.user.id).in("status", ["draft", "expired", "cancelled"]);
-    if (advertisementSaveError) throw new Error("advertisement_save_failed");
+    // Guardar el enlace sobre el comprobante reservado; el ciclo ya fue asignado.
+    const { data: savedPreference, error: preferenceSaveError } = await supabaseAdmin.from("advertisement_payments").update({ preference_id: String(response.id), init_point: String(response.init_point) })
+      .eq("id", payment.id).eq("user_id", auth.user.id).eq("status", "pending")
+      .select("id").maybeSingle();
+    if (preferenceSaveError || !savedPreference) throw new Error("preference_save_failed");
     return jsonResponse({ init_point: response.init_point, payment_record_id: payment.id });
   } catch (error) {
     // Un timeout no demuestra que Mercado Pago no haya creado la preferencia.

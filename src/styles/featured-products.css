@@ -44,10 +44,13 @@
   width: 100%;
   min-height: 230px;
   margin-top: 12px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 10px;
+  display: block;
 }
+
+/* Sólo la firma activa ocupa espacio y los controles respetan el ancho móvil. */
+.ab-advertising-slot[hidden] { display: none; }
+.ab-advertising-controls { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.ab-advertising-controls .ab-profile-action { min-height: 36px; padding: 6px 12px; }
 
 .ab-advertising-slot {
   width: 100%;
@@ -71,6 +74,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 7px 10px;
   background: var(--color-surface-alt);
@@ -82,17 +86,12 @@
   overflow-wrap: anywhere;
 }
 
-.ab-advertising-slot__footer a {
-  color: var(--color-link);
+/* Sólo ajusta la escala; el color y la elevación vienen del botón compartido. */
+.ab-advertising-slot__footer .ab-advertising-slot__catalog {
+  min-height: 36px;
+  padding: 7px 10px;
   font-size: 0.78rem;
-  font-weight: 800;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.ab-advertising-slot__footer a:hover,
-.ab-advertising-slot__footer a:focus-visible {
-  text-decoration: underline;
+  white-space: normal;
 }
 
 .ab-advertising-empty {

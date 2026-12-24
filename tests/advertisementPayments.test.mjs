@@ -47,7 +47,7 @@ test("una publicidad pendiente ofrece retomar la preferencia sólo tras consulta
   assert.ok(checkout.indexOf("getAuthenticatedUser") < checkout.indexOf('eq("user_id", auth.user.id)'));
   assert.ok(checkout.indexOf("payments/search?external_reference=") < checkout.indexOf("reused: true"));
   assert.match(checkout, /applyAdvertisementPayment\(supabaseAdmin, payment\)/);
-  assert.match(checkout, /if \(pending\.payment_id\)/);
+  assert.match(checkout, /if \(pending\.payment_id && search\.payments\.length === 0\)/);
   assert.doesNotMatch(checkout, /stale_preference/);
 });
 

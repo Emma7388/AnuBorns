@@ -327,3 +327,30 @@ No declararlos cerrados en producción hasta desplegar el código compatible, pr
 ## Mensaje para abrir el próximo chat
 
 «Leé docs/CONTINUIDAD_MP_Y_PRODUCCION.md y docs/SECURITY_CHECKLIST.md. La etapa funcional y los veinte controles de seguridad quedaron cerrados en código y activación remota. La versión funcional verificada en producción proviene de `V0.8`/`7c03326`; el estado documental local llega a `b4a392d`. El repositorio usa Node `26.x` con `.nvmrc` en `26.13.1`; la evidencia remota previa fue con Node `24.x`, por lo que antes del próximo despliegue hay que seleccionar Node `26.x` en Vercel. Preview no tiene variables y el cifrado OAuth confirmó 4 tokens cifrados con `legacy: 0`. La última verificación completa aprobó 179 pruebas, auditoría de dependencias, secretos y build Astro/Vercel. 2A/2B/2C/2D/2E siguen documentadas según su evidencia. El QR interoperable está solamente definido como propuesta: no hay implementación. Continúan pendientes el reembolso real, las variantes controladas de pago no aprobado y las revisiones responsive indicadas. El usuario controla commit, push, SQL y despliegue.»
+
+## Ensayo de concurrencia de publicidad — 24 de diciembre
+
+- En el esquema aislado, dos solicitudes simultáneas produjeron una reserva y un comprobante pendiente; la segunda esperó 2,97 segundos y recibió `advertisement_not_payable`.
+- El esquema y las funciones temporales del ensayo fueron eliminados según la confirmación SQL. No se modificó la publicidad real.
+- El ensayo secuencial de migración se ejecutó con ROLLBACK; la migración definitiva de intentos y actualización atómica no está instalada.
+- La suite local de publicidad informó 13 pruebas aprobadas y 7 casos TODO: estos últimos no deben contarse como pruebas aprobadas. Falta completar la validación de integración y coordinar migración con despliegue compatible antes de usar el nuevo flujo de pagos.
+
+### Ensayo de reembolso y revisión simultáneos
+
+- En Supabase se probaron los dos órdenes sobre datos ficticios: reembolso antes de la revisión y revisión antes del reembolso. En ambos, el anuncio terminó `cancelled` y el pago y el intento `refunded`; el esquema y las funciones temporales se eliminaron después.
+- El ensayo usa el cuerpo de la RPC propuesta y reproduce la actualización condicional administrativa en SQL; no ejecuta el panel completo ni un reembolso real.
+- El webhook se probó localmente con respuestas simuladas: reembolso transmitido a la RPC, error de RPC y firma inválida. Ejecutar manualmente desde la raíz con `node --experimental-test-module-mocks --test scripts/advertisement-webhook-simulation.mjs`. La funcionalidad de mocks es experimental en Node.
+- La migración definitiva continúa pendiente. Los siete casos TODO de la suite no se consideran pruebas aprobadas; la integración completa y el plan de migración y despliegue siguen pendientes.
+
+- Se probaron localmente las rutas reales de revisión administrativa y webhook con servicios simulados: un reembolso entre la lectura y el guardado impide la aprobación, y un reembolso posterior a la aprobación cancela el anuncio. Ejecutar con `node --experimental-test-module-mocks --test scripts/advertisement-review-webhook-simulation.mjs`. Esto complementa el ensayo concurrente en PostgreSQL, pero no sustituye una integración completa con Supabase y Mercado Pago.
+
+### Migración atómica aplicada ? 24 de diciembre
+
+- El usuario ejecutó la migración en el Supabase compartido después de informar que el build terminó correctamente. La auditoría confirmó la tabla de intentos y ambas RPC, permisos exclusivos de servidor y una publicidad aprobada con su pago asociado; no se observaron pagos sin intento asociado.
+- El código compatible sigue local: la versión anterior puede crear ciclos sin la asociación actual. Mantener pausados los pagos, revisiones y reembolsos de publicidad durante la transición. Falta la prueba integrada y coordinar el despliegue. Esta nota actualiza las referencias anteriores a la migración como pendiente.
+
+### Comprobante de prueba asociado durante la transición
+
+- Tras la migración, una prueba en la versión publicada anterior creó una publicidad pendiente con un comprobante sin asociación al ciclo. El usuario informó que no completó el pago.
+- Mediante una transacción con validaciones, el usuario asoció el único comprobante pendiente existente; la consulta posterior confirmó un comprobante, un pendiente y una asociación. No se creó otro pago.
+- La versión publicada anterior no incorpora la reserva atómica: evitar nuevos pagos, revisiones y reembolsos de publicidad hasta desplegar y comprobar el código compatible. La asociación local no confirma por sí sola el estado remoto de Mercado Pago.

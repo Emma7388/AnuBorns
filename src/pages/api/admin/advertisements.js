@@ -55,11 +55,11 @@ export const POST = async ({ request }) => {
   if (!advertisementId || !["approve", "reject"].includes(action)) return jsonResponse({ error: "Acción de revisión inválida." }, 400);
   if (action === "reject" && reason.length < 4) return jsonResponse({ error: "Indicá un motivo para el rechazo." }, 400);
   const { data: advertisement } = await supabaseAdmin.from("advertisements")
-    .select("id,user_id,image_url,status,brand_name").eq("id", advertisementId).maybeSingle();
+    .select("id,user_id,image_url,status,brand_name,current_payment_id").eq("id", advertisementId).maybeSingle();
   if (!advertisement) return jsonResponse({ error: "Publicidad no encontrada." }, 404);
   if (advertisement.status !== "pending_review") return jsonResponse({ error: "La publicidad no está pendiente de revisión." }, 409);
   const { data: approvedPayment } = await supabaseAdmin.from("advertisement_payments")
-    .select("id").eq("advertisement_id", advertisement.id).eq("status", "approved").order("approved_at", { ascending: false }).limit(1).maybeSingle();
+    .select("id").eq("id", advertisement.current_payment_id).eq("advertisement_id", advertisement.id).eq("status", "approved").maybeSingle();
   if (!approvedPayment?.id || !advertisement.image_url) return jsonResponse({ error: "Falta un pago acreditado o la imagen para revisar." }, 409);
   const now = new Date();
   const update = action === "approve"
@@ -78,9 +78,11 @@ export const POST = async ({ request }) => {
   // La aprobaciÃ³n/rechazo nunca se ejecuta si no puede iniciarse la auditorÃ­a.
   const requestedAudit = await writeAdminAudit(supabaseAdmin, auditBase);
   if (!requestedAudit.ok) return jsonResponse({ error: "No se pudo iniciar la auditorÃ­a de la revisiÃ³n." }, 500);
+  // Si un reembolso cambia el estado durante la revisión, no aprobar datos viejos.
   const { data, error } = await supabaseAdmin.from("advertisements").update(update).eq("id", advertisement.id)
-    .select("id,status,starts_at,expires_at,review_note").single();
-  if (error) {
+    .eq("status", "pending_review").eq("current_payment_id", approvedPayment.id)
+    .select("id,status,starts_at,expires_at,review_note").maybeSingle();
+  if (error || !data) {
     await writeAdminAudit(supabaseAdmin, { ...auditBase, event: "advertisement_review_failed", status: "failed" });
     return jsonResponse({ error: "No se pudo guardar la revisión." }, 500);
   }
