@@ -43,14 +43,48 @@ const render = () => {
   const rows = advertisements.filter((item) => selected === "all" || item.status === selected);
   if (!rows.length) { list.append(make("div", "ab-cart-empty", "No hay publicidades para este filtro.")); return; }
   for (const advertisement of rows) {
+    // La imagen, el resumen y las acciones comparten la misma tira que las ventas.
     const card = make("article", "ab-advertising-record");
+    const media = make("div", "ab-advertising-record__media");
+    if (advertisement.image_url) {
+      const image = document.createElement("img");
+      image.className = "ab-advertising-record__image";
+      image.src = advertisement.image_url;
+      image.alt = `Material de ${advertisement.brand_name}`;
+      image.loading = "lazy";
+      media.append(image);
+    } else {
+      media.append(make("span", "ab-advertising-record__placeholder", "Sin imagen"));
+    }
+    const content = make("div", "ab-advertising-record__content");
     const head = make("div", "ab-advertising-record__head");
-    const copy = make("div");
-    copy.append(make("h3", "", advertisement.brand_name), make("p", "ab-muted-text", readable(advertisement.status)));
-    head.append(copy, make("span", "ab-advertising-record__expiry", advertisement.expires_at ? `Vence: ${formatDateTime(advertisement.expires_at)}` : "Sin vigencia activa"));
-    card.append(head);
-    if (advertisement.image_url) { const image = document.createElement("img"); image.className = "ab-advertising-record__image"; image.src = advertisement.image_url; image.alt = `Material de ${advertisement.brand_name}`; card.append(image); }
-    if (advertisement.review_note) card.append(make("p", "ab-advertising-record__note", `Revisión: ${advertisement.review_note}`));
+    head.append(make("h3", "", advertisement.brand_name));
+    const payments = Array.isArray(advertisement.payments) ? advertisement.payments : [];
+    if (payments.length) head.append(make("span", "ab-advertising-record__price", formatCurrency(payments[0].amount, { currency: payments[0].currency || "ARS", maximumFractionDigits: 0 })));
+    const details = make("div", "ab-advertising-record__details");
+    // Separar el valor permite destacar el estado sin subrayar la etiqueta.
+    const status = make("p");
+    status.append("Estado: ", make("span", "ab-advertising-record__status", readable(advertisement.status)));
+    details.append(
+      status,
+      make("p", "", advertisement.expires_at ? `Vence: ${formatDateTime(advertisement.expires_at)}` : "Sin vigencia activa"),
+    );
+    if (advertisement.review_note) details.append(make("p", "ab-advertising-record__note", `Revisión: ${advertisement.review_note}`));
+    // Conservar visibles todos los comprobantes, incluidos los ciclos anteriores.
+    if (payments.length) {
+      const receipts = make("div", "ab-advertising-record__receipts");
+      for (const payment of payments) {
+        const receipt = make("p");
+        receipt.append(
+          `Comprobante: ${formatCurrency(payment.amount, { currency: payment.currency || "ARS", maximumFractionDigits: 0 })} · `,
+          make("span", "ab-advertising-record__status", readable(payment.status)),
+          ` · ${formatDateTime(payment.created_at)}`,
+        );
+        receipts.append(receipt);
+      }
+      details.append(receipts);
+    }
+    content.append(head, details);
     const actions = make("div", "ab-advertising-record__actions");
     if (["draft", "expired", "cancelled"].includes(advertisement.status)) { const button = make("button", "ab-cta-button ab-profile-action ab-profile-action--buy", "Pagar $5.000"); button.type = "button"; button.dataset.payAdvertisement = advertisement.id; actions.append(button); }
     if (["paid_pending_material", "rejected"].includes(advertisement.status)) { const upload = document.createElement("input"); upload.type = "file"; upload.accept = "image/jpeg,image/png,image/webp"; upload.dataset.uploadAdvertisement = advertisement.id; upload.setAttribute("aria-label", `Cargar imagen para ${advertisement.brand_name}`); actions.append(upload); }
@@ -61,10 +95,11 @@ const render = () => {
       button.dataset.payAdvertisement = advertisement.id;
       actions.append(button);
     }
-    card.append(actions);
-    const receipts = make("div", "ab-advertising-record__receipts");
-    for (const payment of advertisement.payments ?? []) receipts.append(make("span", "", `${formatCurrency(payment.amount, { currency: payment.currency || "ARS", maximumFractionDigits: 0 })} · ${readable(payment.status)} · ${formatDateTime(payment.created_at)}`));
-    if (receipts.childElementCount) card.append(receipts);
+    card.append(media, content);
+    if (actions.childElementCount) {
+      card.classList.add("ab-advertising-record--with-actions");
+      card.append(actions);
+    }
     list.append(card);
   }
 };

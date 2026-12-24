@@ -68,16 +68,40 @@ import AccountNavigation from "../components/AccountNavigation.astro";
   .ab-advertising-manager__toolbar { display: flex; justify-content: flex-end; margin-top: 14px; }
   .ab-advertising-manager__toolbar label { display: grid; gap: 4px; min-width: min(100%, 220px); color: var(--color-text-muted); font-size: .78rem; font-weight: 800; }
   .ab-advertising-manager__list { display: grid; gap: 10px; margin-top: 10px; }
-  .ab-advertising-record { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 12px; border-radius: 12px; background: var(--color-surface-alt); box-shadow: var(--card-depth-shadow); }
-  .ab-advertising-record__head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-  .ab-advertising-record__head h3, .ab-advertising-record__head p { margin: 0; }
-  .ab-advertising-record__expiry { color: var(--color-text-muted); font-size: .78rem; font-weight: 800; text-align: right; }
-  .ab-advertising-record__image { grid-row: span 2; width: 170px; height: 110px; border-radius: 8px; background: #050505; object-fit: contain; }
-  .ab-advertising-record__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .ab-advertising-record__actions input[type="file"] { max-width: 100%; font-size: .78rem; }
-  .ab-advertising-record__note { grid-column: 1 / -1; margin: 0; padding: 7px 9px; border-radius: 8px; background: var(--color-panel-tint); font-size: .83rem; }
-  .ab-advertising-record__receipts { grid-column: 1 / -1; display: grid; gap: 4px; color: var(--color-text-muted); font-size: .76rem; }
-  @media (max-width: 620px) { .ab-advertising-manager__form { grid-template-columns: 1fr; } .ab-advertising-manager__form button { width: 100%; } .ab-advertising-manager__toolbar { justify-content: stretch; } .ab-advertising-manager__toolbar label { width: 100%; } }
-  @media (max-width: 520px) { .ab-advertising-record { grid-template-columns: 1fr; } .ab-advertising-record__image { grid-row: auto; width: 100%; height: 170px; } .ab-advertising-record__expiry { text-align: left; } }
+  /* Las tarjetas se crean en JavaScript: :global permite que Astro aplique estos estilos. */
+  :global(.ab-advertising-record) { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; align-items: center; min-width: 0; padding: 12px; border: 0; border-radius: 12px; background: var(--color-surface-alt); box-shadow: var(--card-depth-shadow); }
+  :global(.ab-advertising-record--with-actions) { grid-template-columns: 120px minmax(0, 1fr) minmax(150px, 220px); }
+  :global(.ab-advertising-record__media) { display: grid; place-items: center; width: 120px; height: 110px; min-width: 0; }
+  :global(.ab-advertising-record__image) { display: block; width: 100%; height: 100%; object-fit: contain; }
+  :global(.ab-advertising-record__placeholder) { color: var(--color-text-muted); font-size: .75rem; text-align: center; }
+  :global(.ab-advertising-record__content) { min-width: 0; }
+  :global(.ab-advertising-record__head) { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; padding-bottom: 7px; border-bottom: 1px solid var(--color-border-soft); }
+  :global(.ab-advertising-record__head h3) { margin: 0; min-width: 0; font-size: 1.15rem; line-height: 1.2; overflow-wrap: anywhere; }
+  :global(.ab-advertising-record__price) { flex: 0 0 auto; font-size: 1.2rem; font-weight: 800; white-space: nowrap; }
+  :global(.ab-advertising-record__details) { display: grid; gap: 3px; padding-top: 7px; min-width: 0; font-size: .85rem; line-height: 1.35; overflow-wrap: anywhere; }
+  :global(.ab-advertising-record__details p) { margin: 0; }
+  /* Se destaca sólo el estado de la publicidad o del comprobante. */
+  :global(.ab-advertising-record__status) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  :global(.ab-advertising-record__receipts) { display: grid; gap: 3px; color: var(--color-text-muted); }
+  :global(.ab-advertising-record__actions) { display: grid; gap: 8px; min-width: 0; }
+  :global(.ab-advertising-record__actions button) { width: 100%; min-width: 0; }
+  :global(.ab-advertising-record__actions input[type="file"]) { max-width: 100%; min-width: 0; font-size: .78rem; }
+  @media (max-width: 620px) {
+    .ab-advertising-manager__form { grid-template-columns: 1fr; }
+    .ab-advertising-manager__form button { width: 100%; }
+    .ab-advertising-manager__toolbar { justify-content: stretch; }
+    .ab-advertising-manager__toolbar label { width: 100%; }
+    :global(.ab-advertising-record), :global(.ab-advertising-record--with-actions) { grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
+    :global(.ab-advertising-record__media) { width: 88px; height: 88px; align-self: start; }
+    :global(.ab-advertising-record__actions) { grid-column: 1 / -1; }
+    :global(.ab-advertising-record__head) { flex-wrap: wrap; gap: 4px 8px; }
+    :global(.ab-advertising-record__head h3) { font-size: 1rem; }
+    :global(.ab-advertising-record__price) { font-size: 1rem; }
+    :global(.ab-advertising-record__details) { font-size: .8rem; }
+  }
+  @media (max-width: 360px) {
+    :global(.ab-advertising-record), :global(.ab-advertising-record--with-actions) { grid-template-columns: 68px minmax(0, 1fr); padding: 10px; }
+    :global(.ab-advertising-record__media) { width: 68px; height: 68px; }
+  }
 </style>
 
