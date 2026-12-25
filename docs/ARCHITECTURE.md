@@ -137,6 +137,8 @@ variables `--card-depth-*` y `--card-subtle-*` centralizan las sombras aplicadas
 en catálogo, compras, ventas, perfil y carrito. Los bordes internos se reservan
 para separar datos relacionados, encabezados o campos de formulario.
 
+En modo oscuro, las tarjetas comerciales y administrativas usan el mismo negro del fondo y sombras del mismo tono mediante `--dark-card-surface`, `--dark-card-shadow` y `--dark-card-hover-shadow`. Las reglas conservan los indicadores de estado y foco.
+
 ### Responsabilidad de estilos y scripts (base V0.9)
 
 La interfaz no administrativa se organiza por responsabilidad, no por la página

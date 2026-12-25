@@ -118,7 +118,12 @@ textarea {
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0a0f1a;
+  /* Un fondo casi negro separa visualmente las superficies de las tarjetas. */
+  --color-bg: #030507;
+  /* Un mismo negro y sombreado para las tarjetas del tema oscuro. */
+  --dark-card-surface: var(--color-bg);
+  --dark-card-shadow: 0 12px 28px rgba(3, 5, 7, 0.78), 0 3px 8px rgba(3, 5, 7, 0.55);
+  --dark-card-hover-shadow: 0 16px 34px rgba(3, 5, 7, 0.88), 0 4px 10px rgba(3, 5, 7, 0.65);
   --color-surface: rgba(17, 22, 28, 0.7);
   --color-surface-solid: #11161c;
   --color-surface-alt: rgba(21, 26, 33, 0.7);
@@ -209,16 +214,17 @@ body {
 }
 
 :root[data-theme="dark"] body {
+  /* Mantener el color ambiental con menos intensidad sobre el fondo oscuro. */
   background:
-    radial-gradient(circle at top, rgba(22, 199, 132, 0.12), transparent 40%),
+    radial-gradient(circle at top, rgba(22, 199, 132, 0.04), transparent 40%),
     radial-gradient(
       circle at 20% 20%,
-      rgba(158, 207, 255, 0.14),
+      rgba(158, 207, 255, 0.04),
       transparent 45%
     ),
     radial-gradient(
       circle at 80% 10%,
-      rgba(255, 255, 255, 0.08),
+      rgba(255, 255, 255, 0.025),
       transparent 40%
     ),
     var(--color-bg);
@@ -4416,4 +4422,76 @@ main[data-ab-pathname^="/vendedor-publico/"] > .ab-dark-panel:hover {
   .ab-product-live-preview ul {
     font-size: var(--ab-mobile-body);
   }
+}
+
+
+/* Modo oscuro: unificar tarjetas comerciales sin tocar campos ni botones. */
+:root[data-theme="dark"] :is(
+  .category-card,
+  .ab-provider-product-card,
+  .ab-provider-card,
+  .ab-profile-data__card,
+  .ab-order-card,
+  .ab-service-card,
+  .ab-cart-provider-group,
+  .ab-cart-item,
+  .ab-checkout-item,
+  .ab-checkout-shipping,
+  .ab-advertising-record,
+  .ab-advertising-slot,
+  .ab-advertising-empty,
+  .ab-confirmation-card,
+  .ab-product-live-preview,
+  .ab-product-success,
+  .ab-sale-order-group
+) {
+  background: var(--dark-card-surface);
+  box-shadow: var(--dark-card-shadow);
+}
+
+/* Las listas operativas usan selectores con ID para su propio diseño. */
+:root[data-theme="dark"] :is(
+  #orders-list .ab-sale-summary-card,
+  #my-sold-products-list .ab-sale-summary-card,
+  #my-products-grid .ab-published-summary-card
+) {
+  background: var(--dark-card-surface);
+  box-shadow: var(--dark-card-shadow);
+}
+
+:root[data-theme="dark"] :is(
+  .category-card,
+  .ab-provider-product-card,
+  .ab-provider-card,
+  .ab-profile-data__card,
+  .ab-order-card,
+  .ab-service-card,
+  .ab-cart-provider-group,
+  .ab-cart-item,
+  .ab-checkout-item,
+  .ab-checkout-shipping,
+  .ab-advertising-record,
+  .ab-advertising-slot,
+  .ab-advertising-empty,
+  .ab-confirmation-card,
+  .ab-product-live-preview,
+  .ab-product-success,
+  .ab-sale-order-group,
+  #orders-list .ab-sale-summary-card,
+  #my-sold-products-list .ab-sale-summary-card,
+  #my-products-grid .ab-published-summary-card
+):hover {
+  background: var(--dark-card-surface);
+  box-shadow: var(--dark-card-hover-shadow);
+}
+
+/* El catálogo y el vendedor público tenían una excepción transparente más específica. */
+:root[data-theme="dark"] :is(.ab-card-row, .ab-profile-products-list).ab-provider-products-grid.ab-transaction-list.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail) {
+  background: var(--dark-card-surface);
+  box-shadow: var(--dark-card-shadow);
+}
+
+:root[data-theme="dark"] :is(.ab-card-row, .ab-profile-products-list).ab-provider-products-grid.ab-transaction-list.ab-catalog-products-list > .ab-provider-product-card:not(.ab-provider-product-card--detail):hover {
+  background: var(--dark-card-surface);
+  box-shadow: var(--dark-card-hover-shadow);
 }

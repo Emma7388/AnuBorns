@@ -3135,3 +3135,44 @@ main[data-ab-pathname="/admin/publicidad"] .ab-dark-panel {
 ) {
   color: #ffabab;
 }
+
+
+/* Tarjetas administrativas oscuras; se conservan bordes y colores de estado. */
+:root[data-theme="dark"] :is(
+  .ab-admin-summary__item,
+  .ab-admin-health-card,
+  .ab-admin-metric-card,
+  .ab-admin-user-card,
+  .ab-admin-operation,
+  .ab-admin-mp-seller,
+  .ab-admin-mp-payment,
+  .ab-admin-finance-order,
+  .ab-admin-users__audit-item,
+  .ab-admin-users__admin-item,
+  .ab-admin-overview__record,
+  .ab-admin-overview__metrics article,
+  .ab-admin-operations__summary article,
+  .ab-admin-mercadopago__summary article
+) {
+  background: var(--dark-card-surface);
+}
+
+/* El foco y la selección administrativa mantienen sus indicadores propios. */
+:root[data-theme="dark"] :is(
+  .ab-admin-summary__item,
+  .ab-admin-health-card,
+  .ab-admin-metric-card,
+  .ab-admin-user-card,
+  .ab-admin-operation,
+  .ab-admin-mp-seller,
+  .ab-admin-mp-payment,
+  .ab-admin-finance-order,
+  .ab-admin-users__audit-item,
+  .ab-admin-users__admin-item,
+  .ab-admin-overview__record,
+  .ab-admin-overview__metrics article,
+  .ab-admin-operations__summary article,
+  .ab-admin-mercadopago__summary article
+):not(:focus-visible):not(.is-selected) {
+  box-shadow: var(--dark-card-shadow);
+}
