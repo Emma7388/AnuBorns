@@ -3,7 +3,6 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { getSupabaseAdmin } from "../../lib/supabaseServer.js";
 import { createInitialSaleDispatches } from "../../lib/saleDispatches.js";
 import {
-  PRODUCT_LOCKING_ORDER_STATUSES,
   getInternalPaymentStatusFromMercadoPago,
   mergeMercadoPagoPaymentDetail,
 } from "../../lib/paymentStatus.js";
@@ -131,37 +130,6 @@ const getSellerAccessTokenForOrder = async (supabaseAdmin, orderId) => {
   return decryptMercadoPagoToken(account?.access_token);
 };
 
-/* Pre-chequeo legible; el trigger de reservas sigue siendo la autoridad final. */
-const findProductReservationConflicts = async (supabaseAdmin, orderId) => {
-  const { data: orderItems, error: itemsError } = await supabaseAdmin
-    .from("order_items")
-    .select("product_id")
-    .eq("order_id", orderId);
-
-  if (itemsError) {
-    return { ok: false, error: itemsError.message };
-  }
-
-  const productIds = [
-    ...new Set((orderItems ?? []).map((item) => String(item?.product_id ?? "").trim()).filter(Boolean)),
-  ];
-  if (productIds.length === 0) {
-    return { ok: true, conflicts: [] };
-  }
-
-  const { data: lockedRows, error: lockedError } = await supabaseAdmin
-    .from("order_items")
-    .select("product_id, order_id, orders!inner(status)")
-    .in("product_id", productIds)
-    .in("orders.status", [...PRODUCT_LOCKING_ORDER_STATUSES])
-    .neq("order_id", orderId);
-
-  if (lockedError) {
-    return { ok: false, error: lockedError.message };
-  }
-
-  return { ok: true, conflicts: lockedRows ?? [] };
-};
 
 /* Parsea el header x-signature en { ts, v1 }. */
 const parseSignatureHeader = (header) => {

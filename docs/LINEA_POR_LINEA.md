@@ -30,7 +30,6 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 - `src/components/Header.astro`: barra superior con estado invitado/autenticado, carrito, avatar y modal de logout.
 - `src/components/Footer.astro`: pie global con navegación inferior mobile y CTA volver.
 - `src/components/AdminNavigation.astro`: stack compartido de navegación administrativa; elimina botoneras repetidas, identifica la sección actual y cambia de lateral a horizontal/compacto según viewport.
-- `src/components/CategoryGrid.astro`: grilla de categorías de productos con links dinámicos.
 
 ## Datos y utilidades
 

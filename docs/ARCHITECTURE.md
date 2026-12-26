@@ -46,8 +46,7 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 - `src/components/Header.astro`: sesión, carrito, avatar y cierre de sesión.
 - `src/components/AdminNavigation.astro`: navegación única de las cinco superficies administrativas; lateral y fija en escritorio, horizontal en tablet y compacta en móvil. Marca la sección actual, fuerza recarga segura y desaparece ante acceso restringido.
 - `src/components/Footer.astro`: pie de página y navegación móvil.
-- `src/components/ActionSwitch.astro`: acceso a productos en los flujos de compra y venta.
-- `src/components/CategoryGrid.astro`: grilla dinámica de categorías de producto.
+- `src/components/ActionSwitch.astro`: acceso a productos en los flujos de compra y venta; genera dinámicamente las variantes visuales de las categorías.
 - `src/scripts/theme.js`: selector persistente de temas `light` y `dark`.
 - `src/components/DeferredListControls.astro`: controles de carga diferida y fechas; evita búsquedas sin fechas y permite ocultar encabezados repetidos.
 - `src/components/ConfirmationModal.astro`: estructura común de confirmación en carrito, checkout y ventas, conservando los identificadores de eventos.

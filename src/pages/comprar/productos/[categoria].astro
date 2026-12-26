@@ -117,13 +117,6 @@ const shortId = (value) => {
   const raw = String(value ?? "").replace(/-/g, "");
   return raw ? raw.slice(0, 6).toUpperCase() : "N/A";
 };
-const resolveCategoryName = (product) => {
-  if (product?.category_name) return String(product.category_name);
-  if (Array.isArray(product?.categories) && product.categories[0]?.name) {
-    return product.categories[0].name;
-  }
-  return product?.categories?.name || currentCategoryName || "Sin categoría";
-};
 ---
 
 <MainLayout title={`Comprar ${currentCategoryName || categoria}`} backHref="/comprar">

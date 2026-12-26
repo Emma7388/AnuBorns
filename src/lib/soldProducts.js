@@ -1,8 +1,4 @@
-/* Identifica publicaciones bloqueadas por órdenes confirmadas para retirarlas del catálogo. */
-import { PRODUCT_CONFIRMED_LOCKING_ORDER_STATUSES } from "./paymentStatus.js";
-
-const SOLD_ORDER_STATUSES = [...PRODUCT_CONFIRMED_LOCKING_ORDER_STATUSES];
-
+/* Identifica publicaciones sin stock o no vigentes para retirarlas del catálogo. */
 const normalizeProductIds = (productIds = []) =>
   [...new Set(
     (Array.isArray(productIds) ? productIds : [])

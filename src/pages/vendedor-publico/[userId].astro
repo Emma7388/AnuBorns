@@ -88,10 +88,6 @@ const formatDelivery = (value) => {
 const serializeDelivery = (value) =>
   Array.isArray(value) ? value.map((item) => String(item ?? "").trim().toLowerCase()).filter(Boolean).join(",") : "";
 const getProductHref = (product) => getPublicProductHref(product?.id);
-const shortId = (value) => {
-  const raw = String(value ?? "").replace(/-/g, "");
-  return raw ? raw.slice(0, 6).toUpperCase() : "N/A";
-};
 const categoryCatalogBySlug = new Map(categoryCatalog.map((category, index) => [
   category.slug,
   { ...category, order: index },

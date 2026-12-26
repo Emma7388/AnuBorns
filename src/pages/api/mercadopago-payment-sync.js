@@ -3,7 +3,6 @@ import { jsonResponse } from "../../lib/apiResponse.js";
 import { getUniqueStringIds } from "../../lib/orderInput.js";
 import { createInitialSaleDispatches } from "../../lib/saleDispatches.js";
 import {
-  PRODUCT_LOCKING_ORDER_STATUSES,
   getInternalPaymentStatusFromMercadoPago,
   mergeMercadoPagoPaymentDetail,
 } from "../../lib/paymentStatus.js";
@@ -64,29 +63,6 @@ const ensureApprovedOrderDispatches = async (supabaseAdmin, orderId) => {
   return dispatchResult.ok;
 };
 
-const findProductReservationConflicts = async (supabaseAdmin, orderId) => {
-  const { data: orderItems, error: itemsError } = await supabaseAdmin
-    .from("order_items")
-    .select("product_id")
-    .eq("order_id", orderId);
-
-  if (itemsError) return { ok: false, error: itemsError.message };
-
-  const productIds = [
-    ...new Set((orderItems ?? []).map((item) => String(item?.product_id ?? "").trim()).filter(Boolean)),
-  ];
-  if (productIds.length === 0) return { ok: true, conflicts: [] };
-
-  const { data: lockedRows, error: lockedError } = await supabaseAdmin
-    .from("order_items")
-    .select("product_id, order_id, orders!inner(status)")
-    .in("product_id", productIds)
-    .in("orders.status", [...PRODUCT_LOCKING_ORDER_STATUSES])
-    .neq("order_id", orderId);
-
-  if (lockedError) return { ok: false, error: lockedError.message };
-  return { ok: true, conflicts: lockedRows ?? [] };
-};
 
 const getPaymentIdFromPayload = (payload = {}) => {
   const paymentId = String(payload?.payment_id ?? payload?.collection_id ?? payload?.paymentId ?? "").trim();

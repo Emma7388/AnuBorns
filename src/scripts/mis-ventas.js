@@ -2,7 +2,7 @@ import { getNextFulfillmentAction } from "../lib/salePendingAction.js";
 import { getPaymentStatusLabel, getReadablePaymentDetail, isSaleDispatchable, normalizePaymentStatus } from "../lib/paymentStatus.js";
 /* Mis ventas: render de productos publicados por el usuario. */
 import { supabase } from "../lib/supabaseClient";
-import { fetchSalesSummary, invalidateSalesSummaryCache } from "../lib/salesSummaryClient";
+import { invalidateSalesSummaryCache } from "../lib/salesSummaryClient";
 import { fetchSalesList } from "../lib/salesListClient";
 import { purchaseDetailStyles } from "../lib/purchaseDetailStyles.js";
 import { formatProductLocation } from "../lib/productLocation.js";
@@ -1062,14 +1062,6 @@ const closeDeleteModal = () => {
   deleteModal.setAttribute("aria-hidden", "true");
 };
 
-/* Trae el resumen de productos vendidos desde backend autenticado. */
-const fetchSoldProductsSummary = async () => {
-  const { data: sessionData } = await supabase.auth.getSession();
-  const token = sessionData?.session?.access_token;
-  if (!token) return { items: [], error: "" };
-
-  return fetchSalesSummary(token, { force: true });
-};
 
 const ensureCurrentUser = async () => {
   const { data: sessionData } = await supabase.auth.getSession();

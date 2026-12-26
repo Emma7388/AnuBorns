@@ -342,14 +342,6 @@ const ensureSession = async () => {
   return null;
 };
 
-/* Resuelve un nombre visible para el vendedor. */
-const resolveSellerName = (session) => {
-  const firstName = String(session?.profile?.first_name ?? "").trim();
-  if (firstName) return firstName;
-  const email = String(session?.user?.email ?? "").trim();
-  if (!email) return null;
-  return email.split("@")[0] || email;
-};
 
 /* Parsea el precio a número válido. */
 const parsePrice = (value) => {

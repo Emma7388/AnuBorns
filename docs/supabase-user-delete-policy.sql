@@ -4,7 +4,8 @@
 -- pagos, reclamos y auditoria. Por eso public.orders.user_id debe bloquear
 -- el borrado fisico del usuario cuando ya tiene actividad comercial.
 --
--- Ejecutar en Supabase SQL editor para diagnosticar. No borra datos.
+-- Las primeras consultas son de diagnóstico; el paso 3 modifica una clave foránea.
+-- Revisar el estado y planificar la migración antes de ejecutar el script completo.
 
 -- 1) Ver todas las foreign keys que apuntan a auth.users y su accion al borrar.
 select

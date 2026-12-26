@@ -697,11 +697,6 @@ html.ab-profile-enter main {
     0 10px 20px rgba(24, 76, 93, 0.22);
 }
 
-.ab-provider-products-toolbar__clear,
-.ab-provider-products-toolbar__copy,
-.ab-provider-products-toolbar__cart,
-.ab-provider-products-pagination__button,
-.ab-provider-products-empty__reset,
 .ab-location-filter__toggle,
 .ab-location-filter__option {
   min-width: 0;
@@ -725,11 +720,6 @@ html.ab-profile-enter main {
     border-color 0.2s ease;
 }
 
-.ab-provider-products-toolbar__clear:hover,
-.ab-provider-products-toolbar__copy:hover,
-.ab-provider-products-toolbar__cart:hover,
-.ab-provider-products-pagination__button:hover,
-.ab-provider-products-empty__reset:hover,
 .ab-location-filter__toggle:hover,
 .ab-location-filter__option:hover,
 .ab-location-filter__option:focus-visible {
@@ -740,11 +730,6 @@ html.ab-profile-enter main {
   transform: translateY(-1px);
 }
 
-.ab-provider-products-toolbar__clear:focus-visible,
-.ab-provider-products-toolbar__copy:focus-visible,
-.ab-provider-products-toolbar__cart:focus-visible,
-.ab-provider-products-pagination__button:focus-visible,
-.ab-provider-products-empty__reset:focus-visible,
 .ab-location-filter__toggle:focus-visible,
 .ab-location-filter__option:focus-visible {
   outline: none;
@@ -796,20 +781,6 @@ html.ab-profile-enter main {
   border-color: var(--button-elevated-border);
   background: var(--action-success);
   box-shadow: var(--button-elevated-shadow);
-}
-
-.ab-provider-products-pagination__button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-.ab-provider-products-pagination__button:disabled:hover {
-  border-color: var(--glass-green-border);
-  background: var(--glass-green-bg);
-  box-shadow: none;
-  transform: none;
 }
 
 .ab-orders-modal {
@@ -989,7 +960,6 @@ html.ab-profile-enter main {
 
 @media (max-width: 1024px) {
   .ab-orders-panel,
-  .ab-services-panel,
   .ab-profile-data {
     margin-left: auto;
     margin-right: auto;
@@ -1018,10 +988,6 @@ html.ab-profile-enter main {
 }
 
 @media (max-width: 560px) {
-  .ab-service-card__details li {
-    display: grid;
-    gap: 1px;
-  }
 
   .ab-profile-data__row {
     align-items: flex-start;
