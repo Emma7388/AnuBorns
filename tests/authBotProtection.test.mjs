@@ -44,6 +44,10 @@ test("los scripts propios que se renderizan en línea se procesan para CSP", asy
 
   for (const file of files) {
     const source = await read(file);
-    assert.doesNotMatch(source, /<script\s+is:inline(?:\s|>)/, `${file} omite el hash CSP de Astro`);
+    // El único script no procesado es un archivo externo propio, permitido por 'self'.
+    const checked = file === "src/layouts/BaseLayout.astro"
+      ? source.replace('<script is:inline src="/theme-init.js"></script>', "")
+      : source;
+    assert.doesNotMatch(checked, /<script\b[^>]*\bis:inline\b/, `${file} omite el hash CSP de Astro`);
   }
 });

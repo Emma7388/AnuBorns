@@ -82,7 +82,7 @@ Actualizado al 29 de octubre de 2026 para la rama `V0.8`.
 ## Scripts de cliente
 
 - `src/scripts/header-auth.js`: controla sesión en header, sincroniza carrito al login, maneja logout con modal, escucha cambios cross-tab y coalesce eventos Astro/Auth para evitar requests repetidos.
-- `src/scripts/theme.js`: persiste y alterna los temas `light` y `dark`.
+- `public/theme-init.js`: aplica el tema guardado antes de cargar los estilos; `src/scripts/theme.js` persiste y alterna los temas `light` y `dark`.
 - `src/scripts/login.js`: login por email/password con timeout, auditoría y redirect seguro por `returnTo`.
 - `src/scripts/register.js`: registro, validaciones, subida opcional de avatar y flujo de confirmación por email.
 - `src/scripts/auth-callback.js`: intercambio de `code` por sesión en Supabase y redirección segura post-verificación.
