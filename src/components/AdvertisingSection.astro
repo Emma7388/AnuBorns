@@ -1,6 +1,7 @@
 ---
 // Panel reutilizable de firmas comerciales, visible al desplegar las categorías de Compra.
 import TitleBadge from "./TitleBadge.astro";
+import { isArchiveColumnUnavailable } from "../lib/advertisementArchive.js";
 import { getSupabaseAdmin } from "../lib/supabaseServer.js";
 import { getPublicProviderHref } from "../lib/publicProviderRoute.js";
 
@@ -16,12 +17,15 @@ if (supabaseAdmin) {
     const rows = [];
     const pageSize = 100;
     const nowIso = new Date().toISOString();
+    let archiveAvailable = true;
+    const fetchPage = (offset, withArchive) => {
+      let query = supabaseAdmin.from("advertisements").select("id,user_id,brand_name,image_url,link_to_catalog,expires_at").eq("status", "approved");
+      if (withArchive) query = query.is("archived_at", null);
+      return query.gt("expires_at", nowIso).order("expires_at", { ascending: true }).order("id", { ascending: true }).range(offset, offset + pageSize - 1);
+    };
     for (let offset = 0; ; offset += pageSize) {
-      const { data, error } = await supabaseAdmin.from("advertisements")
-        .select("id,user_id,brand_name,image_url,link_to_catalog,expires_at")
-        .eq("status", "approved").gt("expires_at", nowIso)
-        .order("expires_at", { ascending: true }).order("id", { ascending: true })
-        .range(offset, offset + pageSize - 1);
+      let { data, error } = await fetchPage(offset, archiveAvailable);
+      if (isArchiveColumnUnavailable(error)) { archiveAvailable = false; ({ data, error } = await fetchPage(offset, false)); }
       if (error || !Array.isArray(data)) throw error || new Error("advertisement_query_failed");
       rows.push(...data);
       if (data.length < pageSize) break;

@@ -24,10 +24,11 @@ const db = {
       select() { return query; },
       update(value) { operation = 'update'; changes = value; return query; },
       eq(key, value) { filters.push([key, value]); return query; },
+      is(key, value) { filters.push([key, value]); return query; },
       async maybeSingle() {
         if (operation === 'update' && beforeAdminUpdate) { const callback = beforeAdminUpdate; beforeAdminUpdate = null; await callback(); }
         const row = table === 'advertisements' ? state.ad : table === 'advertisement_payments' ? state.payment : null;
-        if (!row || !filters.every(([key, value]) => row[key] === value)) return { data: null, error: null };
+        if (!row || !filters.every(([key, value]) => value === null ? row[key] == null : row[key] === value)) return { data: null, error: null };
         if (operation === 'update') Object.assign(row, changes);
         return { data: { ...row }, error: null };
       },
@@ -67,4 +68,11 @@ test('reembolso posterior a la aprobación cancela la publicidad', async () => {
  assert.equal(review.status, 200); assert.equal(state.ad.status, 'approved');
  const refund = await webhook.POST({ request: webhookRequest() });
  assert.equal(refund.status, 200); assert.equal(state.ad.status, 'cancelled'); assert.equal(state.payment.status, 'refunded');
+});
+
+test('un retiro durante la revisión impide volver a publicar', async () => {
+ reset();
+ beforeAdminUpdate = async () => { state.ad.archived_at = '2026-12-01T00:00:00Z'; };
+ const review = await admin.POST({ request: adminRequest() });
+ assert.equal(review.status, 500); assert.equal(state.ad.status, 'pending_review');
 });

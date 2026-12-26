@@ -41,6 +41,7 @@ import AccountNavigation from "../components/AccountNavigation.astro";
             <option value="approved">Activa</option>
             <option value="rejected">Requiere corrección</option>
             <option value="expired">Vencida</option>
+            <option value="archived">Retiradas</option>
           </select>
         </label>
       </div>
@@ -49,6 +50,17 @@ import AccountNavigation from "../components/AccountNavigation.astro";
       <div id="advertisement-list" class="ab-advertising-manager__list"></div>
     </section>
   </div>
+  <!-- Retirar conserva comprobantes y no cancela un pago externo. -->
+  <dialog class="ab-advertising-archive-dialog" data-advertisement-archive-dialog aria-labelledby="ad-archive-title">
+    <form method="dialog">
+      <h2 id="ad-archive-title">Eliminar publicidad</h2>
+      <p data-advertisement-archive-description></p>
+      <div class="ab-advertising-archive-actions">
+        <button value="cancel" class="ab-cta-button ab-profile-action ab-profile-action--edit">Volver</button>
+        <button value="confirm" class="ab-cta-button ab-profile-action ab-profile-action--buy">Eliminar publicidad</button>
+      </div>
+    </form>
+  </dialog>
   <noscript>
     <p class="ab-muted-text">Para administrar publicidad, <a href="/login?returnTo=%2Fpublicidad">iniciá sesión</a>.</p>
   </noscript>
@@ -59,6 +71,10 @@ import AccountNavigation from "../components/AccountNavigation.astro";
 </script>
 
 <style>
+  .ab-advertising-archive-dialog { width: min(480px, calc(100% - 24px)); margin: auto; padding: 20px; border: 0; border-radius: 12px; color: var(--color-text); background: var(--color-surface-solid); }
+  .ab-advertising-archive-dialog::backdrop { background: var(--color-modal-backdrop); }
+  .ab-advertising-archive-dialog p { margin-block: 12px; line-height: 1.5; }
+  .ab-advertising-archive-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .ab-advertising-manager { width: 100%; min-width: 0; }
   .ab-advertising-manager__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
   .ab-advertising-manager__form label:first-child { display: grid; gap: 5px; min-width: 0; font-weight: 700; }

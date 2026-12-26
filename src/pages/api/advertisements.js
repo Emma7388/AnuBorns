@@ -1,5 +1,6 @@
 /* API privada: crea y lista las publicidades del usuario autenticado. */
 import { jsonResponse } from "../../lib/apiResponse.js";
+import { isArchiveColumnUnavailable } from "../../lib/advertisementArchive.js";
 import { sanitizeAdvertisementInput } from "../../lib/advertisementInput.js";
 import { readJsonBody } from "../../lib/serverRequest.js";
 import { checkRateLimit } from "../../lib/serverRateLimit.js";
@@ -7,12 +8,15 @@ import { getAuthenticatedUser } from "../../lib/serverAuth.js";
 import { getSupabaseAdmin } from "../../lib/supabaseServer.js";
 
 const ownAdvertisements = async (supabaseAdmin, userId) => {
-  const { data: advertisements, error } = await supabaseAdmin.from("advertisements")
-    .select("id,brand_name,image_url,link_to_catalog,status,starts_at,expires_at,review_note,created_at,updated_at")
+  const fields = "id,brand_name,image_url,link_to_catalog,status,starts_at,expires_at,review_note,created_at,updated_at";
+  const fetchAds = (withArchive) => supabaseAdmin.from("advertisements").select(withArchive ? fields + ",archived_at" : fields)
     .eq("user_id", userId).order("created_at", { ascending: false }).limit(100);
+  let archiveAvailable = true;
+  let { data: advertisements, error } = await fetchAds(true);
+  if (isArchiveColumnUnavailable(error)) { archiveAvailable = false; ({ data: advertisements, error } = await fetchAds(false)); }
   if (error) return { error };
   const ids = (advertisements ?? []).map((item) => item.id);
-  if (ids.length === 0) return { advertisements: [] };
+  if (ids.length === 0) return { advertisements: [], archiveAvailable };
   const { data: payments, error: paymentsError } = await supabaseAdmin.from("advertisement_payments")
     .select("id,advertisement_id,amount,currency,status,payment_status,payment_id,approved_at,created_at")
     .eq("user_id", userId).in("advertisement_id", ids).order("created_at", { ascending: false }).limit(300);
@@ -24,7 +28,7 @@ const ownAdvertisements = async (supabaseAdmin, userId) => {
     paymentsByAdvertisement.set(payment.advertisement_id, rows);
   }
   const now = Date.now();
-  return { advertisements: (advertisements ?? []).map((item) => ({
+  return { archiveAvailable, advertisements: (advertisements ?? []).map((item) => ({
     ...item,
     // El vencimiento no depende de que el usuario vuelva a abrir la página.
     status: item.status === "approved" && Date.parse(item.expires_at ?? "") <= now ? "expired" : item.status,

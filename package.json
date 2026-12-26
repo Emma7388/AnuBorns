@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@astrojs/prism": "^4.1.1",
-    "@astrojs/vercel": "^11.0.16",
+    "@astrojs/vercel": "^12.0.2",
     "@supabase/supabase-js": "^2.118.0",
     "@vercel/analytics": "^2.0.1",
     "astro": "^7.4.2",

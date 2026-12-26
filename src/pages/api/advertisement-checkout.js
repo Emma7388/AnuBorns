@@ -1,6 +1,7 @@
 /* Crea el cobro directo de $5.000 para una publicidad; no usa OAuth del vendedor. */
 import { MercadoPagoConfig, Preference } from "mercadopago";
 import { jsonResponse } from "../../lib/apiResponse.js";
+import { isArchiveColumnUnavailable } from "../../lib/advertisementArchive.js";
 import { ADVERTISEMENT_MONTHLY_PRICE, ADVERTISEMENT_REFERENCE_PREFIX, applyAdvertisementPayment } from "../../lib/advertisementPayments.js";
 import { classifyAdvertisementPayments } from "../../lib/advertisementPaymentSearch.js";
 import { readJsonBody } from "../../lib/serverRequest.js";
@@ -29,9 +30,15 @@ export const POST = async ({ request }) => {
   const body = await readJsonBody(request, { maxBytes: 5_000 });
   if (!body.ok) return jsonResponse({ error: body.error }, body.status);
   const advertisementId = String(body.data?.advertisement_id ?? "").trim();
-  const { data: advertisement } = await supabaseAdmin.from("advertisements")
-    .select("id,brand_name,status,expires_at").eq("id", advertisementId).eq("user_id", auth.user.id).maybeSingle();
+  const fetchAd = (withArchive) => supabaseAdmin.from("advertisements")
+    .select(withArchive ? "id,brand_name,status,expires_at,archived_at" : "id,brand_name,status,expires_at")
+    .eq("id", advertisementId).eq("user_id", auth.user.id).maybeSingle();
+  let archiveAvailable = true;
+  let { data: advertisement, error: adError } = await fetchAd(true);
+  if (isArchiveColumnUnavailable(adError)) { archiveAvailable = false; ({ data: advertisement, error: adError } = await fetchAd(false)); }
+  if (adError) return jsonResponse({ error: "No se pudo consultar la publicidad." }, 503);
   if (!advertisement) return jsonResponse({ error: "Publicidad no encontrada." }, 404);
+  if (advertisement.archived_at) return jsonResponse({ error: "La publicidad fue retirada." }, 409);
   let advertisementStatus = advertisement.status;
   if (advertisementStatus === "approved" && Date.parse(advertisement.expires_at ?? "") <= Date.now()) {
     // No vencer una publicidad cuyo ciclo cambió desde la lectura anterior.
@@ -76,6 +83,11 @@ export const POST = async ({ request }) => {
     } catch {
       return jsonResponse({ error: "No pudimos verificar el pago en Mercado Pago. Intentá nuevamente más tarde." }, 503);
     }
+    // Una solicitud de retiro puede haber ocurrido durante la consulta a MP.
+    if (archiveAvailable) {
+      const { data: stillActive, error: activeError } = await supabaseAdmin.from("advertisements").select("id").eq("id", advertisement.id).eq("user_id", auth.user.id).is("archived_at", null).maybeSingle();
+      if (activeError || !stillActive) return jsonResponse({ error: "La publicidad fue retirada o no pudo verificarse." }, 409);
+    }
     if (!pending.init_point) return jsonResponse({ error: "El enlace de pago no está disponible. Contactá a soporte para revisarlo." }, 409);
     return jsonResponse({ init_point: pending.init_point, payment_record_id: pending.id, reused: true });
   }
@@ -112,6 +124,11 @@ export const POST = async ({ request }) => {
       .eq("id", payment.id).eq("user_id", auth.user.id).eq("status", "pending")
       .select("id").maybeSingle();
     if (preferenceSaveError || !savedPreference) throw new Error("preference_save_failed");
+    // No entregar un enlace nuevo si la publicidad se retiró durante la creación.
+    if (archiveAvailable) {
+      const { data: stillActive, error: activeError } = await supabaseAdmin.from("advertisements").select("id").eq("id", advertisement.id).eq("user_id", auth.user.id).is("archived_at", null).maybeSingle();
+      if (activeError || !stillActive) return jsonResponse({ error: "La publicidad fue retirada o no pudo verificarse." }, 409);
+    }
     return jsonResponse({ init_point: response.init_point, payment_record_id: payment.id });
   } catch (error) {
     // Un timeout no demuestra que Mercado Pago no haya creado la preferencia.

@@ -26,14 +26,15 @@ const render = () => {
     const card = node("article", "ab-admin-operation");
     const head = node("div", "ab-admin-operation__head");
     const title = node("div"); title.append(node("p", "ab-admin-dashboard__eyebrow", `Publicidad ${shortId(ad.id)}`), node("h4", "", ad.brand_name));
-    head.append(title, node("span", `ab-admin-overview__status ${ad.status === "approved" ? "is-ok" : ad.status === "pending_review" ? "is-warning" : ""}`, readable(ad.status))); card.append(head);
+    head.append(title, node("span", `ab-admin-overview__status ${ad.status === "approved" ? "is-ok" : ad.status === "pending_review" ? "is-warning" : ""}`, ad.archived_at ? "Retirada" : readable(ad.status))); card.append(head);
     if (ad.image_url) { const image = document.createElement("img"); image.className = "ab-admin-advertising__image"; image.src = ad.image_url; image.alt = `Imagen enviada por ${ad.brand_name}`; card.append(image); }
     const facts = node("div", "ab-admin-operation__facts");
     const latest = ad.payments?.[0];
     for (const [label, value] of [["Usuario", shortId(ad.user_id)], ["Pago", latest ? `${formatCurrency(latest.amount, { currency: latest.currency || "ARS", maximumFractionDigits: 0 })} · ${readable(latest.status)}` : "Sin comprobante"], ["Creada", formatDateTime(ad.created_at)], ["Vence", ad.expires_at ? formatDateTime(ad.expires_at) : "Sin vigencia"]]) { const fact = node("span"); fact.append(node("small", "", label), node("strong", "", value)); facts.append(fact); }
     card.append(facts);
     if (ad.review_note) card.append(node("p", "ab-admin-overview__notice is-info", `Motivo registrado: ${ad.review_note}`));
-    if (ad.status === "pending_review") { const controls = node("div", "ab-admin-advertising__review"); const reason = document.createElement("textarea"); reason.placeholder = "Motivo opcional al aprobar, obligatorio si rechazás."; reason.maxLength = 300; reason.dataset.reviewReason = ad.id; const approve = node("button", "ab-admin-primary-button", "Aprobar 30 días"); approve.type = "button"; approve.dataset.reviewAction = "approve"; approve.dataset.advertisementId = ad.id; const reject = node("button", "ab-secondary-button", "Rechazar"); reject.type = "button"; reject.dataset.reviewAction = "reject"; reject.dataset.advertisementId = ad.id; controls.append(reason, approve, reject); card.append(controls); }
+    if (ad.archived_at) card.append(node("p", "ab-admin-overview__notice is-info", "Retirada por su titular. Si tiene un pago acreditado, revisá el comprobante antes de resolverlo."));
+    if (!ad.archived_at && ad.status === "pending_review") { const controls = node("div", "ab-admin-advertising__review"); const reason = document.createElement("textarea"); reason.placeholder = "Motivo opcional al aprobar, obligatorio si rechazás."; reason.maxLength = 300; reason.dataset.reviewReason = ad.id; const approve = node("button", "ab-admin-primary-button", "Aprobar 30 días"); approve.type = "button"; approve.dataset.reviewAction = "approve"; approve.dataset.advertisementId = ad.id; const reject = node("button", "ab-secondary-button", "Rechazar"); reject.type = "button"; reject.dataset.reviewAction = "reject"; reject.dataset.advertisementId = ad.id; controls.append(reason, approve, reject); card.append(controls); }
     list.append(card);
   }
 };

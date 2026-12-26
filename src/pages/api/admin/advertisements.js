@@ -1,5 +1,6 @@
 /* Administración de publicidad: listado y revisión explícita, siempre auditada. */
 import { jsonResponse } from "../../../lib/apiResponse.js";
+import { isArchiveColumnUnavailable } from "../../../lib/advertisementArchive.js";
 import { writeAdminAudit } from "../../../lib/adminAudit.js";
 import { requireAdmin } from "../../../lib/adminAuth.js";
 import { readJsonBody } from "../../../lib/serverRequest.js";
@@ -16,9 +17,10 @@ export const GET = async ({ request }) => {
   if (!supabaseAdmin) return jsonResponse({ error: "Servicio no disponible." }, 503);
   const admin = await requireAdmin(supabaseAdmin, request);
   if (!admin.ok) return jsonResponse({ error: admin.error }, admin.status);
-  const { data: advertisements, error } = await supabaseAdmin.from("advertisements")
-    .select("id,user_id,brand_name,image_url,link_to_catalog,status,starts_at,expires_at,review_note,created_at,updated_at")
-    .order("created_at", { ascending: false }).limit(200);
+  const fields = "id,user_id,brand_name,image_url,link_to_catalog,status,starts_at,expires_at,review_note,created_at,updated_at";
+  const fetchAds = (withArchive) => supabaseAdmin.from("advertisements").select(withArchive ? fields + ",archived_at" : fields).order("created_at", { ascending: false }).limit(200);
+  let { data: advertisements, error } = await fetchAds(true);
+  if (isArchiveColumnUnavailable(error)) ({ data: advertisements, error } = await fetchAds(false));
   if (error) return jsonResponse({ error: "No se pudieron cargar las publicidades." }, 500);
   const ids = (advertisements ?? []).map((item) => item.id);
   const { data: payments, error: paymentsError } = ids.length
@@ -54,9 +56,15 @@ export const POST = async ({ request }) => {
   const reason = cleanReason(body.data?.reason);
   if (!advertisementId || !["approve", "reject"].includes(action)) return jsonResponse({ error: "Acción de revisión inválida." }, 400);
   if (action === "reject" && reason.length < 4) return jsonResponse({ error: "Indicá un motivo para el rechazo." }, 400);
-  const { data: advertisement } = await supabaseAdmin.from("advertisements")
-    .select("id,user_id,image_url,status,brand_name,current_payment_id").eq("id", advertisementId).maybeSingle();
+  const fetchAd = (withArchive) => supabaseAdmin.from("advertisements")
+    .select(withArchive ? "id,user_id,image_url,status,brand_name,current_payment_id,archived_at" : "id,user_id,image_url,status,brand_name,current_payment_id")
+    .eq("id", advertisementId).maybeSingle();
+  let archiveAvailable = true;
+  let { data: advertisement, error: adError } = await fetchAd(true);
+  if (isArchiveColumnUnavailable(adError)) { archiveAvailable = false; ({ data: advertisement, error: adError } = await fetchAd(false)); }
+  if (adError) return jsonResponse({ error: "No se pudo consultar la publicidad." }, 503);
   if (!advertisement) return jsonResponse({ error: "Publicidad no encontrada." }, 404);
+  if (advertisement.archived_at) return jsonResponse({ error: "La publicidad fue retirada por su titular." }, 409);
   if (advertisement.status !== "pending_review") return jsonResponse({ error: "La publicidad no está pendiente de revisión." }, 409);
   const { data: approvedPayment } = await supabaseAdmin.from("advertisement_payments")
     .select("id").eq("id", advertisement.current_payment_id).eq("advertisement_id", advertisement.id).eq("status", "approved").maybeSingle();
@@ -79,9 +87,10 @@ export const POST = async ({ request }) => {
   const requestedAudit = await writeAdminAudit(supabaseAdmin, auditBase);
   if (!requestedAudit.ok) return jsonResponse({ error: "No se pudo iniciar la auditorÃ­a de la revisiÃ³n." }, 500);
   // Si un reembolso cambia el estado durante la revisión, no aprobar datos viejos.
-  const { data, error } = await supabaseAdmin.from("advertisements").update(update).eq("id", advertisement.id)
-    .eq("status", "pending_review").eq("current_payment_id", approvedPayment.id)
-    .select("id,status,starts_at,expires_at,review_note").maybeSingle();
+  let updateQuery = supabaseAdmin.from("advertisements").update(update).eq("id", advertisement.id)
+    .eq("status", "pending_review").eq("current_payment_id", approvedPayment.id);
+  if (archiveAvailable) updateQuery = updateQuery.is("archived_at", null);
+  const { data, error } = await updateQuery.select("id,status,starts_at,expires_at,review_note").maybeSingle();
   if (error || !data) {
     await writeAdminAudit(supabaseAdmin, { ...auditBase, event: "advertisement_review_failed", status: "failed" });
     return jsonResponse({ error: "No se pudo guardar la revisión." }, 500);

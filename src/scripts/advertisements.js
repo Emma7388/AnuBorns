@@ -12,6 +12,10 @@ const list = document.getElementById("advertisement-list");
 const filter = document.getElementById("advertisement-status-filter");
 let advertisements = [];
 let sessionUser = null;
+let archiveAvailable = false;
+const archiveDialog = document.querySelector("[data-advertisement-archive-dialog]");
+const archiveDescription = document.querySelector("[data-advertisement-archive-description]");
+let archiveTarget = null;
 
 const setStatus = (message) => { if (statusElement) statusElement.textContent = message; };
 /* La sesión se guarda en el navegador; nunca se confía en este salto como control
@@ -40,7 +44,7 @@ const render = () => {
   if (!list) return;
   list.replaceChildren();
   const selected = filter?.value || "all";
-  const rows = advertisements.filter((item) => selected === "all" || item.status === selected);
+  const rows = advertisements.filter((item) => selected === "archived" ? Boolean(item.archived_at) : !item.archived_at && (selected === "all" || item.status === selected));
   if (!rows.length) { list.append(make("div", "ab-cart-empty", "No hay publicidades para este filtro.")); return; }
   for (const advertisement of rows) {
     // La imagen, el resumen y las acciones comparten la misma tira que las ventas.
@@ -64,7 +68,7 @@ const render = () => {
     const details = make("div", "ab-advertising-record__details");
     // Separar el valor permite destacar el estado sin subrayar la etiqueta.
     const status = make("p");
-    status.append("Estado: ", make("span", "ab-advertising-record__status", readable(advertisement.status)));
+    status.append("Estado: ", make("span", "ab-advertising-record__status", advertisement.archived_at ? "Retirada" : readable(advertisement.status)));
     details.append(
       status,
       make("p", "", advertisement.expires_at ? `Vence: ${formatDateTime(advertisement.expires_at)}` : "Sin vigencia activa"),
@@ -86,15 +90,16 @@ const render = () => {
     }
     content.append(head, details);
     const actions = make("div", "ab-advertising-record__actions");
-    if (["draft", "expired", "cancelled"].includes(advertisement.status)) { const button = make("button", "ab-cta-button ab-profile-action ab-profile-action--buy", "Pagar $5.000"); button.type = "button"; button.dataset.payAdvertisement = advertisement.id; actions.append(button); }
-    if (["paid_pending_material", "rejected"].includes(advertisement.status)) { const upload = document.createElement("input"); upload.type = "file"; upload.accept = "image/jpeg,image/png,image/webp"; upload.dataset.uploadAdvertisement = advertisement.id; upload.setAttribute("aria-label", `Cargar imagen para ${advertisement.brand_name}`); actions.append(upload); }
+    if (!advertisement.archived_at && ["draft", "expired", "cancelled"].includes(advertisement.status)) { const button = make("button", "ab-cta-button ab-profile-action ab-profile-action--buy", "Pagar $5.000"); button.type = "button"; button.dataset.payAdvertisement = advertisement.id; actions.append(button); }
+    if (!advertisement.archived_at && ["paid_pending_material", "rejected"].includes(advertisement.status)) { const upload = document.createElement("input"); upload.type = "file"; upload.accept = "image/jpeg,image/png,image/webp"; upload.dataset.uploadAdvertisement = advertisement.id; upload.setAttribute("aria-label", `Cargar imagen para ${advertisement.brand_name}`); actions.append(upload); }
     // La API decide si puede retomarse el intento o si hay un estado que sincronizar.
-    if (advertisement.status === "awaiting_payment") {
+    if (!advertisement.archived_at && advertisement.status === "awaiting_payment") {
       const button = make("button", "ab-cta-button ab-profile-action ab-profile-action--buy", "Continuar pago");
       button.type = "button";
       button.dataset.payAdvertisement = advertisement.id;
       actions.append(button);
     }
+    if (archiveAvailable && !advertisement.archived_at) { const remove = make("button", "ab-cta-button ab-profile-action ab-profile-action--edit", "Eliminar publicidad"); remove.type = "button"; remove.dataset.archiveAdvertisement = advertisement.id; actions.append(remove); }
     card.append(media, content);
     if (actions.childElementCount) {
       card.classList.add("ab-advertising-record--with-actions");
@@ -104,7 +109,7 @@ const render = () => {
   }
 };
 
-const load = async () => { try { setStatus("Cargando publicidades..."); const payload = await request("/api/advertisements"); advertisements = payload.advertisements ?? []; render(); setStatus(`${advertisements.length} ${advertisements.length === 1 ? "publicidad registrada" : "publicidades registradas"}.`); } catch (error) { setStatus(error.message); } };
+const load = async () => { try { setStatus("Cargando publicidades..."); const payload = await request("/api/advertisements"); advertisements = payload.advertisements ?? []; archiveAvailable = payload.archiveAvailable === true; render(); setStatus(`${advertisements.length} ${advertisements.length === 1 ? "publicidad registrada" : "publicidades registradas"}.`); } catch (error) { setStatus(error.message); } };
 // Bloquea clics repetidos mientras se consulta el resultado del intento.
 const pay = async (advertisementId, button) => { if (button.disabled) return; button.disabled = true; try { setStatus("Verificando el estado del pago..."); const payload = await request("/api/advertisement-checkout", { method: "POST", body: JSON.stringify({ advertisement_id: advertisementId }) }); if (payload.init_point) { window.location.assign(payload.init_point); return; } await load(); setStatus(payload.message || "Estado de pago actualizado."); } catch (error) { setStatus(error.message); button.disabled = false; } };
 const upload = async (advertisementId, file) => {
@@ -116,7 +121,25 @@ const upload = async (advertisementId, file) => {
 };
 
 form?.addEventListener("submit", async (event) => { event.preventDefault(); const values = new FormData(form); try { const payload = await request("/api/advertisements", { method: "POST", body: JSON.stringify({ brand_name: values.get("brand_name"), link_to_catalog: values.get("link_to_catalog") === "on" }) }); form.reset(); setStatus("Borrador creado. Ahora podés iniciar el pago."); advertisements.unshift({ ...payload.advertisement, payments: [] }); render(); } catch (error) { setStatus(error.message); } });
-list?.addEventListener("click", (event) => { const button = event.target.closest("[data-pay-advertisement]"); if (button) pay(button.dataset.payAdvertisement, button); });
+// Abre el modal sin modificar datos hasta confirmar la acción.
+list?.addEventListener("click", (event) => {
+  const payButton = event.target.closest("[data-pay-advertisement]");
+  if (payButton) { pay(payButton.dataset.payAdvertisement, payButton); return; }
+  const remove = event.target.closest("[data-archive-advertisement]");
+  const ad = advertisements.find((item) => item.id === remove?.dataset.archiveAdvertisement);
+  if (!ad || !(archiveDialog instanceof HTMLDialogElement) || !archiveDescription) return;
+  archiveTarget = ad.id;
+  archiveDescription.textContent = ad.status === "awaiting_payment"
+    ? "Se retirará de tu lista, pero esto no cancela un pago ya iniciado en Mercado Pago. Si llega a acreditarse, su comprobante quedará disponible para revisión. Cerrá cualquier ventana de pago que tengas abierta."
+    : "Dejará de mostrarse y se conservarán sus comprobantes en Retiradas. No genera un reembolso ni cancela un pago que ya se haya iniciado.";
+  archiveDialog.returnValue = ""; archiveDialog.showModal();
+});
+archiveDialog?.addEventListener("close", async () => {
+  const id = archiveTarget; archiveTarget = null;
+  if (archiveDialog.returnValue !== "confirm" || !id) return;
+  try { setStatus("Retirando publicidad..."); await request(`/api/advertisements/${encodeURIComponent(id)}`, { method: "DELETE" }); await load(); setStatus("Publicidad retirada. Podés consultar sus comprobantes en el filtro Retiradas."); }
+  catch (error) { setStatus(error.message); }
+});
 list?.addEventListener("change", (event) => { const input = event.target; if (input instanceof HTMLInputElement && input.dataset.uploadAdvertisement) upload(input.dataset.uploadAdvertisement, input.files?.[0]); });
 filter?.addEventListener("change", render);
 
