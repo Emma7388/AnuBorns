@@ -225,6 +225,7 @@ const renderCart = async () => {
 
   /* Lista de items y total. */
   let total = 0;
+  let shippingUnavailable = false;
   const groups = groupItemsByProvider(items);
   const hasMultipleProviders = groups.length > 1;
   checkoutButton?.classList.toggle("ab-is-hidden", hasMultipleProviders);
@@ -246,6 +247,8 @@ const renderCart = async () => {
     const shippingCost = hasProviderShipping && profileShippingReady
       ? getGroupShippingCost(group, shippingPreference.city)
       : 0;
+    const groupShippingUnavailable = hasDeliveryConflict || (hasProviderShipping && (!profileShippingReady || shippingCost === null));
+    if (groupShippingUnavailable) shippingUnavailable = true;
     total += group.subtotal + (Number(shippingCost) || 0);
     const shippingPrefix = hasProviderShipping ? "Envío · " : "";
     const displayedSubtotal = group.subtotal + (Number(shippingCost) || 0);
@@ -262,7 +265,7 @@ const renderCart = async () => {
       shippingControlsHtml = `<p class="ab-muted-text">Este grupo combina productos exclusivos de envío con productos exclusivos de retiro. Compralos por separado.</p>`;
     } else if (requiresProviderShipping) {
       shippingControlsHtml = `
-        <p class="ab-muted-text">Modalidad: envío a domicilio. ${shippingCost === null ? "No está disponible para tu ciudad." : profileShippingReady ? `Costo: $${formatPrice(shippingCost)}.` : "Usa la dirección guardada en tu perfil."}</p>
+        <p class="ab-muted-text">Modalidad: envío a domicilio. ${shippingCost === null ? "No pudimos calcular el envío: revisá la cobertura y la tarifa para tu ciudad." : profileShippingReady ? `Costo: $${formatPrice(shippingCost)}.` : "Usa la dirección guardada en tu perfil."}</p>
         ${profileShippingReady ? "" : `<p class="ab-muted-text">Completá dirección y ciudad en Mi perfil para continuar.</p>`}
       `;
     } else if (canRequestProviderShipping) {
@@ -283,7 +286,7 @@ const renderCart = async () => {
       <div class="ab-cart-provider-group__header">
         <div>
           <h2>${safeGroupProvider}</h2>
-          <p>${shippingPrefix}${group.items.length} ${group.items.length === 1 ? "producto" : "productos"} · <span class="ab-cart-provider-group__total">TOTAL: <strong>$${formatPrice(displayedSubtotal)}</strong></span></p>
+          <p>${shippingPrefix}${group.items.length} ${group.items.length === 1 ? "producto" : "productos"} · <span class="ab-cart-provider-group__total">TOTAL: <strong>${groupShippingUnavailable ? "A confirmar" : `$${formatPrice(displayedSubtotal)}`}</strong></span></p>
         </div>
         ${checkoutActionHtml}
       </div>
@@ -349,7 +352,7 @@ const renderCart = async () => {
     itemsWrap.appendChild(section);
   });
 
-  totalLabel.textContent = `$${formatPrice(total)}`;
+  totalLabel.textContent = shippingUnavailable ? "A confirmar" : `$${formatPrice(total)}`;
 };
 
 const initCartPage = () => {

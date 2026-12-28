@@ -2,6 +2,7 @@
 // Página: perfil del usuario.
 import MainLayout from "../layouts/MainLayout.astro";
 import AccountNavigation from "../components/AccountNavigation.astro";
+import { PRODUCT_LOCATION_OPTIONS } from "../lib/productLocation.js";
 ---
 
 <MainLayout title="Mi perfil">
@@ -61,7 +62,12 @@ import AccountNavigation from "../components/AccountNavigation.astro";
       <input id="profile-address" name="profile-address" type="text" autocomplete="street-address" minlength="4" maxlength="120" required />
 
       <label for="profile-city">Ciudad</label>
-      <input id="profile-city" name="profile-city" type="text" autocomplete="address-level2" minlength="2" maxlength="80" required />
+      <!-- Una ciudad histórica se conserva hasta que la persona guarde el perfil. -->
+      <select id="profile-city" name="profile-city" autocomplete="address-level2" required>
+        <option value="">Elegí tu ciudad</option>
+        {PRODUCT_LOCATION_OPTIONS.map((option) => <option value={option.label}>{option.label}</option>)}
+      </select>
+      <p class="ab-form-help">Elegí Campana, Zárate o Lima para calcular los envíos.</p>
 
       <label for="profile-province">Provincia</label>
       <input id="profile-province" name="profile-province" type="text" autocomplete="address-level1" minlength="2" maxlength="80" required />

@@ -7,6 +7,8 @@ import {
   mergeMercadoPagoPaymentDetail,
 } from "../../lib/paymentStatus.js";
 import { isProductReservationConflictError } from "../../lib/atomicOrders.js";
+import { safePaymentId, validateRefundPaymentEvidence } from "../../lib/afterSalesRefundValidation.js";
+import { verifyRefundMerchantOrder } from "../../lib/refundEvidence.js";
 import { recordOrderPaymentMovement } from "../../lib/paymentMovement.js";
 import { readJsonBody } from "../../lib/serverRequest.js";
 import { getAuthenticatedUser } from "../../lib/serverAuth.js";
@@ -141,13 +143,15 @@ export const POST = async ({ request }) => {
     }
     const orderId = String(payload?.orderId ?? "").trim();
     const paymentId = getPaymentIdFromPayload(payload);
+    // No usar identificadores no numéricos para construir la ruta de Mercado Pago.
+    if (paymentId && !safePaymentId(paymentId)) return jsonResponse({ error: "Pago inválido." }, 400);
     if (!orderId) {
       return jsonResponse({ error: "Falta la orden." }, 400);
     }
 
     const { data: order, error: orderError } = await supabaseAdmin
       .from("orders")
-      .select("id, user_id, status, total_amount, currency, payment_id, payment_status, payment_detail")
+      .select("id, user_id, status, total_amount, currency, payment_id, payment_status, payment_detail, preference_id")
       .eq("id", orderId)
       .eq("user_id", auth.user.id)
       .maybeSingle();
@@ -170,14 +174,24 @@ export const POST = async ({ request }) => {
     }
 
     const paymentData = paymentResult.payment;
-    const resolvedPaymentId = String(paymentData?.id ?? paymentId).trim();
+    // La respuesta debe identificar el pago solicitado y la compra autenticada.
+    const resolvedPaymentId = safePaymentId(paymentData?.id);
+    if (!resolvedPaymentId || (paymentId && resolvedPaymentId !== paymentId)) {
+      return jsonResponse({ error: "No se pudo verificar la identidad del pago." }, 502);
+    }
     const externalReference = String(paymentData?.external_reference ?? "").trim();
-    if (externalReference && externalReference !== order.id) {
+    if (externalReference !== order.id) {
       return jsonResponse({ error: "El pago no pertenece a esta orden." }, 409);
     }
 
     const paymentStatus = String(paymentData?.status ?? "").trim();
     const mappedStatus = getInternalPaymentStatusFromMercadoPago(paymentData) || "pending";
+    // No cerrar un reembolso con un pago distinto o un importe incompleto.
+    if (mappedStatus === 'refunded' && paymentStatus.toLowerCase() === 'refunded'
+        && (!validateRefundPaymentEvidence({ order, payment: paymentData })
+          || !(await verifyRefundMerchantOrder({ order, payment: paymentData, tokens: paymentAccessTokens, fetchImpl: fetch })))) {
+      return jsonResponse({ error: "El reembolso requiere revisión." }, 409);
+    }
     const currentOrderStatus = String(order.status ?? "").trim();
     const canUpdateRefundMovement =
       ["approved", "partially_refunded", "refund_pending"].includes(currentOrderStatus) &&

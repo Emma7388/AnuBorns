@@ -137,9 +137,11 @@ const refreshTotals = () => {
   });
   shippingTotalRow?.classList.toggle("ab-is-hidden", currentShippingGroups.length === 0);
   if (subtotalLabel) subtotalLabel.textContent = `$${formatPrice(currentSubtotal)}`;
+  // Si falta una tarifa no se muestra un total como si el envío fuera gratis.
+  const unavailable = currentShippingGroups.some((group) => group.shippingCost === null);
   const shippingTotal = currentShippingGroups.reduce((sum, group) => sum + (Number(group.shippingCost) || 0), 0);
-  if (shippingTotalLabel) shippingTotalLabel.textContent = `$${formatPrice(shippingTotal)}`;
-  if (totalLabel) totalLabel.textContent = `$${formatPrice(currentSubtotal + shippingTotal)}`;
+  if (shippingTotalLabel) shippingTotalLabel.textContent = unavailable ? "A confirmar" : `$${formatPrice(shippingTotal)}`;
+  if (totalLabel) totalLabel.textContent = unavailable ? "A confirmar" : `$${formatPrice(currentSubtotal + shippingTotal)}`;
 };
 
 /* Renderiza el resumen del pedido. */
@@ -191,7 +193,7 @@ const renderSummary = async () => {
   });
 
   currentSubtotal = total;
-  currentShippingGroups = getRequestedShippingGroups(items).filter((group) => group.items.every(itemSupportsShipping));
+  currentShippingGroups = getRequestedShippingGroups(items);
   refreshTotals();
 };
 
@@ -292,15 +294,14 @@ const initCheckoutPage = () => {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
+        // Solo se eliminan productos cuando el servidor los identifica como vendidos.
         if (response.status === 409) {
           const soldProductIds = Array.isArray(payload?.sold_product_ids) ? payload.sold_product_ids : [];
-          for (const productId of soldProductIds) {
-            await removeFromCart(productId);
-          }
           if (soldProductIds.length > 0) {
+            for (const productId of soldProductIds) await removeFromCart(productId);
             await renderSummary();
+            throw new Error("Alguno de los productos ya fue vendido. Quitalo del carrito para continuar.");
           }
-          throw new Error("Alguno de los productos ya fue vendido. Quitalo del carrito para continuar.");
         }
         throw new Error(String(payload?.error ?? "No se pudo registrar la compra."));
       }
@@ -334,13 +335,6 @@ const initCheckoutPage = () => {
       return;
     }
 
-    if (!checkoutConfirmed) {
-      openCheckoutModal();
-      return;
-    }
-    checkoutConfirmed = false;
-    closeCheckoutModal();
-
     const requestedShippingGroups = getRequestedShippingGroups(items);
     for (const group of requestedShippingGroups) {
       if (!group.items.every(itemSupportsShipping)) {
@@ -351,7 +345,18 @@ const initCheckoutPage = () => {
         feedback.textContent = `Volvé al carrito y completá dirección y ciudad para el envío de ${group.provider}.`;
         return;
       }
+      if (group.shippingCost === null) {
+        feedback.textContent = `El envío de ${group.provider} no tiene una tarifa disponible o no cubre tu ciudad.`;
+        return;
+      }
     }
+
+    if (!checkoutConfirmed) {
+      openCheckoutModal();
+      return;
+    }
+    checkoutConfirmed = false;
+    closeCheckoutModal();
 
     const { data } = await supabase.auth.getSession();
     if (!data.session?.access_token) {

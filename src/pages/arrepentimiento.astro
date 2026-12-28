@@ -1,0 +1,24 @@
+---
+// Menú público que organiza las gestiones de arrepentimiento disponibles.
+import MainLayout from '../layouts/MainLayout.astro';
+---
+<MainLayout title="Botón de arrepentimiento y baja del servicio">
+  <section class="ab-dark-panel ab-withdrawal-menu">
+    <h1>Botón de arrepentimiento y baja del servicio</h1>
+    <p>Elegí la gestión que necesitás realizar.</p>
+    <a href="/arrepentimiento/compra" class="ab-withdrawal-menu__option" data-astro-reload>
+      <span>Cancelar una compra</span><span aria-hidden="true">›</span>
+    </a>
+    <!-- El formulario público registra solicitudes sin exigir una sesión. -->
+    <a href="/arrepentimiento/servicio" class="ab-withdrawal-menu__option" data-astro-reload>
+      <span>Solicitar baja de servicio</span><span aria-hidden="true">›</span>
+    </a>
+  </section>
+</MainLayout>
+<style>
+  .ab-withdrawal-menu { width: min(760px, 100%); margin: 20px auto; padding: 20px; }
+  .ab-withdrawal-menu p { margin-block: 12px; }
+  .ab-withdrawal-menu__option { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 14px; border-radius: 10px; background: var(--color-panel-tint); color: var(--color-text); font-weight: 700; text-decoration: none; }
+  .ab-withdrawal-menu__option:hover, .ab-withdrawal-menu__option:focus-visible { background: var(--color-panel-tint-strong); }
+  .ab-withdrawal-menu__option span:last-child { font-size: 1.5rem; }
+</style>

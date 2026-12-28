@@ -2,19 +2,26 @@
 // Gestión privada de la publicidad mensual y sus comprobantes.
 import MainLayout from "../layouts/MainLayout.astro";
 import AccountNavigation from "../components/AccountNavigation.astro";
+import SubscriptionCancellation from "../components/SubscriptionCancellation.astro";
 ---
 
-<MainLayout title="Publicidad" backHref="/mis-datos">
+<MainLayout title="Publicidad" backHref="/suscripciones">
   <div class="ab-account-layout" data-advertising-page aria-busy="true" hidden>
-    <AccountNavigation active="advertising" />
+    <AccountNavigation active="subscriptions" />
+    <div class="ab-advertising-services">
     <section class="ab-dark-panel ab-advertising-manager" data-advertising-manager>
       <div class="ab-sales-section-heading">
-        <div>
+        <div class="ab-advertising-intro">
           <h2>Nuestras firmas</h2>
-          <p class="ab-muted-text">$5.000 por 30 días. El material se publica tras revisión administrativa.</p>
+          <p>Mostrá tu firma en la sección de Compra. Cada publicidad cuesta $5.000 y permanece activa durante 30 días desde su aprobación.</p>
+          <p>Después de acreditarse el pago y cargar la imagen, la publicidad queda en espera de revisión. Una vez aprobada, se muestra por turnos junto a las demás firmas.</p>
+          <p>Cuando hay varias publicidades, el carrusel cambia de firma cada 3 segundos; cada visitante puede pausarlo o recorrerlo manualmente.</p>
         </div>
       </div>
 
+      <!-- El formulario se abre solo cuando se desea agregar otra publicidad. -->
+      <details class="ab-advertising-add">
+        <summary class="ab-cta-button ab-profile-action ab-profile-action--buy">Agregar publicidad</summary>
       <form id="advertisement-create-form" class="ab-advertising-manager__form">
         <label>
           <span>Nombre de tu firma</span>
@@ -28,6 +35,7 @@ import AccountNavigation from "../components/AccountNavigation.astro";
           Crear publicidad
         </button>
       </form>
+      </details>
 
       <div class="ab-advertising-manager__toolbar">
         <label>
@@ -49,8 +57,10 @@ import AccountNavigation from "../components/AccountNavigation.astro";
       <p id="advertisement-status" class="ab-muted-text" aria-live="polite">Cargando publicidades...</p>
       <div id="advertisement-list" class="ab-advertising-manager__list"></div>
     </section>
+    <SubscriptionCancellation kind="advertising" />
+    </div>
   </div>
-  <!-- Retirar conserva comprobantes y no cancela un pago externo. -->
+  <!-- Confirmación clara: retirar no cancela pagos ya iniciados en Mercado Pago. -->
   <dialog class="ab-advertising-archive-dialog" data-advertisement-archive-dialog aria-labelledby="ad-archive-title">
     <form method="dialog">
       <h2 id="ad-archive-title">Eliminar publicidad</h2>
@@ -75,6 +85,14 @@ import AccountNavigation from "../components/AccountNavigation.astro";
   .ab-advertising-archive-dialog::backdrop { background: var(--color-modal-backdrop); }
   .ab-advertising-archive-dialog p { margin-block: 12px; line-height: 1.5; }
   .ab-advertising-archive-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ab-advertising-services { display: grid; gap: 14px; min-width: 0; }
+  .ab-advertising-add { margin-top: 14px; }
+  .ab-advertising-add summary { cursor: pointer; list-style: none; }
+  .ab-advertising-add summary::-webkit-details-marker { display: none; }
+  .ab-advertising-add[open] .ab-advertising-manager__form { margin-top: 12px; }
+  /* Presentación tranquila y legible en ambos temas. */
+  .ab-advertising-intro h2 { font-weight: 600; }
+  .ab-advertising-intro p { margin-block: 8px; color: var(--color-text-muted); font-size: 0.88rem; font-weight: 400; line-height: 1.5; }
   .ab-advertising-manager { width: 100%; min-width: 0; }
   .ab-advertising-manager__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
   .ab-advertising-manager__form label:first-child { display: grid; gap: 5px; min-width: 0; font-weight: 700; }

@@ -2,6 +2,7 @@
 import { jsonResponse } from "../../lib/apiResponse.js";
 import { applyAdvertisementPayment, ADVERTISEMENT_REFERENCE_PREFIX } from "../../lib/advertisementPayments.js";
 import { classifyAdvertisementPayments } from "../../lib/advertisementPaymentSearch.js";
+import { applyAdvertisementOrder } from "../../lib/advertisementOrders.js";
 import { readJsonBody } from "../../lib/serverRequest.js";
 import { checkRateLimit } from "../../lib/serverRateLimit.js";
 import { getAuthenticatedUser } from "../../lib/serverAuth.js";
@@ -18,9 +19,23 @@ export const POST = async ({ request }) => {
   const body = await readJsonBody(request, { maxBytes: 5_000 });
   if (!body.ok) return jsonResponse({ error: body.error }, body.status);
   const recordId = String(body.data?.payment_record_id ?? "").trim();
-  const { data: record } = await supabaseAdmin.from("advertisement_payments")
-    .select("id,user_id,payment_id").eq("id", recordId).eq("user_id", auth.user.id).maybeSingle();
+  const fetchRecord = (withOrders) => supabaseAdmin.from("advertisement_payments")
+    .select(withOrders ? "id,user_id,payment_id,checkout_kind,mp_order_id" : "id,user_id,payment_id").eq("id", recordId).eq("user_id", auth.user.id).maybeSingle();
+  let { data: record, error: recordError } = await fetchRecord(true);
+  if (String(recordError?.code ?? "") === "42703" && /checkout_kind|mp_order_id/i.test(String(recordError?.message ?? ""))) ({ data: record, error: recordError } = await fetchRecord(false));
+  if (recordError) return jsonResponse({ error: "No se pudo consultar el comprobante." }, 503);
   if (!record) return jsonResponse({ error: "Comprobante no encontrado." }, 404);
+  if (record.checkout_kind === "order") {
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(String(record.mp_order_id ?? ""))) return jsonResponse({ error: "Todavía no pudimos verificar la orden." }, 503);
+    try {
+      const response = await fetch(`https://api.mercadopago.com/v1/orders/${encodeURIComponent(record.mp_order_id)}`, { headers: { Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(8_000) });
+      if (!response.ok) return jsonResponse({ error: "Mercado Pago no pudo confirmar el estado." }, 502);
+      const order = await response.json();
+      const result = await applyAdvertisementOrder(supabaseAdmin, order);
+      if (!result.ok) return jsonResponse({ error: "No se pudo verificar la orden." }, 503);
+      return jsonResponse({ status: result.status === "verification_pending" ? "pending" : result.status });
+    } catch { return jsonResponse({ error: "No se pudo consultar Mercado Pago." }, 502); }
+  }
   // Consultar todos los intentos: un rechazo previo no debe ocultar otra aprobación.
   const endpoint = `https://api.mercadopago.com/v1/payments/search?external_reference=${encodeURIComponent(`${ADVERTISEMENT_REFERENCE_PREFIX}${record.id}`)}&sort=date_created&criteria=desc`;
   try {

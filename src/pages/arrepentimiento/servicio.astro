@@ -1,0 +1,28 @@
+---
+// Permite registrar una solicitud de baja sin exigir una sesión en la cuenta.
+import MainLayout from '../../layouts/MainLayout.astro';
+---
+<MainLayout title="Baja de servicio" backHref="/arrepentimiento">
+  <section class="ab-dark-panel ab-service-request">
+    <h1>Solicitar baja de servicio</h1>
+    <p>Podés solicitar la baja de tu cuenta o publicidad sin iniciar sesión. Registraremos tu solicitud y verificaremos tu identidad para gestionarla.</p>
+    <p>Al enviar vas a recibir un código de identificación. La solicitud no elimina la cuenta ni inicia un reembolso automáticamente.</p>
+    <!-- El servidor valida los datos y registra la petición antes de emitir la constancia. -->
+    <form data-withdrawal-form data-withdrawal-kind="service">
+      <label>Correo electrónico <input type="email" name="email" maxlength="254" autocomplete="email" required /></label>
+      <label>Servicio <select name="reference" required><option value="">Elegí una opción</option><option value="Cuenta">Cuenta</option><option value="Publicidad">Publicidad</option></select></label>
+      <label>Información adicional (opcional) <textarea name="detail" maxlength="1000"></textarea></label>
+      <button type="submit" class="ab-cta-button">Enviar solicitud</button>
+      <p data-withdrawal-message role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</MainLayout>
+<script>import '../../scripts/public-withdrawal.js';</script>
+<style>
+  .ab-service-request { width: min(760px, 100%); margin: 20px auto; padding: 20px; }
+  .ab-service-request p { margin-block: 12px; }
+  .ab-service-request form, .ab-service-request label { display: grid; gap: 8px; }
+  .ab-service-request form { gap: 14px; margin-top: 18px; }
+  .ab-service-request :is(input, select, textarea) { width: 100%; padding: 10px; border: 1px solid var(--color-border-soft); border-radius: 8px; background: var(--color-field-bg); color: var(--color-text); font: inherit; }
+  .ab-service-request textarea { min-height: 90px; }
+</style>

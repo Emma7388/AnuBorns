@@ -1,6 +1,7 @@
 import { getPendingSaleItems } from "../lib/salePendingAction.js";
 /* Perfil de usuario: lectura, edición y avatar. */
 import { supabase } from "../lib/supabaseClient";
+import { normalizeProfileCity } from "../lib/productLocation.js";
 import { readStorageValue, writeStorageValue } from "../lib/browserStorage.js";
 import { postAudit } from "./audit.js";
 import { fetchSalesSummary } from "../lib/salesSummaryClient";
@@ -241,7 +242,7 @@ const validateProfileForm = () => {
     phone: normalizeDigits(phoneInput?.value, 15),
     dni: normalizeDigits(dniInput?.value, 8),
     address: normalizeAddress(addressInput?.value),
-    city: normalizePlace(cityInput?.value),
+    city: normalizeProfileCity(cityInput?.value),
     province: normalizePlace(provinceInput?.value),
     postalCode: normalizePostalCode(postalInput?.value),
   };
@@ -261,7 +262,7 @@ const validateProfileForm = () => {
   markField(phoneInput, values.phone.length < 8 ? "Ingresá un teléfono válido, solo números." : "", errors);
   markField(dniInput, values.dni.length < 7 || values.dni.length > 8 ? "Ingresá un DNI válido, solo números." : "", errors);
   markField(addressInput, values.address.length < 4 ? "Ingresá una dirección más completa." : "", errors);
-  markField(cityInput, values.city.length < 2 ? "Ingresá una ciudad válida." : "", errors);
+  markField(cityInput, !values.city ? "Elegí Campana, Zárate o Lima." : "", errors);
   markField(provinceInput, values.province.length < 2 ? "Ingresá una provincia válida." : "", errors);
   markField(postalInput, values.postalCode.length < 4 ? "Ingresá un código postal válido." : "", errors);
 
@@ -405,7 +406,8 @@ const loadProfile = async () => {
   if (phoneInput) phoneInput.value = profile.phone ?? "";
   if (dniInput) dniInput.value = profile.dni ?? "";
   if (addressInput) addressInput.value = profile.address ?? "";
-  if (cityInput) cityInput.value = profile.city ?? "";
+  // No modifica el valor anterior: si no coincide, solicita una elección al editar.
+  if (cityInput) cityInput.value = normalizeProfileCity(profile.city);
   if (provinceInput) provinceInput.value = profile.province ?? "";
   if (postalInput) postalInput.value = profile.postal_code ?? "";
 

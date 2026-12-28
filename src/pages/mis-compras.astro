@@ -3,6 +3,7 @@
 import MainLayout from "../layouts/MainLayout.astro";
 import DeferredListControls from "../components/DeferredListControls.astro";
 import AccountNavigation from "../components/AccountNavigation.astro";
+import AfterSalesPanel from "../components/AfterSalesPanel.astro";
 ---
 
 <MainLayout title="Mis compras" backHref="/mis-datos">
@@ -10,6 +11,7 @@ import AccountNavigation from "../components/AccountNavigation.astro";
     <AccountNavigation active="purchases" />
     <!-- Panel de historial -->
     <section class="ab-dark-panel ab-orders-panel">
+    <AfterSalesPanel role="buyer" />
     <DeferredListControls idPrefix="orders" title="Mis compras" icon="/icons/compra.svg" tone="primary" showTitle={false}
       initialMessage="Elegí un rango de fechas o tocá Mostrar todos para consultar tus compras." />
     <!-- Estado de carga -->

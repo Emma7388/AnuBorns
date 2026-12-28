@@ -1,8 +1,6 @@
 ---
-// Componente: footer con CTA opcional de regreso.
-const { showBack = false, backHref = "/", autoHide = false } = Astro.props;
-const useHistoryBack = backHref === "history";
-const resolvedBackHref = useHistoryBack ? "/" : backHref;
+// Componente: pie informativo con enlace a la política de devoluciones.
+const { autoHide = false } = Astro.props;
 ---
 
 <!-- Pie de página principal -->
@@ -10,20 +8,11 @@ const resolvedBackHref = useHistoryBack ? "/" : backHref;
   <div class="container">
     <div class="footer-content">
       <p>© 2026 Desoluciones. Todos los derechos reservados.</p>
-      <!-- Botón volver opcional -->
-      <a
-        id="footer-back"
-        class="ab-cta-button footer-back"
-        href={resolvedBackHref}
-        data-ab-back={useHistoryBack ? "history" : "link"}
-        aria-hidden={showBack ? "false" : "true"}
-        tabindex={showBack ? "0" : "-1"}
-        hidden={!showBack}
-        aria-label="Volver"
-        title="Volver"
-      >
-        <img src="/icons/atras.svg" alt="" aria-hidden="true" />
-      </a>
+      <!-- Identifica el rol de la plataforma y ofrece la política pública. -->
+      <div class="footer-policy">
+        <span>Plataforma intermediaria</span>
+        <a href="/politica-devoluciones" data-astro-reload>Política de devoluciones</a>
+      </div>
     </div>
   </div>
 </footer>
@@ -78,7 +67,7 @@ const resolvedBackHref = useHistoryBack ? "/" : backHref;
 
 .footer-content {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -93,27 +82,17 @@ const resolvedBackHref = useHistoryBack ? "/" : backHref;
   text-align: left;
 }
 
-.footer-back {
+.footer-policy {
   grid-column: 2;
-  justify-self: center;
-  width: clamp(38px, 4.8dvh, 46px);
-  height: clamp(36px, 4.6dvh, 44px);
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
+  min-width: 0;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-size: clamp(0.6rem, 1.15dvh, 0.76rem);
+  line-height: 1.1;
+  text-align: right;
 }
-
-.footer-back[hidden] {
-  display: none;
-}
-
-.footer-back img {
-  width: clamp(20px, 2.7dvh, 26px);
-  height: clamp(20px, 2.7dvh, 26px);
-  object-fit: contain;
-}
+.footer-policy a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 /* Ajustes responsive */
 @media (max-width: 720px) {

@@ -1,51 +1,59 @@
--- Cobertura múltiple y tarifas de envío por ciudad.
--- Ejecutar UNA VEZ en Supabase SQL Editor, después de las migraciones de productos y checkout.
--- No modifica órdenes históricas: sólo prepara publicaciones presentes y futuras.
+-- MIGRACIÓN PREPARADA: no inventa precios de envío ni altera órdenes históricas.
+-- Las publicaciones antiguas con envío deberán recibir tarifas del vendedor.
+begin;
+do $$
+declare v_columns text[];
+begin
+  if to_regclass('public.account_lifecycle') is null or to_regclass('public.catalog_products') is null
+     or to_regclass('public.products') is null or to_regclass('public.categories') is null then
+    raise exception 'shipping_schema_precondition_failed';
+  end if;
+  if exists(select 1 from information_schema.columns where table_schema='public' and table_name='products' and column_name in ('locations','shipping_rates')) then
+    raise exception 'shipping_columns_already_exist';
+  end if;
+  select array_agg(column_name::text order by ordinal_position) into v_columns
+  from information_schema.columns where table_schema='public' and table_name='catalog_products';
+  if v_columns is distinct from array['id','user_id','title','description','price','currency','image_url','location','delivery_methods','seller_name','stock','publication_type','publication_status','publication_expires_at','created_at','category_slug','category_name']::text[]
+     or position('account_lifecycle' in pg_catalog.pg_get_viewdef('public.catalog_products'::regclass,true))=0
+     or not has_table_privilege('anon','public.catalog_products','SELECT')
+     or has_table_privilege('anon','public.products','SELECT') then
+    raise exception 'shipping_catalog_precondition_failed';
+  end if;
+end;
+$$;
 
-alter table public.products
-  add column if not exists locations text[],
-  add column if not exists shipping_rates jsonb not null default '{}'::jsonb;
+-- locations admite NULL para que las publicaciones de clientes antiguos no fallen.
+alter table public.products add column locations text[],
+  add column shipping_rates jsonb not null default '{}'::jsonb;
 
--- Las publicaciones antiguas tenían una sola columna location. Se preservan como cobertura inicial.
-update public.products
-set locations = case upper(coalesce(location, ''))
-  when 'TODAS' then array['CAMPANA', 'ZARATE', 'LIMA']::text[]
-  when 'CAMPANA' then array['CAMPANA']::text[]
-  when 'ZARATE' then array['ZARATE']::text[]
-  when 'LIMA' then array['LIMA']::text[]
-  else array['CAMPANA']::text[]
-end
-where locations is null or cardinality(locations) = 0;
+-- No se actualizan filas existentes: la aplicación usa location como respaldo
+-- hasta que el vendedor edite cobertura y tarifas. Una tarifa vacía no es $0.
+alter table public.products add constraint products_locations_valid_check
+  check (locations is null or (cardinality(locations) between 1 and 3 and locations <@ array['CAMPANA','ZARATE','LIMA']::text[])),
+  add constraint products_shipping_rates_object_check check (jsonb_typeof(shipping_rates)='object');
 
--- Compatibilidad: los envíos publicados antes de esta función quedan con tarifa $0
--- hasta que el vendedor los edite y elija sus importes.
-update public.products
-set shipping_rates = case
-  when coalesce(delivery_methods, array[]::text[]) @> array['envio']::text[] then
-    jsonb_strip_nulls(jsonb_build_object(
-      'CAMPANA', case when locations @> array['CAMPANA']::text[] then 0 else null end,
-      'ZARATE', case when locations @> array['ZARATE']::text[] then 0 else null end,
-      'LIMA', case when locations @> array['LIMA']::text[] then 0 else null end
-    ))
-  else '{}'::jsonb
-end
-where shipping_rates is null or shipping_rates = '{}'::jsonb;
+-- Se conservan columnas, filtros y privacidad de la vista; se agregan solo
+-- zonas y precios, sin incluir datos de contacto ni dirección personal.
+create or replace view public.catalog_products with (security_barrier=true,security_invoker=false) as
+select p.id,p.user_id,p.title,p.description,p.price,p.currency,p.image_url,p.location,p.delivery_methods,
+  p.seller_name,p.stock,p.publication_type,p.publication_status,p.publication_expires_at,p.created_at,
+  c.slug as category_slug,c.name as category_name,p.locations,p.shipping_rates
+from public.products p left join public.categories c on c.id=p.category_id
+where p.publication_status='active' and p.stock>0
+  and (p.publication_type='permanent' or p.publication_expires_at>now())
+  and not exists(select 1 from public.account_lifecycle l where l.user_id=p.user_id and l.status='inactive');
 
-alter table public.products
-  alter column locations set not null;
-
-alter table public.products
-  drop constraint if exists products_locations_valid_check,
-  add constraint products_locations_valid_check
-    check (
-      cardinality(locations) between 1 and 3
-      and locations <@ array['CAMPANA', 'ZARATE', 'LIMA']::text[]
-    ),
-  drop constraint if exists products_shipping_rates_object_check,
-  add constraint products_shipping_rates_object_check
-    check (jsonb_typeof(shipping_rates) = 'object');
-
-comment on column public.products.locations is
-  'Ciudades cubiertas por la publicación: CAMPANA, ZARATE y/o LIMA.';
-comment on column public.products.shipping_rates is
-  'Objeto JSON con costo ARS por ciudad; el servidor de checkout vuelve a validarlo y aplica un máximo de $5000.';
+do $$
+begin
+  if has_table_privilege('anon','public.products','SELECT')
+     or not has_table_privilege('anon','public.catalog_products','SELECT')
+     or exists(select 1 from information_schema.columns where table_schema='public' and table_name='catalog_products' and column_name in ('contact','pickup_address')) then
+    raise exception 'shipping_catalog_privacy_failed';
+  end if;
+end;
+$$;
+commit;
+select pg_notify('pgrst','reload schema');
+select count(*) filter (where coalesce(delivery_methods,array[]::text[]) @> array['envio']::text[] and shipping_rates='{}'::jsonb) as publicaciones_con_envio_sin_tarifa,
+       count(*) filter (where locations is null) as publicaciones_con_cobertura_legacy
+from public.products;

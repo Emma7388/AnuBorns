@@ -3,6 +3,7 @@
 import MainLayout from "../layouts/MainLayout.astro";
 import TitleBadge from "../components/TitleBadge.astro";
 import TurnstileModal from "../components/TurnstileModal.astro";
+import { PRODUCT_LOCATION_OPTIONS } from "../lib/productLocation.js";
 const turnstileEnabled = Boolean(String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "").trim());
 ---
 
@@ -42,7 +43,12 @@ const turnstileEnabled = Boolean(String(import.meta.env.PUBLIC_TURNSTILE_SITE_KE
       <input id="address" name="address" type="text" placeholder="Ej: Av. Siempre Viva 742" autocomplete="street-address" minlength="4" maxlength="120" required />
 
       <label for="city">Ciudad</label>
-      <input id="city" name="city" type="text" placeholder="Ej: Buenos Aires" autocomplete="address-level2" minlength="2" maxlength="80" required />
+      <!-- La ciudad de perfil coincide con las opciones de cobertura de envío. -->
+      <select id="city" name="city" autocomplete="address-level2" required>
+        <option value="">Elegí tu ciudad</option>
+        {PRODUCT_LOCATION_OPTIONS.map((option) => <option value={option.label}>{option.label}</option>)}
+      </select>
+      <p class="ab-form-help">Por ahora trabajamos en Campana, Zárate y Lima.</p>
 
       <label for="province">Provincia</label>
       <input id="province" name="province" type="text" placeholder="Ej: Buenos Aires" autocomplete="address-level1" minlength="2" maxlength="80" required />

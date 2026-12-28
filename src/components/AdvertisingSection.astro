@@ -3,6 +3,7 @@
 import TitleBadge from "./TitleBadge.astro";
 import { isArchiveColumnUnavailable } from "../lib/advertisementArchive.js";
 import { getSupabaseAdmin } from "../lib/supabaseServer.js";
+import { filterActiveAccountOwners } from "../lib/accountVisibility.js";
 import { getPublicProviderHref } from "../lib/publicProviderRoute.js";
 
 const {
@@ -30,8 +31,9 @@ if (supabaseAdmin) {
       rows.push(...data);
       if (data.length < pageSize) break;
     }
-    if (rows.length > 0) {
-      const userIds = [...new Set(rows.map((row) => row.user_id).filter(Boolean))];
+    const visibleRows = await filterActiveAccountOwners(supabaseAdmin, rows);
+    if (visibleRows.length > 0) {
+      const userIds = [...new Set(visibleRows.map((row) => row.user_id).filter(Boolean))];
       const { data: products } = await supabaseAdmin.from("products")
         .select("user_id,stock,publication_type,publication_status,publication_expires_at")
         .in("user_id", userIds).eq("publication_status", "active").gt("stock", 0).limit(500);
@@ -39,7 +41,7 @@ if (supabaseAdmin) {
       const usersWithCatalog = new Set((products ?? []).filter((product) =>
         product.publication_type !== "monthly" || Date.parse(product.publication_expires_at ?? "") > now
       ).map((product) => product.user_id));
-      advertisements = rows.map((row) => ({ ...row, hasCatalog: Boolean(row.link_to_catalog && usersWithCatalog.has(row.user_id)) }));
+      advertisements = visibleRows.map((row) => ({ ...row, hasCatalog: Boolean(row.link_to_catalog && usersWithCatalog.has(row.user_id)) }));
     }
   } catch {
     advertisements = [];

@@ -10,7 +10,7 @@ import {
 import {
   ALL_PRODUCT_LOCATIONS,
   PRODUCT_LOCATION_OPTIONS,
-  formatProductLocation,
+  formatProductLocations,
   normalizeProductLocations,
 } from "../lib/productLocation";
 import { normalizeProductTitle } from "../lib/productTitle";
@@ -888,7 +888,7 @@ const updatePublisherUi = () => {
   if (previewDescription) {
     previewDescription.textContent = description || "La descripción va apareciendo mientras cargás.";
   }
-  if (previewLocation) previewLocation.textContent = formatProductLocation(location, "Sin elegir");
+  if (previewLocation) previewLocation.textContent = formatProductLocations(getSelectedLocations(), location, "Sin elegir");
   if (previewDelivery) previewDelivery.textContent = getDeliveryLabel();
   if (previewStock) previewStock.textContent = String(parseStock(stockInput?.value) || 0);
   if (previewPublication) previewPublication.textContent = getPublicationLabel();
@@ -1075,7 +1075,7 @@ const submitProduct = async () => {
       description,
       price: formatPrice(price),
       category: getCategoryName(),
-      location: formatProductLocation(location, "Sin elegir"),
+      location: formatProductLocations(getSelectedLocations(), location, "Sin elegir"),
       delivery: hasShippingSelected() ? "Envío" : "Retiro en domicilio",
       stock,
       publication: getPublicationLabel(),

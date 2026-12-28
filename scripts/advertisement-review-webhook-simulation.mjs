@@ -76,3 +76,9 @@ test('un retiro durante la revisión impide volver a publicar', async () => {
  const review = await admin.POST({ request: adminRequest() });
  assert.equal(review.status, 500); assert.equal(state.ad.status, 'pending_review');
 });
+test('una verificación de retiro durante la revisión también impide aprobar', async () => {
+ reset();
+ beforeAdminUpdate = async () => { state.ad.retirement_started_at = '2026-12-27T00:00:00Z'; };
+ const review = await admin.POST({ request: adminRequest() });
+ assert.equal(review.status, 500); assert.equal(state.ad.status, 'pending_review');
+});

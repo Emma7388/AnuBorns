@@ -129,4 +129,5 @@ revoke all on function public.ab_adv_trial_refund(integer,boolean) from public, 
 grant execute on function public.ab_adv_trial_review(integer,boolean) to service_role;
 grant execute on function public.ab_adv_trial_refund(integer,boolean) to service_role;
 commit;
+select pg_notify('pgrst','reload schema');
 select 'Ensayo aislado preparado' as resultado;

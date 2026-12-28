@@ -1,5 +1,5 @@
 /* Construye y navega el carrusel de productos destacados sin interpolar datos externos inseguros. */
-import { formatProductLocation } from "../lib/productLocation.js";
+import { formatProductLocations } from "../lib/productLocation.js";
 import { supabase } from "../lib/supabaseClient.js";
 import { getPublicProductHref } from "../lib/publicProductRoute.js";
 import { getPublicProviderHref } from "../lib/publicProviderRoute.js";
@@ -240,6 +240,10 @@ const renderFeaturedSection = (section, items) => {
     card.dataset.provider = String(item?.sellerName ?? "Vendedor");
     card.dataset.currency = String(item?.currency ?? "ARS");
     card.dataset.delivery = serializeDelivery(item?.deliveryMethods);
+    // Mantiene cobertura y precios al construir tarjetas desde la API.
+    card.dataset.location = String(item?.location ?? "");
+    card.dataset.locations = JSON.stringify(Array.isArray(item?.locations) ? item.locations : []);
+    card.dataset.shippingRates = JSON.stringify(item?.shippingRates && typeof item.shippingRates === "object" && !Array.isArray(item.shippingRates) ? item.shippingRates : {});
     card.dataset.stock = String(item?.stock ?? 1);
     card.innerHTML = `
       <a
@@ -272,7 +276,7 @@ const renderFeaturedSection = (section, items) => {
       </p>
       <ul class="ab-provider-product-card__details">
         <li>Fecha: <strong>${escapeHtml(formatDate(item?.createdAt))}</strong></li>
-        <li>Ubicación: <strong>${escapeHtml(formatProductLocation(item?.location))}</strong></li>
+        <li>Ubicación: <strong>${escapeHtml(formatProductLocations(item?.locations, item?.location))}</strong></li>
         <li>Entrega: <strong>${escapeHtml(formatDelivery(item?.deliveryMethods))}</strong></li>
       </ul>
 

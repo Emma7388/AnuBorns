@@ -4,6 +4,7 @@ import MainLayout from "../layouts/MainLayout.astro";
 import ConfirmationModal from "../components/ConfirmationModal.astro";
 import DeferredListControls from "../components/DeferredListControls.astro";
 import AccountNavigation from "../components/AccountNavigation.astro";
+import AfterSalesPanel from "../components/AfterSalesPanel.astro";
 ---
 
 <MainLayout title="Mis ventas" backHref="/mis-datos">
@@ -11,6 +12,7 @@ import AccountNavigation from "../components/AccountNavigation.astro";
     <AccountNavigation active="sales" />
     <!-- Panel principal -->
     <section class="ab-dark-panel ab-orders-panel ab-sales-preview">
+    <AfterSalesPanel role="seller" />
     <div class="ab-sales-section-heading">
       <h2>Pagos pendientes en Mercado Pago</h2>
     </div>

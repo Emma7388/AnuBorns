@@ -50,6 +50,9 @@ const toFeaturedItem = (product) => ({
   currency: String(product?.currency ?? "ARS"),
   imageUrl: String(product?.image_url ?? "").trim() || "/logo2.svg",
   location: String(product?.location ?? "").trim(),
+  // El carrito necesita las tarifas públicas sin consultar datos personales.
+  locations: Array.isArray(product?.locations) ? product.locations : [],
+  shippingRates: product?.shipping_rates && typeof product.shipping_rates === "object" && !Array.isArray(product.shipping_rates) ? product.shipping_rates : {},
   createdAt: String(product?.created_at ?? "").trim(),
   sellerName: String(product?.seller_name ?? "Vendedor"),
   sellerUserId: String(product?.user_id ?? "").trim(),
@@ -111,7 +114,7 @@ const getRecentAvailableProducts = async (supabaseAdmin) => {
   const { data: products, error } = await runWithTimeout(
     supabaseAdmin
       .from("products")
-      .select("id, title, description, price, currency, image_url, location, seller_name, user_id, delivery_methods, stock, publication_type, publication_status, publication_expires_at, created_at")
+      .select("id, title, description, price, currency, image_url, location, locations, shipping_rates, seller_name, user_id, delivery_methods, stock, publication_type, publication_status, publication_expires_at, created_at")
       .order("created_at", { ascending: false })
       .limit(PRODUCTS_QUERY_LIMIT),
   );
@@ -132,7 +135,7 @@ const getAvailableProductsForSellers = async (supabaseAdmin, sellers) => {
   const { data: products, error } = await runWithTimeout(
     supabaseAdmin
       .from("products")
-      .select("id, title, description, price, currency, image_url, location, seller_name, user_id, delivery_methods, stock, publication_type, publication_status, publication_expires_at, created_at")
+      .select("id, title, description, price, currency, image_url, location, locations, shipping_rates, seller_name, user_id, delivery_methods, stock, publication_type, publication_status, publication_expires_at, created_at")
       .in("user_id", sellerIds)
       .order("created_at", { ascending: false })
       .limit(PRODUCTS_QUERY_LIMIT),

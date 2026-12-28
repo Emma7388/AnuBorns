@@ -17,6 +17,10 @@ export const normalizeProductLocation = (value) => {
   return PRODUCT_LOCATION_OPTIONS.some((option) => option.value === normalized) ? normalized : "";
 };
 
+/* Convierte una ciudad admitida al texto que guardan los perfiles. */
+export const normalizeProfileCity = (value) =>
+  PRODUCT_LOCATION_OPTIONS.find((option) => option.value === normalizeProductLocation(value))?.label ?? "";
+
 /* Soporta la cobertura múltiple sin romper publicaciones creadas con location legado. */
 export const normalizeProductLocations = (value, fallback = "") => {
   const values = (Array.isArray(value) ? value : [value])
@@ -43,9 +47,14 @@ export const formatProductLocations = (value, fallbackLocation = "", fallback = 
 export const normalizeShippingRates = (value, locations = []) => {
   const input = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   const coverage = normalizeProductLocations(locations);
-  const shared = Number(input[ALL_PRODUCT_LOCATIONS]);
+  // Solo una cifra explícita puede representar un envío gratis; un campo vacío no.
+  const parseRate = (rate) => {
+    if ((typeof rate !== "number" && typeof rate !== "string") || (typeof rate === "string" && !rate.trim())) return NaN;
+    return Number(rate);
+  };
+  const shared = parseRate(input[ALL_PRODUCT_LOCATIONS]);
   return Object.fromEntries(coverage.flatMap((location) => {
-    const direct = Number(input[location]);
+    const direct = parseRate(input[location]);
     const amount = Number.isFinite(direct) ? direct : shared;
     return Number.isFinite(amount) && amount >= 0 && amount <= 5000
       ? [[location, Math.round(amount * 100) / 100]]

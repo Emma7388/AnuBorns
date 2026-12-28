@@ -1,0 +1,41 @@
+---
+// Revisión administrativa de solicitudes sin acceso a operaciones de pago.
+import MainLayout from "../../layouts/MainLayout.astro";
+import AdminNavigation from "../../components/AdminNavigation.astro";
+import "../../styles/admin.css";
+---
+<MainLayout title="Cambios y reembolsos" backHref="/admin/">
+  <AdminNavigation>
+    <section class="ab-dark-panel" data-admin-after-sales>
+      <div class="ab-admin-dashboard__head">
+        <div><h2>Cambios y reembolsos</h2><p class="ab-admin-dashboard__subtitle">Consultá las solicitudes e intervení cuando las partes pidan ayuda.</p></div>
+        <button id="admin-after-sales-refresh" class="ab-admin-primary-button" type="button">Actualizar</button>
+      </div>
+      <label>Estado <select id="admin-after-sales-filter"><option value="all">Todos</option><option value="needs_review">Necesitan revisión</option><option value="requested">Nuevas</option><option value="completed">Finalizadas</option></select></label>
+      <p id="admin-after-sales-status" aria-live="polite">Cargando solicitudes...</p>
+      <div id="admin-after-sales-list" class="ab-admin-after-sales-list"></div>
+    </section>
+    <!-- Solicitudes públicas pendientes, visibles únicamente para administración. -->
+    <section class="ab-dark-panel" data-admin-withdrawals>
+      <h2>Solicitudes públicas</h2>
+      <p>Revisá las solicitudes de compra y baja de servicio; verificá la identidad y la operación antes de actuar.</p>
+      <button type="button" class="ab-admin-primary-button" data-admin-withdrawals-refresh>Actualizar solicitudes</button>
+      <p data-admin-withdrawals-status aria-live="polite">Cargando...</p>
+      <div data-admin-withdrawals-list></div>
+    </section>
+    <!-- Bandeja de bajas: revisar no desactiva cuentas ni retira publicidad. -->
+    <section class="ab-dark-panel" data-admin-service-cancellations>
+      <h2>Solicitudes de baja</h2>
+      <p>Revisá cada solicitud antes de gestionar la baja. Marcarla revisada no modifica el servicio.</p>
+      <button type="button" class="ab-admin-primary-button" data-admin-service-cancellations-refresh>Actualizar solicitudes</button>
+      <p data-admin-service-cancellations-status aria-live="polite">Cargando...</p>
+      <div data-admin-service-cancellations-list></div>
+    </section>
+  </AdminNavigation>
+</MainLayout>
+<script>import "../../scripts/admin-after-sales.js"; import "../../scripts/admin-withdrawals.js"; import "../../scripts/admin-service-cancellations.js";</script>
+<style>
+  .ab-admin-after-sales-list { display: grid; gap: 10px; }
+  .ab-admin-after-sales-list :global(textarea) { display: block; width: 100%; min-height: 70px; padding: 8px; border: 1px solid var(--color-border-soft); border-radius: 8px; background: var(--color-field-bg); color: var(--color-text); font: inherit; }
+  .ab-admin-after-sales-list :global(button) { margin: 8px 8px 0 0; }
+</style>

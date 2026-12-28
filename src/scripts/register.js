@@ -1,5 +1,6 @@
 /* Formulario de registro: validaciones y alta de usuario. */
 import { supabase } from "../lib/supabaseClient";
+import { normalizeProfileCity } from "../lib/productLocation.js";
 import { AVATAR_MAX_BYTES, isAllowedAvatarType, resizeAvatarImage } from "../lib/imageResize";
 import { PENDING_AVATAR_KEY } from "../lib/pendingAvatar";
 import { buildProfileAuthMetadata } from "../lib/profileAuthMetadata.js";
@@ -145,7 +146,7 @@ const validateRegisterForm = () => {
     phone: normalizeDigits(phone?.value, 15),
     dni: normalizeDigits(dni?.value, 8),
     address: normalizeAddress(address?.value),
-    city: normalizePlace(city?.value),
+    city: normalizeProfileCity(city?.value),
     province: normalizePlace(province?.value),
     postalCode: normalizePostalCode(postal?.value),
   };
@@ -165,7 +166,7 @@ const validateRegisterForm = () => {
   markField(phone, values.phone.length < 8 ? "Ingresá un teléfono válido, solo números." : "", errors);
   markField(dni, values.dni.length < 7 || values.dni.length > 8 ? "Ingresá un DNI válido, solo números." : "", errors);
   markField(address, values.address.length < 4 ? "Ingresá una dirección más completa." : "", errors);
-  markField(city, values.city.length < 2 ? "Ingresá una ciudad válida." : "", errors);
+  markField(city, !values.city ? "Elegí Campana, Zárate o Lima." : "", errors);
   markField(province, values.province.length < 2 ? "Ingresá una provincia válida." : "", errors);
   markField(postal, values.postalCode.length < 4 ? "Ingresá un código postal válido." : "", errors);
 

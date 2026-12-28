@@ -1,0 +1,24 @@
+---
+// Información pública sobre la función de la plataforma y la gestión de posventa.
+import MainLayout from '../layouts/MainLayout.astro';
+---
+<MainLayout title="Política de devoluciones">
+  <section class="ab-dark-panel ab-return-policy">
+    <h1>Política de devoluciones y reembolsos</h1>
+    <h2>Cómo funciona la plataforma</h2>
+    <p>Desoluciones es una plataforma que facilita el encuentro entre compradores y vendedores. Los productos publicados por terceros son ofrecidos por cada vendedor; la plataforma facilita la gestión de la compra y de las solicitudes de posventa.</p>
+    <p>El vendedor participa en la atención de la solicitud y en la coordinación de una devolución o cambio. La plataforma puede intervenir para ayudar a las partes y dar seguimiento a la gestión. Las obligaciones y los derechos aplicables se determinan según la operación y la normativa vigente.</p>
+    <h2>Solicitar una devolución</h2>
+    <p>Podés revisar tu compra y solicitar un cambio o reembolso desde <a href="/mis-compras" data-astro-reload>Mis compras</a>. También podés acceder al <a href="/arrepentimiento" data-astro-reload>Botón de arrepentimiento y baja del servicio</a> sin iniciar sesión.</p>
+    <p>El derecho de arrepentimiento y las garantías aplicables dependen del tipo de operación, del producto y de las circunstancias del caso. Las condiciones informadas por el vendedor no pueden limitar los derechos que correspondan por ley.</p>
+    <h2>Gestión del dinero y del producto</h2>
+    <p>La solicitud no implica una devolución automática. Cuando corresponda un reembolso mediante Mercado Pago, su estado y acreditación dependen de la confirmación del procesador y del medio de pago utilizado.</p>
+    <p>El comprador y el vendedor coordinan la entrega del producto cuando corresponda. Los costos y condiciones de la devolución se determinan según el motivo y la normativa aplicable.</p>
+  </section>
+</MainLayout>
+<style>
+  .ab-return-policy { width: min(780px, 100%); margin: 20px auto; padding: 20px; }
+  .ab-return-policy h2 { margin-top: 24px; font-size: 1.1rem; }
+  .ab-return-policy p { margin-block: 12px; line-height: 1.5; }
+  .ab-return-policy a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+</style>

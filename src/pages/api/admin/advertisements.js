@@ -56,15 +56,18 @@ export const POST = async ({ request }) => {
   const reason = cleanReason(body.data?.reason);
   if (!advertisementId || !["approve", "reject"].includes(action)) return jsonResponse({ error: "Acción de revisión inválida." }, 400);
   if (action === "reject" && reason.length < 4) return jsonResponse({ error: "Indicá un motivo para el rechazo." }, 400);
-  const fetchAd = (withArchive) => supabaseAdmin.from("advertisements")
-    .select(withArchive ? "id,user_id,image_url,status,brand_name,current_payment_id,archived_at" : "id,user_id,image_url,status,brand_name,current_payment_id")
+  const fetchAd = (withArchive, withRetirement = false) => supabaseAdmin.from("advertisements")
+    .select((withArchive ? "id,user_id,image_url,status,brand_name,current_payment_id,archived_at" : "id,user_id,image_url,status,brand_name,current_payment_id") + (withRetirement ? ",retirement_started_at" : ""))
     .eq("id", advertisementId).maybeSingle();
   let archiveAvailable = true;
-  let { data: advertisement, error: adError } = await fetchAd(true);
-  if (isArchiveColumnUnavailable(adError)) { archiveAvailable = false; ({ data: advertisement, error: adError } = await fetchAd(false)); }
+  let retirementAvailable = true;
+  let { data: advertisement, error: adError } = await fetchAd(true, true);
+  if (String(adError?.code ?? "") === "42703" && /retirement_started_at/i.test(String(adError?.message ?? ""))) { retirementAvailable = false; ({ data: advertisement, error: adError } = await fetchAd(true)); }
+  if (isArchiveColumnUnavailable(adError)) { archiveAvailable = false; retirementAvailable = false; ({ data: advertisement, error: adError } = await fetchAd(false)); }
   if (adError) return jsonResponse({ error: "No se pudo consultar la publicidad." }, 503);
   if (!advertisement) return jsonResponse({ error: "Publicidad no encontrada." }, 404);
   if (advertisement.archived_at) return jsonResponse({ error: "La publicidad fue retirada por su titular." }, 409);
+  if (advertisement.retirement_started_at) return jsonResponse({ error: "La publicidad está en proceso de retiro." }, 409);
   if (advertisement.status !== "pending_review") return jsonResponse({ error: "La publicidad no está pendiente de revisión." }, 409);
   const { data: approvedPayment } = await supabaseAdmin.from("advertisement_payments")
     .select("id").eq("id", advertisement.current_payment_id).eq("advertisement_id", advertisement.id).eq("status", "approved").maybeSingle();
@@ -90,6 +93,7 @@ export const POST = async ({ request }) => {
   let updateQuery = supabaseAdmin.from("advertisements").update(update).eq("id", advertisement.id)
     .eq("status", "pending_review").eq("current_payment_id", approvedPayment.id);
   if (archiveAvailable) updateQuery = updateQuery.is("archived_at", null);
+  if (retirementAvailable) updateQuery = updateQuery.is("retirement_started_at", null);
   const { data, error } = await updateQuery.select("id,status,starts_at,expires_at,review_note").maybeSingle();
   if (error || !data) {
     await writeAdminAudit(supabaseAdmin, { ...auditBase, event: "advertisement_review_failed", status: "failed" });

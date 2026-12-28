@@ -4,13 +4,14 @@ import MainLayout from "../layouts/MainLayout.astro";
 import TitleBadge from "../components/TitleBadge.astro";
 import TurnstileModal from "../components/TurnstileModal.astro";
 const turnstileEnabled = Boolean(String(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? "").trim());
+const accountRecoveryEnabled = process.env.ACCOUNT_LIFECYCLE_ENABLED === "true";
 ---
 
 <MainLayout title="Iniciar sesión">
   <section class="ab-dark-panel ab-login-panel">
     <TitleBadge title="Ingresá a tu cuenta" icon="/icons/iniciarsesion.svg" tone="primary" />
 
-    <form class="ab-form" id="login-form" method="post" data-turnstile-enabled={String(turnstileEnabled)}>
+    <form class="ab-form" id="login-form" method="post" data-turnstile-enabled={String(turnstileEnabled)} data-account-recovery-enabled={String(accountRecoveryEnabled)}>
       <label for="email">Email</label>
       <input
         id="email"
@@ -62,6 +63,20 @@ const turnstileEnabled = Boolean(String(import.meta.env.PUBLIC_TURNSTILE_SITE_KE
       <p id="login-feedback" class="ab-muted-text" aria-live="polite"></p>
     </form>
   </section>
+  {/* El diálogo solo está disponible cuando el circuito completo se habilite. */}
+  {accountRecoveryEnabled && (
+    <dialog id="account-recovery-dialog" class="ab-account-recovery-dialog" aria-labelledby="account-recovery-title">
+      <form method="dialog">
+        <h2 id="account-recovery-title">Recuperar tu cuenta</h2>
+        <p>Tu cuenta está desactivada. ¿Querés volver a utilizarla?</p>
+        <p data-account-recovery-deadline></p>
+        <div class="ab-account-recovery-actions">
+          <button type="submit" value="confirm" class="ab-cta-button">Recuperar cuenta</button>
+          <button type="submit" value="cancel" class="ab-cta-button ab-cta-button--ghost">Ahora no</button>
+        </div>
+      </form>
+    </dialog>
+  )}
   <TurnstileModal />
 </MainLayout>
 
@@ -70,6 +85,20 @@ const turnstileEnabled = Boolean(String(import.meta.env.PUBLIC_TURNSTILE_SITE_KE
     border: 0;
     box-shadow: var(--card-depth-shadow);
   }
+
+  .ab-account-recovery-dialog {
+    width: min(460px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 20px;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 12px;
+    background: var(--color-surface-solid);
+    color: var(--color-text);
+  }
+  .ab-account-recovery-dialog::backdrop { background: var(--color-modal-backdrop); }
+  .ab-account-recovery-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
   .ab-login-forgot {
     width: fit-content;

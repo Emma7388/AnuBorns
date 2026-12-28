@@ -30,6 +30,10 @@ const getRpcFailure = (payload = {}) => {
         : [],
     };
   }
+  // El checkout atómico no expone qué cuenta impidió completar la operación.
+  if (code === "account_unavailable") {
+    return { ok: false, status: 409, code, error: "No se puede completar la compra en este momento.", soldProductIds: [] };
+  }
   if (["products_changed", "products_invalid", "duplicate_products"].includes(code)) {
     return {
       ok: false,

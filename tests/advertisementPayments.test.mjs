@@ -45,7 +45,9 @@ test("una publicidad pendiente ofrece retomar la preferencia sólo tras consulta
   ]);
   assert.match(client, /Continuar pago/);
   assert.ok(checkout.indexOf("getAuthenticatedUser") < checkout.indexOf('eq("user_id", auth.user.id)'));
-  assert.ok(checkout.indexOf("payments/search?external_reference=") < checkout.indexOf("reused: true"));
+  // La rama de Orders tiene su propia consulta; aquí verificamos Preferences.
+  const preferenceBranch = checkout.slice(checkout.indexOf("payments/search?external_reference="));
+  assert.ok(preferenceBranch.indexOf("payments/search?external_reference=") >= 0 && preferenceBranch.indexOf("reused: true") > 0);
   assert.match(checkout, /applyAdvertisementPayment\(supabaseAdmin, payment\)/);
   assert.match(checkout, /if \(pending\.payment_id && search\.payments\.length === 0\)/);
   assert.doesNotMatch(checkout, /stale_preference/);

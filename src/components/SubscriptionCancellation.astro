@@ -1,0 +1,42 @@
+---
+// Comparte la solicitud de baja con el alcance elegido sin ejecutar eliminaciones.
+const { kind } = Astro.props;
+const isAccount = kind === 'account';
+---
+<section class="ab-dark-panel ab-subscription-cancellation" data-subscriptions-page data-subscriptions-kind={kind} aria-busy="true" hidden>
+  {isAccount ? (
+    <>
+      <h2>Eliminar cuenta</h2>
+      <p>Podés solicitar la baja de tu cuenta. Revisaremos la solicitud antes de cambiar tu acceso o tus datos.</p>
+      <button type="button" class="ab-cta-button ab-profile-action ab-profile-action--edit" data-cancel-account>Solicitar eliminación de cuenta</button>
+    </>
+  ) : (
+    <>
+      <h2>Baja de publicidad</h2>
+      <p>Elegí una publicidad para solicitar su baja. La solicitud no genera un reembolso automático.</p>
+      <label>Publicidad <select data-cancel-advertisement></select></label>
+      <button type="button" class="ab-cta-button ab-profile-action ab-profile-action--buy" data-cancel-ad-button>Solicitar baja de publicidad</button>
+    </>
+  )}
+  <p data-subscriptions-status role="status" aria-live="polite">Cargando...</p>
+  <div data-subscriptions-requests></div>
+</section>
+<dialog class="ab-subscription-cancellation__dialog" data-subscriptions-confirm aria-labelledby="subscriptions-confirm-title">
+  <form method="dialog">
+    <h2 id="subscriptions-confirm-title">Confirmar solicitud</h2>
+    <p data-subscriptions-confirm-text></p>
+    <button value="cancel" class="ab-cta-button ab-profile-action ab-profile-action--edit">Volver</button>
+    <button value="confirm" class="ab-cta-button ab-profile-action ab-profile-action--buy">Enviar solicitud</button>
+  </form>
+</dialog>
+<script>import '../scripts/subscriptions.js';</script>
+<style>
+  .ab-subscription-cancellation { padding: 16px; min-width: 0; }
+  .ab-subscription-cancellation p { margin-block: 10px; }
+  .ab-subscription-cancellation label { display: grid; gap: 6px; margin-bottom: 10px; }
+  .ab-subscription-cancellation select { width: 100%; padding: 10px; color: var(--color-text); background: var(--color-field-bg); border: 1px solid var(--color-border-soft); border-radius: 8px; }
+  .ab-subscription-cancellation__dialog { width: min(480px, calc(100% - 24px)); margin: auto; padding: 20px; border: 0; border-radius: 12px; background: var(--color-surface-solid); color: var(--color-text); }
+  .ab-subscription-cancellation__dialog::backdrop { background: var(--color-modal-backdrop); }
+  .ab-subscription-cancellation__dialog form { display: flex; flex-wrap: wrap; gap: 12px; }
+  .ab-subscription-cancellation__dialog h2, .ab-subscription-cancellation__dialog p { width: 100%; }
+</style>

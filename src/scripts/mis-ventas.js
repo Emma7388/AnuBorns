@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabaseClient";
 import { invalidateSalesSummaryCache } from "../lib/salesSummaryClient";
 import { fetchSalesList } from "../lib/salesListClient";
 import { purchaseDetailStyles } from "../lib/purchaseDetailStyles.js";
-import { formatProductLocation } from "../lib/productLocation.js";
+import { formatProductLocations } from "../lib/productLocation.js";
 import { formatPublicationRemaining, getMonthlyPublicationTiming } from "../lib/publicationTiming.js";
 import { writeStorageValue } from "../lib/browserStorage.js";
 import { getPublicProductHref } from "../lib/publicProductRoute.js";
@@ -829,6 +829,7 @@ const renderSoldProducts = (products) => {
             <img src="/icons/detalle.svg" alt="" aria-hidden="true" />
             <span>Detalle de venta</span>
           </button>
+          ${dispatchable && saleOrderId ? `<button type="button" class="ab-provider-product-card__button ab-provider-product-card__button--ghost ab-is-hidden" data-after-sales-refund="${escapeHtml(saleOrderId)}" hidden>Reembolsar compra</button>` : ""}
           <button
             type="button"
             class="ab-provider-product-card__button ${isPendingDispatch ? "ab-provider-product-card__button--buy" : "ab-provider-product-card__button--ghost"}"
@@ -946,7 +947,7 @@ const renderMyProducts = (products) => {
     const safeImageUrl = escapeHtml(product.image_url || "/logo2.svg");
     const safeTitle = escapeHtml(product.title || "Sin título");
     const safeCurrency = escapeHtml(product.currency || "ARS");
-    const safeLocation = escapeHtml(formatProductLocation(product.location));
+    const safeLocation = escapeHtml(formatProductLocations(product.locations, product.location));
     const safeProductId = String(product.id || "").trim();
     const monthly = product.publication_type === "monthly";
     const monthlyTiming = getMonthlyPublicationTiming({
@@ -1211,7 +1212,7 @@ const loadPublishedProducts = async ({ force = false } = {}) => {
     const to = publishedProductsTo instanceof HTMLInputElement ? publishedProductsTo.value : "";
     let productsQuery = supabase
       .from("products")
-      .select("id,title,description,price,currency,image_url,location,delivery_methods,pickup_address,stock,publication_type,publication_status,publication_expires_at,created_at")
+      .select("id,title,description,price,currency,image_url,location,locations,delivery_methods,pickup_address,stock,publication_type,publication_status,publication_expires_at,created_at")
       .eq("user_id", currentUserId)
       .order("created_at", { ascending: false });
     if (from) productsQuery = productsQuery.gte("created_at", `${from}T00:00:00.000Z`);

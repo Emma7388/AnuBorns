@@ -4,7 +4,7 @@ import { getFeaturedProducts } from "../lib/featuredProducts.js";
 import TitleBadge from "./TitleBadge.astro";
 import ConfirmationModal from "./ConfirmationModal.astro";
 import { getCurrentInternalPath, withReturnPath } from "../lib/internalNavigation.js";
-import { formatProductLocation } from "../lib/productLocation.js";
+import { formatProductLocations } from "../lib/productLocation.js";
 import { getPublicProviderHref } from "../lib/publicProviderRoute.js";
 
 const { title = "Productos destacados", featured } = Astro.props;
@@ -79,6 +79,9 @@ const serializeDelivery = (value) =>
           data-provider={item.sellerName}
           data-currency={item.currency}
           data-delivery={serializeDelivery(item.deliveryMethods)}
+          data-location={item.location}
+          data-locations={JSON.stringify(item.locations || [])}
+          data-shipping-rates={JSON.stringify(item.shippingRates || {})}
           data-stock={item.stock}
         >
           <a
@@ -106,12 +109,12 @@ const serializeDelivery = (value) =>
           </div>
 
           </div>
-          <p class="ab-provider-product-card__description"><strong>Detalle:</strong>
+          <p class="ab-provider-product-card__description"><strong>Detalle:</strong>{" "}
             {item.description || "Sin descripción"}
           </p>
           <ul class="ab-provider-product-card__details">
             <li>Fecha: <strong>{formatDate(item.createdAt)}</strong></li>
-            <li>Ubicación: <strong>{formatProductLocation(item.location)}</strong></li>
+            <li>Ubicación: <strong>{formatProductLocations(item.locations, item.location)}</strong></li>
             <li>Entrega: <strong>{formatDelivery(item.deliveryMethods)}</strong></li>
           </ul>
 

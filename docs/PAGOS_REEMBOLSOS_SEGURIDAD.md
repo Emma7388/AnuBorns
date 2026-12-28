@@ -110,7 +110,7 @@ Esto evita que un producto vuelva al catálogo mientras hay una operación aprob
 
 ### Envío por ciudad, cobrado al comprador
 
-Cada publicación con envío declara cobertura en una o varias de estas ciudades: Campana, Zárate y Lima. El vendedor fija una tarifa ARS de $0 a $5.000 para cada ciudad; si cubre las tres, la interfaz permite una única tarifa compartida. La migración incremental es `docs/supabase-product-shipping-rates.sql` y debe ejecutarse antes de desplegar este cambio.
+Cada publicación con envío declara cobertura en una o varias de estas ciudades: Campana, Zárate y Lima. El vendedor fija una tarifa ARS de $0 a $5.000 para cada ciudad; si cubre las tres, la interfaz permite una única tarifa compartida. La migración incremental `docs/supabase-product-shipping-rates.sql` fue instalada y verificada: cinco publicaciones con envío requieren tarifas y siete usan cobertura legada. La versión segura no modifica las filas antiguas: conserva location como respaldo y deja vacías las tarifas, que el vendedor debe configurar antes de ofrecer envío; no se supone que sea gratis. La vista pública expone solo cobertura y tarifa, sin datos personales. La ejecución de prueba termina en ROLLBACK y se encuentra en `docs/supabase-product-shipping-rates-dry-run.sql`.
 
 El navegador sólo muestra una estimación. `src/lib/checkoutServer.js` vuelve a leer producto, cobertura y tarifa en el servidor: rechaza destinos no cubiertos, ignora cualquier importe enviado por el cliente y suma el envío al total de la orden y a la preferencia de Mercado Pago. La comisión de AnuBorns sigue calculándose sólo sobre los productos, nunca sobre logística.
 

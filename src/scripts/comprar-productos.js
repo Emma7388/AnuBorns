@@ -72,6 +72,8 @@ const refreshCartButtons = async () => {
 const markAsOwnPublication = (card, button) => {
   button.remove();
   card.classList.add("is-own-publication");
+  // Solo la ficha de detalle incluye este enlace; el servidor verifica la propiedad al editar.
+  card.querySelector("[data-own-product-edit]")?.classList.remove("ab-is-hidden");
   if (card.querySelector(".ab-provider-product-card__own-label")) return;
 
   const label = document.createElement("p");

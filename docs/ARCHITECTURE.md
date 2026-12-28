@@ -41,6 +41,8 @@ La siguiente mejora reemplazó el rate limit por una RPC atómica compartida ent
 ### Layouts y componentes
 
 - `src/components/AdvertisingSection.astro`: panel reutilizable de Nuestras firmas en Compra; sólo muestra publicidades aprobadas y vigentes, con imagen propia y enlace limpio al catálogo cuando el anunciante posee stock activo. Las firmas se consultan por páginas y se muestran de a una; `src/scripts/advertising-carousel.js` avanza cada tres segundos, permite pausar y respeta movimiento reducido.
+- `src/lib/publicSellerCatalog.js`: consulta los productos públicos del vendedor con su categoría y conserva un respaldo si la relación no está disponible.
+- Posventa en preparación: `docs/POSVENTA_CAMBIOS_REEMBOLSOS.md` describe solicitudes, reservas, reembolsos y mediación; requiere migración y pruebas coordinadas antes de usarlo.
 - `src/layouts/BaseLayout.astro`: documento HTML y metadatos base.
 - `src/layouts/MainLayout.astro`: header, footer, estilos globales y navegación de regreso segura.
 - `src/components/Header.astro`: sesión, carrito, avatar y cierre de sesión.

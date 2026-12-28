@@ -1,0 +1,12 @@
+---
+// La baja de cuenta se solicita por separado de las publicidades.
+import MainLayout from '../../layouts/MainLayout.astro';
+import AccountNavigation from '../../components/AccountNavigation.astro';
+import SubscriptionCancellation from '../../components/SubscriptionCancellation.astro';
+---
+<MainLayout title="Eliminar cuenta" backHref="/suscripciones">
+  <div class="ab-account-layout">
+    <AccountNavigation active="subscriptions" />
+    <SubscriptionCancellation kind="account" />
+  </div>
+</MainLayout>

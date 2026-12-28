@@ -35,6 +35,10 @@ import MainLayout from "../layouts/MainLayout.astro";
       </div>
     </div>
   </section>
+  <!-- Acceso público visible desde el inicio, sin exigir sesión. -->
+  <div class="hero-withdrawal">
+    <a href="/arrepentimiento" data-astro-reload>Botón de arrepentimiento y baja del servicio</a>
+  </div>
 </MainLayout>
 
 <style>
@@ -78,8 +82,9 @@ import MainLayout from "../layouts/MainLayout.astro";
   }
 
   .hero-logo {
-    /* La grilla del contenedor centra el arte; no usamos offsets manuales. */
-    height: 95%;
+    /* Ajusta el arte al círculo sin recortar las letras ni mover su centro. */
+    width: 82%;
+    height: 82%;
     object-fit: contain;
     object-position: center;
   }
@@ -93,6 +98,30 @@ import MainLayout from "../layouts/MainLayout.astro";
     line-height: 1.2;
     text-align: center;
   }
+
+  /* Texto discreto, con área táctil suficiente y fuera del hero. */
+  .hero-withdrawal {
+    position: fixed;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    min-height: 44px;
+    max-width: calc(100vw - 24px);
+    padding: 4px 8px;
+    color: color-mix(in srgb, var(--color-text) 84%, var(--color-surface-solid));
+    background: color-mix(in srgb, var(--color-surface-solid) 84%, transparent);
+    border-radius: 6px;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-align: right;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    z-index: 1;
+  }
+
+  .hero-withdrawal a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
   .hero-buttons {
     display: flex;

@@ -9,10 +9,12 @@ import { getSupabaseAdmin } from "../../lib/supabaseServer.js";
 
 const ownAdvertisements = async (supabaseAdmin, userId) => {
   const fields = "id,brand_name,image_url,link_to_catalog,status,starts_at,expires_at,review_note,created_at,updated_at";
-  const fetchAds = (withArchive) => supabaseAdmin.from("advertisements").select(withArchive ? fields + ",archived_at" : fields)
+  const fetchAds = (withArchive, withRetirement = false) => supabaseAdmin.from("advertisements").select((withArchive ? fields + ",archived_at" : fields) + (withRetirement ? ",retirement_started_at" : ""))
     .eq("user_id", userId).order("created_at", { ascending: false }).limit(100);
   let archiveAvailable = true;
-  let { data: advertisements, error } = await fetchAds(true);
+  let { data: advertisements, error } = await fetchAds(true, true);
+  // La entrega puede desplegarse antes de instalar la nueva migración.
+  if (String(error?.code ?? "") === "42703" && /retirement_started_at/i.test(String(error?.message ?? ""))) ({ data: advertisements, error } = await fetchAds(true));
   if (isArchiveColumnUnavailable(error)) { archiveAvailable = false; ({ data: advertisements, error } = await fetchAds(false)); }
   if (error) return { error };
   const ids = (advertisements ?? []).map((item) => item.id);
@@ -44,7 +46,7 @@ export const GET = async ({ request }) => {
   const result = await ownAdvertisements(supabaseAdmin, auth.user.id);
   return result.error
     ? jsonResponse({ error: "No se pudieron cargar tus publicidades." }, 500)
-    : jsonResponse(result);
+    : jsonResponse({ ...result, retirementEnabled: process.env.ADVERTISEMENT_ORDERS_ENABLED === "true" });
 };
 
 export const POST = async ({ request }) => {

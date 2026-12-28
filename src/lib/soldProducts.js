@@ -1,4 +1,5 @@
 /* Identifica publicaciones sin stock o no vigentes para retirarlas del catálogo. */
+import { filterActiveAccountOwners } from "./accountVisibility.js";
 const normalizeProductIds = (productIds = []) =>
   [...new Set(
     (Array.isArray(productIds) ? productIds : [])
@@ -12,16 +13,19 @@ export const getSoldProductIds = async (supabaseAdmin, productIds = []) => {
 
   const { data, error } = await supabaseAdmin
     .from("products")
-    .select("id,stock,publication_status,publication_type,publication_expires_at")
+    .select("id,user_id,stock,publication_status,publication_type,publication_expires_at")
     .in("id", ids);
 
   if (error) {
     throw error;
   }
 
+  const visible = await filterActiveAccountOwners(supabaseAdmin, data ?? []);
+  const visibleIds = new Set(visible.map((row) => String(row?.id ?? '').trim()));
   return new Set(
     (data ?? [])
       .filter((row) => {
+        if (!visibleIds.has(String(row?.id ?? '').trim())) return true;
         if (Number(row?.stock ?? 0) < 1 || row?.publication_status !== "active") return true;
         return row?.publication_type === "monthly"
           && (!row?.publication_expires_at || Date.parse(row.publication_expires_at) <= Date.now());
@@ -32,7 +36,7 @@ export const getSoldProductIds = async (supabaseAdmin, productIds = []) => {
 };
 
 export const filterAvailableProducts = async (supabaseAdmin, products = []) => {
-  const safeProducts = Array.isArray(products) ? products : [];
+  const safeProducts = await filterActiveAccountOwners(supabaseAdmin, Array.isArray(products) ? products : []);
   if (safeProducts.length === 0) return safeProducts;
 
   const soldProductIds = new Set(safeProducts.filter((product) => {

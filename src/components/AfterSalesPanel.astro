@@ -1,0 +1,64 @@
+---
+// Panel compartido de solicitudes y modal; los datos se construyen en el navegador.
+interface Props { role: "buyer" | "seller" }
+const { role } = Astro.props;
+---
+<section class="ab-dark-panel ab-after-sales" data-after-sales-panel={role} hidden>
+  <h2>🔄 Cambios y reembolsos</h2>
+  <p data-after-sales-message role="status" aria-live="polite"></p>
+  <div data-after-sales-cases></div>
+  {role === "seller" && <div data-after-sales-stock></div>}
+</section>
+{role === "buyer" && (
+  <dialog class="ab-after-sales-dialog" data-after-sales-dialog aria-labelledby="after-sales-title">
+    <form data-after-sales-form>
+      <h2 id="after-sales-title">Solicitar cambio o reembolso</h2>
+      <label>Producto <select name="item" required></select></label>
+      <label>Tipo de solicitud
+        <select name="type" required><option value="exchange">Cambio de producto</option><option value="refund">Reembolso total</option></select>
+      </label>
+      <p>El reembolso total corresponde a toda la compra, incluidos los productos y costos cobrados en esa orden.</p>
+      <label>Cantidad <input name="quantity" type="number" min="1" max="100" value="1" required /></label>
+      <label>Contanos el motivo <textarea name="reason" minlength="5" maxlength="1000" required></textarea></label>
+      <p data-after-sales-form-message role="status" aria-live="polite"></p>
+      <div class="ab-after-sales-actions">
+        <button type="button" class="ab-cta-button ab-cta-button--ghost" data-after-sales-close>Cancelar</button>
+        <button type="submit" class="ab-cta-button">Enviar solicitud</button>
+      </div>
+    </form>
+  </dialog>
+)}
+{role === "seller" && (
+  <dialog class="ab-after-sales-dialog" data-after-sales-refund-dialog aria-labelledby="after-sales-refund-title">
+    <form data-after-sales-refund-form>
+      <h2 id="after-sales-refund-title">Confirmar reembolso total</h2>
+      <p data-after-sales-refund-summary></p>
+      <p>Se solicitará la devolución de toda la compra a Mercado Pago. El resultado puede tardar en confirmarse.</p>
+      <p data-after-sales-refund-message role="status" aria-live="polite"></p>
+      <div class="ab-after-sales-actions">
+        <button type="button" class="ab-cta-button ab-cta-button--ghost" data-after-sales-refund-close>Cancelar</button>
+        <button type="submit" class="ab-cta-button">Solicitar reembolso total</button>
+      </div>
+    </form>
+  </dialog>
+)}
+<script>
+  import "../scripts/after-sales.js";
+</script>
+<style>
+  .ab-after-sales { margin-top: 16px; padding: 16px; }
+  .ab-after-sales[hidden] { display: none; }
+  .ab-after-sales h2 { font-size: 1.15rem; margin-bottom: 8px; }
+  .ab-after-sales :global(.ab-after-sales-case) { padding: 12px; margin-top: 10px; border-radius: 10px; background: var(--color-panel-tint); }
+  .ab-after-sales :global(.ab-after-sales-case p) { margin: 4px 0; overflow-wrap: anywhere; }
+  .ab-after-sales :global(.ab-after-sales-case button), .ab-after-sales :global(.ab-after-sales-case select) { margin: 6px 6px 0 0; }
+  .ab-after-sales :global(.ab-after-sales-case textarea) { display: block; width: 100%; min-height: 72px; padding: 8px; border: 1px solid var(--color-border-soft); border-radius: 8px; background: var(--color-field-bg); color: var(--color-text); font: inherit; }
+  .ab-after-sales-dialog { margin: auto; width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; border: 0; border-radius: 14px; padding: 18px; background: var(--color-surface-solid); color: var(--color-text); }
+  .ab-after-sales-dialog::backdrop { background: var(--color-modal-backdrop); }
+  .ab-after-sales-dialog form, .ab-after-sales-dialog label { display: grid; gap: 8px; }
+  .ab-after-sales-dialog form { gap: 12px; }
+  .ab-after-sales-dialog input, .ab-after-sales-dialog select, .ab-after-sales-dialog textarea { width: 100%; padding: 10px; border: 1px solid var(--color-border-soft); border-radius: 8px; background: var(--color-field-bg); color: var(--color-text); font: inherit; }
+  .ab-after-sales-dialog textarea { min-height: 100px; resize: vertical; }
+  .ab-after-sales-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ab-after-sales-actions button { flex: 1 1 150px; }
+</style>

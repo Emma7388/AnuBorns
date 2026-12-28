@@ -137,6 +137,10 @@ export const POST = async ({ request }) => {
     );
 
     if (upsertError) {
+      // La base bloquea el despacho cuando existe una solicitud de posventa abierta.
+      if (String(upsertError.message ?? "").includes("after_sales_case_open")) {
+        return jsonResponse({ error: "La compra tiene una solicitud de cambio o reembolso en curso." }, 409);
+      }
       return jsonResponse({ error: "No se pudo guardar el estado de entrega." }, 500);
     }
 

@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabaseClient";
 import { isSafeInternalPath } from "../lib/internalNavigation";
 import { postAudit } from "./audit.js";
 import { requestCaptcha } from "../lib/turnstile.js";
+import { recoverAccountAfterLogin } from "../lib/accountRecovery.js";
 import {
   fetchUserProfile,
   getDisplayNameFromProfile,
@@ -211,6 +212,15 @@ const handleLoginSubmit = async (event) => {
       feedback.textContent = "Credenciales inválidas.";
       return;
     }
+
+    // Una baja voluntaria requiere confirmación antes de entrar nuevamente.
+    const recovery = await recoverAccountAfterLogin({
+      enabled: loginForm.dataset.accountRecoveryEnabled === "true",
+      session: data?.session,
+      dialog: document.getElementById("account-recovery-dialog"),
+      signOut: () => supabase.auth.signOut({ scope: "local" }),
+    });
+    if (!recovery.ok) { feedback.textContent = recovery.error; return; }
 
     /* Registro de auditoría y navegación posterior al login. */
     postAudit("login_success").catch(() => {});

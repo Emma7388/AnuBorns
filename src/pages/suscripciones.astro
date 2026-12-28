@@ -1,0 +1,31 @@
+---
+// Inicio privado con accesos separados a publicidad y baja de cuenta.
+import MainLayout from '../layouts/MainLayout.astro';
+import AccountNavigation from '../components/AccountNavigation.astro';
+---
+<MainLayout title="Suscripciones" backHref="/mis-datos">
+  <div class="ab-account-layout" data-subscription-menu aria-busy="true" hidden>
+    <AccountNavigation active="subscriptions" />
+    <section class="ab-dark-panel ab-subscription-menu">
+      <h2>Suscripciones</h2>
+      <p>Elegí qué querés gestionar.</p>
+      <div class="ab-subscription-menu__boxes">
+        <a class="ab-cta-button ab-profile-action ab-profile-action--buy ab-subscription-menu__box" href="/publicidad" data-astro-reload>
+          <img src="/icons/destacado.svg" alt="" aria-hidden="true" /><span>Publicidad</span>
+        </a>
+        <a class="ab-cta-button ab-profile-action ab-profile-action--edit ab-subscription-menu__box" href="/suscripciones/cuenta" data-astro-reload>
+          <img src="/icons/salir.svg" alt="" aria-hidden="true" /><span>Eliminar cuenta</span>
+        </a>
+      </div>
+    </section>
+  </div>
+  <noscript><p>Para gestionar tus servicios, <a href="/login?returnTo=%2Fsuscripciones">iniciá sesión</a>.</p></noscript>
+</MainLayout>
+<script>import '../scripts/subscription-menu.js';</script>
+<style>
+  .ab-subscription-menu { min-width: 0; padding: 18px; }
+  .ab-subscription-menu p { margin-block: 10px 16px; }
+  .ab-subscription-menu__boxes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .ab-subscription-menu__box { min-width: 0; min-height: 110px; padding: 12px; display: flex; flex-direction: column; justify-content: center; gap: 8px; text-align: center; white-space: normal; }
+  .ab-subscription-menu__box img { width: 30px; height: 30px; object-fit: contain; }
+</style>

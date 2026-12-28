@@ -14,7 +14,7 @@ const getAccountControl = async (supabaseAdmin, userId) => {
     .eq("user_id", userId)
     .maybeSingle();
 
-  if (error && !isMissingAccountControlTable(error)) {
+  if (error && (!isMissingAccountControlTable(error) || process.env.ACCOUNT_LIFECYCLE_ENABLED === "true")) {
     return { ok: false, status: 503, error: "No se pudo validar el estado de la cuenta." };
   }
   return { ok: true, control: data ?? null };
@@ -25,7 +25,7 @@ const isAuthUserBanned = (user) => {
   return !Number.isNaN(bannedUntil.getTime()) && bannedUntil.getTime() > Date.now();
 };
 
-export const getAuthenticatedUser = async (supabaseAdmin, request) => {
+const getBasicAuthenticatedUser = async (supabaseAdmin, request) => {
   const authHeader = request.headers.get("authorization");
   if (!authHeader?.startsWith("Bearer ")) {
     return { ok: false, status: 401, error: "No autorizado." };
@@ -52,4 +52,25 @@ export const getAuthenticatedUser = async (supabaseAdmin, request) => {
   }
 
   return { ok: true, user: data.user, accountControl: account.control };
+};
+
+// Recuperación verifica sesión y suspensión, pero admite una baja voluntaria.
+export const getAccountRecoveryUser = getBasicAuthenticatedUser;
+
+export const getAuthenticatedUser = async (supabaseAdmin, request) => {
+  const auth = await getBasicAuthenticatedUser(supabaseAdmin, request);
+  if (!auth.ok) return auth;
+  // El control se activa solo tras instalar y probar el ciclo voluntario completo.
+  if (process.env.ACCOUNT_LIFECYCLE_ENABLED === "true") {
+    const { data: lifecycle, error: lifecycleError } = await supabaseAdmin
+      .from("account_lifecycle").select("status").eq("user_id", auth.user.id).maybeSingle();
+    // Ante errores o estados desconocidos, no permitir operaciones.
+    if (lifecycleError || (lifecycle && !["active", "inactive"].includes(lifecycle.status))) {
+      return { ok: false, status: 503, error: "No se pudo validar el estado de la cuenta." };
+    }
+    if (lifecycle?.status === "inactive") {
+      return { ok: false, status: 403, code: "account_inactive", error: "Tu cuenta está desactivada. Iniciá sesión para consultar su recuperación." };
+    }
+  }
+  return auth;
 };

@@ -87,6 +87,7 @@ textarea {
   --color-disabled-text: rgba(23, 33, 28, 0.62);
   --header-height: clamp(82px, 10dvh, 104px);
   --footer-height: clamp(42px, 5dvh, 52px);
+  --page-back-height: 44px;
   --chrome-peek-size: 10px;
   --card-radius: 12px;
   --card-padding: 12px;
@@ -307,7 +308,7 @@ input[type="reset"],
 }
 
 .ab-main-choice-page {
-  min-height: calc(100dvh - var(--header-height) - var(--footer-height) - 48px);
+  min-height: calc(100dvh - var(--header-height) - var(--footer-height) - 48px - var(--page-back-height));
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -317,7 +318,7 @@ input[type="reset"],
 @media (max-width: 560px) {
   .ab-main-choice-page {
     min-height: calc(
-      100dvh - var(--header-height) - var(--footer-height) - 40px
+      100dvh - var(--header-height) - var(--footer-height) - 40px - var(--page-back-height)
     );
     gap: 12px;
   }

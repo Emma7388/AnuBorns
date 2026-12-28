@@ -80,3 +80,12 @@ test("reconoce el conflicto final impuesto por el trigger", () => {
   );
   assert.equal(isProductReservationConflictError({ message: "otro error" }), false);
 });
+
+test("rechaza una cuenta no disponible sin identificarla", async () => {
+  const supabase = { rpc: async () => ({ data: { ok: false, code: "account_unavailable" }, error: null }) };
+  const result = await createAtomicCheckoutOrder(supabase, { userId: "comprador", status: "pending", checkout });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 409);
+  assert.equal(result.code, "account_unavailable");
+  assert.deepEqual(result.soldProductIds, []);
+});

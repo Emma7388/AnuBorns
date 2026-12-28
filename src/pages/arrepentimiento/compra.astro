@@ -1,0 +1,34 @@
+---
+// Guía de compra y solicitud pública, disponible con o sin sesión.
+import MainLayout from '../../layouts/MainLayout.astro';
+---
+<MainLayout title="Cancelar una compra" backHref="/arrepentimiento">
+  <section class="ab-dark-panel ab-withdrawal">
+    <h1>Cancelar una compra</h1>
+    <p>Si querés solicitar la cancelación o devolución de una compra, podés iniciar la gestión desde tu cuenta o mediante el formulario de esta página.</p>
+    <p>Para compras a distancia puede corresponder el derecho de arrepentimiento dentro de los 10 días corridos desde la entrega o la celebración del contrato, lo que ocurra último. Pueden existir excepciones según el producto o servicio.</p>
+    <h2>Desde tu cuenta</h2>
+    <p>Entrá a Mis compras, elegí la operación y usá la opción para solicitar un cambio o reembolso. Podrás indicar qué ocurrió.</p>
+    <a class="ab-cta-button" href="/mis-compras" data-astro-reload>Ir a Mis compras</a>
+    <h2>Sin iniciar sesión</h2>
+    <p>Ingresá un correo y alguna referencia que nos permita identificar la compra. Al enviar recibirás un código para guardar.</p>
+    <!-- La solicitud pública se registra sin iniciar sesión y no ejecuta pagos. -->
+    <form data-withdrawal-form>
+      <label>Correo electrónico <input type="email" name="email" maxlength="254" autocomplete="email" required /></label>
+      <label>Referencia de la compra <input type="text" name="reference" maxlength="160" required /></label>
+      <label>Información adicional (opcional) <textarea name="detail" maxlength="1000"></textarea></label>
+      <button type="submit" class="ab-cta-button">Enviar solicitud</button>
+      <p data-withdrawal-message role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</MainLayout>
+<script>import '../../scripts/public-withdrawal.js';</script>
+<style>
+  .ab-withdrawal { width: min(760px, 100%); margin: 20px auto; padding: 20px; }
+  .ab-withdrawal p { margin-block: 12px; }
+  .ab-withdrawal h2 { margin-top: 24px; font-size: 1.1rem; }
+  .ab-withdrawal form, .ab-withdrawal label { display: grid; gap: 8px; }
+  .ab-withdrawal form { gap: 14px; margin-top: 18px; }
+  .ab-withdrawal input, .ab-withdrawal textarea { width: 100%; padding: 10px; border: 1px solid var(--color-border-soft); border-radius: 8px; background: var(--color-field-bg); color: var(--color-text); font: inherit; }
+  .ab-withdrawal textarea { min-height: 90px; }
+</style>

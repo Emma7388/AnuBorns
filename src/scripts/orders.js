@@ -827,6 +827,13 @@ const renderHistory = (history = [], providerMetaMap = {}, fulfillmentMap = {}) 
             <img src="/icons/buscar.svg" alt="" aria-hidden="true" />
             <span>Ver detalle de compra</span>
           </button>
+          ${orderPaymentApproved && providerItems.some((item) => item.id) ? `<button
+            type="button"
+            class="ab-provider-product-card__button ab-provider-product-card__button--ghost ab-is-hidden"
+            data-after-sales-request="${escapeHtml(orderId)}"
+            data-after-sales-items="${escapeHtml(JSON.stringify(providerItems.filter((item) => item.id).map((item) => ({ id: String(item.id), name: item.name || "Producto", qty: Number(item.qty) || 1 })) ))}"
+            hidden
+          >Solicitar cambio o reembolso</button>` : ""}
           ${confirmPickupButton}
           ${confirmDeliveryButton}
         </div>
@@ -919,7 +926,7 @@ const loadOrders = async () => {
   let ordersQuery = supabase
     .from("orders")
     .select(
-      "id, created_at, total_amount, currency, status, payment_id, preference_id, payment_detail, shipping_requested, shipping_cost, shipping_status, shipping_full_name, shipping_address, shipping_city, shipping_phone, order_items (product_id, name, qty, unit_price, provider, image)",
+      "id, created_at, total_amount, currency, status, payment_id, preference_id, payment_detail, shipping_requested, shipping_cost, shipping_status, shipping_full_name, shipping_address, shipping_city, shipping_phone, order_items (id, product_id, name, qty, unit_price, provider, image)",
     )
     .eq("user_id", currentUserId)
     .order("created_at", { ascending: false });

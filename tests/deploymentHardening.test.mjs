@@ -49,6 +49,7 @@ test("la navegación administrativa evita reutilizar módulos ligados a un DOM a
     "src/pages/admin/operaciones.astro",
     "src/pages/admin/publicidad.astro",
     "src/pages/admin/usuarios.astro",
+    "src/pages/admin/posventa.astro",
   ];
 
   let linkCount = 0;
@@ -63,7 +64,7 @@ test("la navegación administrativa evita reutilizar módulos ligados a un DOM a
 
   assert.ok(linkCount > 0, "No se encontraron enlaces administrativos para auditar");
   const layout = await readProjectFile("src/layouts/MainLayout.astro");
-  assert.match(layout, /footerBack\.toggleAttribute\("data-astro-reload", requiresFullReload\)/);
+  assert.match(layout, /pageBack\.toggleAttribute\("data-astro-reload", requiresFullReload\)/);
 });
 
 test("las páginas administrativas reutilizan una única navegación lateral", async () => {
@@ -83,7 +84,7 @@ test("las páginas administrativas reutilizan una única navegación lateral", a
   }
 
   const navigation = await readProjectFile("src/components/AdminNavigation.astro");
-  assert.equal((navigation.match(/href:/g) ?? []).length, 6);
+  assert.equal((navigation.match(/href:/g) ?? []).length, 7);
   assert.match(navigation, /aria-current/);
   assert.match(navigation, /data-astro-reload/);
 });

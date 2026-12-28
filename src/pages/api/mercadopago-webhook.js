@@ -7,10 +7,13 @@ import {
   mergeMercadoPagoPaymentDetail,
 } from "../../lib/paymentStatus.js";
 import { isProductReservationConflictError } from "../../lib/atomicOrders.js";
+import { safePaymentId, validateRefundPaymentEvidence } from "../../lib/afterSalesRefundValidation.js";
+import { verifyRefundMerchantOrder } from "../../lib/refundEvidence.js";
 import { recordOrderPaymentMovement } from "../../lib/paymentMovement.js";
 import { readJsonBody } from "../../lib/serverRequest.js";
 import { applyPublicationPayment } from "../../lib/publicationPayments.js";
 import { applyAdvertisementPayment } from "../../lib/advertisementPayments.js";
+import { applyAdvertisementOrder } from "../../lib/advertisementOrders.js";
 import { decryptMercadoPagoToken } from "../../lib/mercadopagoTokenCrypto.js";
 
 /* Tokens requeridos para consultar la API y validar firma. */
@@ -200,7 +203,8 @@ export const POST = async ({ request }) => {
     const bodyId = payload?.data?.id || payload?.id;
 
     const topic = (queryTopic || bodyType || "payment").toString();
-    const paymentId = (queryId || bodyId || queryDataId || "").toString();
+    // Se consulta exactamente el identificador cubierto por la firma.
+    const paymentId = (queryDataId || bodyId || queryId || "").toString();
 
     const signatureHeader = request.headers.get("x-signature");
     const requestId = request.headers.get("x-request-id");
@@ -220,9 +224,27 @@ export const POST = async ({ request }) => {
       return new Response("Missing payment id", { status: 400 });
     }
 
+    // Orders de publicidad usa otra API y conserva la validación de firma común.
+    if (topic === "order" || topic === "orders_v2") {
+      const verifiedOrderId = String(dataIdForSignature);
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(verifiedOrderId)) return new Response("Invalid order id", { status: 400 });
+      try {
+        const response = await fetch(`https://api.mercadopago.com/v1/orders/${encodeURIComponent(verifiedOrderId)}`, { headers: { Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(MERCADOPAGO_REQUEST_TIMEOUT_MS) });
+        if (!response.ok) return new Response("Order fetch error", { status: 502 });
+        const order = await response.json();
+        // No confiar en el ID del cuerpo ni reconocer una orden distinta a la consultada.
+        if (String(order?.id ?? "") !== verifiedOrderId) return new Response("Order mismatch", { status: 502 });
+        const result = await applyAdvertisementOrder(supabaseAdmin, order, { confirmedByWebhook: true });
+        if (!result.handled) return new Response("Ignored", { status: 200 });
+        return new Response(result.ok ? "OK" : "Order update pending", { status: result.ok ? 200 : 503 });
+      } catch { return new Response("Order fetch error", { status: 502 }); }
+    }
     if (topic !== "payment") {
       return new Response("Ignored", { status: 200 });
     }
+
+    // Los identificadores de pagos son decimales; no construir rutas con otro formato.
+    if (!safePaymentId(paymentId)) return new Response("Invalid payment id", { status: 400 });
 
     /* Consulta la API de MP para obtener el pago completo. */
     const sellerAccessToken = await getSellerAccessTokenForOrder(supabaseAdmin, queryOrderId);
@@ -233,6 +255,10 @@ export const POST = async ({ request }) => {
     }
 
     const paymentData = paymentResult.payment;
+    // Una respuesta distinta al ID firmado no puede actualizar ninguna operación.
+    if (!safePaymentId(paymentId) || safePaymentId(paymentData?.id) !== paymentId) {
+      return new Response("Payment identity mismatch", { status: 502 });
+    }
     const externalReference = paymentData?.external_reference;
     const paymentStatus = paymentData?.status;
     const paidAmount = Number(paymentData?.transaction_amount ?? 0);
@@ -266,13 +292,21 @@ export const POST = async ({ request }) => {
 
     const { data: order, error: orderError } = await supabaseAdmin
       .from("orders")
-      .select("id, user_id, status, total_amount, currency, payment_id, payment_status, payment_detail")
+      .select("id, user_id, status, total_amount, currency, payment_id, payment_status, payment_detail, preference_id")
       .eq("id", externalReference)
       .maybeSingle();
 
     if (orderError || !order) {
       console.error("[mp-webhook] Order not found", { orderId: externalReference });
       return new Response("Order not found", { status: 404 });
+    }
+
+    // Un reembolso total requiere el pago original y el importe devuelto completo.
+    if (getInternalPaymentStatusFromMercadoPago(paymentData) === 'refunded'
+        && String(paymentStatus ?? '').toLowerCase() === 'refunded'
+        && (!validateRefundPaymentEvidence({ order, payment: paymentData })
+          || !(await verifyRefundMerchantOrder({ order, payment: paymentData, tokens: [sellerAccessToken, accessToken], fetchImpl: fetch })))) {
+      return new Response("Refund requires review", { status: 503 });
     }
 
     /* Verifica consistencia de monto y moneda para evitar fraude. */

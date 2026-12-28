@@ -1,6 +1,7 @@
 /* Construye el checkout con datos confiables del servidor y valida reglas comerciales antes de cobrar. */
 import { cancelAbandonedCheckoutOrdersForProducts } from "./checkoutPendingOrders.js";
 import { getShippingRateForLocation, normalizeProductLocations } from "./productLocation.js";
+import { filterActiveAccountOwners } from "./accountVisibility.js";
 
 export const sanitizeCheckoutItems = (items) =>
   (Array.isArray(items) ? items : [])
@@ -79,7 +80,15 @@ export const buildCheckoutContext = async (
     return { ok: false, status: 500, error: "No se pudieron validar los productos." };
   }
 
-  const productsMap = new Map((products ?? []).map((product) => [String(product.id), product]));
+  // Comprobación complementaria: los vendedores inactivos no aceptan compras.
+  // La reserva transaccional también debe comprobarlo bajo bloqueo.
+  let activeProducts;
+  try {
+    activeProducts = await filterActiveAccountOwners(supabaseAdmin, products ?? []);
+  } catch {
+    return { ok: false, status: 503, error: "No se pudo validar la disponibilidad de los productos." };
+  }
+  const productsMap = new Map(activeProducts.map((product) => [String(product.id), product]));
   if (productsMap.size !== productIds.length) {
     return { ok: false, status: 400, error: "Hay productos invalidos o no disponibles." };
   }

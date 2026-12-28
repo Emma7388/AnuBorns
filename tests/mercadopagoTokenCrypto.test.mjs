@@ -24,7 +24,10 @@ test("cifra tokens con AES-GCM y detecta cualquier manipulación", () => {
   assert.equal(isEncryptedMercadoPagoToken(encrypted), true);
   assert.equal(encrypted.includes("APP_USR-token-secreto"), false);
   assert.equal(decryptMercadoPagoToken(encrypted), "APP_USR-token-secreto");
-  assert.throws(() => decryptMercadoPagoToken(`${encrypted.slice(0, -1)}A`), /decryption_failed/);
+  // Cambia el primer carácter del texto cifrado por uno distinto de forma determinista.
+  const parts = encrypted.split(":");
+  parts[4] = (parts[4][0] === "A" ? "B" : "A") + parts[4].slice(1);
+  assert.throws(() => decryptMercadoPagoToken(parts.join(":")), /decryption_failed/);
 });
 
 test("conserva lectura temporal de tokens legados y descifra una cuenta completa", () => {

@@ -55,7 +55,7 @@
   }
 }
 
-/* Cuenta privada: el menú unifica perfil, compras, ventas y publicidad. */
+/* Cuenta privada: el menú agrupa perfil, compras, ventas y suscripciones. */
 .ab-account-layout {
   width: min(1180px, calc(100% - (var(--app-gutter) * 2)));
   margin: 17px auto;

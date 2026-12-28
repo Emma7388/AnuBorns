@@ -21,6 +21,18 @@ const autoHideChrome = pathname === "/";
   <!-- Header global -->
   <Header title={headerTitle} autoHide={autoHideChrome} />
 
+  <!-- Navegación discreta fuera del footer, con la misma ruta de retorno. -->
+  <a
+    id="page-back"
+    class="page-back"
+    href={backHref === "history" ? "/" : backHref}
+    data-ab-back={backHref === "history" ? "history" : "link"}
+    data-astro-reload={pathname.startsWith("/admin") || backHref.startsWith("/admin") ? true : undefined}
+    aria-hidden={showBack ? "false" : "true"}
+    tabindex={showBack ? "0" : "-1"}
+    hidden={!showBack}
+  ><span aria-hidden="true">‹</span> Volver</a>
+
   <!-- Contenido de página -->
   <main
     data-ab-page-title={headerTitle ?? ""}
@@ -32,8 +44,8 @@ const autoHideChrome = pathname === "/";
     <slot />
   </main>
 
-  <!-- Footer con CTA volver -->
-  <Footer showBack={showBack} backHref={backHref} autoHide={autoHideChrome} />
+  <!-- Footer informativo compartido -->
+  <Footer autoHide={autoHideChrome} />
 
   <!-- Intercepta botón volver cuando se pide volver por history -->
   <script>
@@ -81,19 +93,19 @@ const autoHideChrome = pathname === "/";
         }
       }
 
-      const footerBack = document.getElementById("footer-back");
-      if (footerBack) {
+      const pageBack = document.getElementById("page-back");
+      if (pageBack) {
         const currentPath = main?.getAttribute("data-ab-pathname") || window.location.pathname;
         const showBack = currentPath !== "/" && main?.getAttribute("data-ab-show-back") === "true";
         const backHref = main?.getAttribute("data-ab-back-href") || "/";
         const useHistoryBack = backHref === "history";
-        footerBack.hidden = !showBack;
-        footerBack.setAttribute("aria-hidden", showBack ? "false" : "true");
-        footerBack.setAttribute("tabindex", showBack ? "0" : "-1");
-        footerBack.setAttribute("href", useHistoryBack ? "/" : backHref);
-        footerBack.setAttribute("data-ab-back", useHistoryBack ? "history" : "link");
+        pageBack.hidden = !showBack;
+        pageBack.setAttribute("aria-hidden", showBack ? "false" : "true");
+        pageBack.setAttribute("tabindex", showBack ? "0" : "-1");
+        pageBack.setAttribute("href", useHistoryBack ? "/" : backHref);
+        pageBack.setAttribute("data-ab-back", useHistoryBack ? "history" : "link");
         const requiresFullReload = currentPath.startsWith("/admin") || backHref.startsWith("/admin");
-        footerBack.toggleAttribute("data-astro-reload", requiresFullReload);
+        pageBack.toggleAttribute("data-astro-reload", requiresFullReload);
       }
 
       bindBackLinks();
@@ -142,3 +154,11 @@ const autoHideChrome = pathname === "/";
     window.addEventListener("pageshow", loadProductEnhancementsWhenNeeded);
   </script>
 </BaseLayout>
+
+<style>
+  /* Legible y compacto: el área táctil se mantiene cómoda en mobile. */
+  .page-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: var(--page-back-height); flex-shrink: 0; padding: 0 10px; margin-left: var(--app-gutter); color: var(--color-text-muted); font-size: 0.8rem; line-height: 1; text-decoration: none; }
+  .page-back span { font-size: 1.35rem; }
+  .page-back:hover, .page-back:focus-visible { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
+  .page-back[hidden] { display: none; }
+</style>
