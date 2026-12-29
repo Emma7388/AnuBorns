@@ -127,6 +127,8 @@ export const POST = async ({ request }) => {
     const { data: prepared, error: prepareError } = await context.admin.rpc("begin_after_sales_refund", {
       p_actor: context.user.id, p_order: orderId, p_case: caseId || null,
     });
+    // Una gestión simultánea se revisa sin revelar detalles internos de la base.
+    if (prepareError?.message?.includes("after_sales_case_open")) return jsonResponse({ error: "Esta venta tiene un reclamo abierto. Revisalo antes de reembolsar." }, 409);
     if (prepareError || !prepared?.intent_id) return jsonResponse({ error: "No se pudo preparar la devolución; revisá las solicitudes abiertas." }, 409);
     if (prepared.status !== "prepared") return jsonResponse({ error: "Esta devolución ya está en proceso o necesita revisión." }, 409);
     const { data: intent, error: intentError } = await context.admin.from("after_sales_refund_intents")

@@ -23,6 +23,10 @@ const refreshButton = document.getElementById("admin-operations-refresh");
 const listElement = document.getElementById("admin-operations-list");
 const listTitle = document.getElementById("admin-operations-list-title");
 const visibleCount = document.getElementById("admin-operations-visible-count");
+const backClaims = document.getElementById("admin-operations-back-claims");
+// El identificador solo filtra consultas autorizadas; nunca habilita acceso.
+const targetOrder = new URLSearchParams(window.location.search).get("order");
+if (targetOrder !== null) backClaims?.classList.remove("ab-is-hidden");
 
 const PAYMENT_CODES = new Set(["approved_without_payment_id", "approved_without_audit", "payment_detail_missing", "payment_state_mismatch", "stale_pending"]);
 const FULFILLMENT_CODES = new Set(["missing_dispatch", "fulfillment_delayed"]);
@@ -89,6 +93,10 @@ const renderOrder = (order) => {
         <span><small>Entrega</small><strong>${escapeHtml(order.shipping_requested ? "Envío" : "Retiro")}</strong></span>
       </div>
       <div class="ab-admin-operation__alerts">${renderAnomalies(order.anomalies)}</div>
+      ${Array.isArray(order.payment_movements) ? `
+        <details><summary>Movimientos de pago (${order.payment_movements.length})</summary>
+          ${order.payment_movements.length ? `<ul>${order.payment_movements.map((movement) => `<li>${escapeHtml(formatDate(movement.created_at))} · ${escapeHtml(statusLabel(movement.previous_status))} → ${escapeHtml(statusLabel(movement.next_status))}${movement.source ? ` · ${escapeHtml(movement.source)}` : ""}</li>`).join("")}</ul>` : "<p>No hay movimientos de pago registrados para esta compra.</p>"}
+        </details>` : ""}
     </article>
   `;
 };
@@ -126,7 +134,7 @@ const renderList = () => {
     rows = rows.filter((row) => JSON.stringify(row).toLowerCase().includes(search));
   }
 
-  if (listTitle) listTitle.textContent = focus === "catalog" ? "Publicaciones a revisar" : "Órdenes recientes";
+  if (listTitle) listTitle.textContent = snapshot.targeted ? "Operación de la compra" : focus === "catalog" ? "Publicaciones a revisar" : "Órdenes recientes";
   if (visibleCount) visibleCount.textContent = `${rows.length} ${rows.length === 1 ? "registro" : "registros"}`;
   listElement.innerHTML = rows.length
     ? rows.map((row) => row.kind === "product" ? renderProduct(row) : renderOrder(row)).join("")
@@ -144,7 +152,8 @@ const loadOperations = async () => {
     return;
   }
   try {
-    const response = await fetch("/api/admin/operations", {
+    const endpoint = targetOrder === null ? "/api/admin/operations" : `/api/admin/operations?order=${encodeURIComponent(targetOrder)}`;
+    const response = await fetch(endpoint, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     });

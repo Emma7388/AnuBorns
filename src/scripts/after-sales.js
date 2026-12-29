@@ -123,6 +123,9 @@ async function addReplacementChoice(card, claim) {
 /* Muestra el estado de cada caso solo a sus participantes. */
 function renderCase(claim) {
   const card = element("article", "", "ab-after-sales-case");
+  // La tarjeta de venta puede llevar al reclamo correspondiente sin abrir un pago.
+  card.dataset.afterSalesOrder = String(claim.order_id || "");
+  card.tabIndex = -1;
   card.append(element("strong", `${claim.kind === "exchange" ? "Cambio" : "Reembolso total"} · Compra #${String(claim.order_id).slice(0, 8).toUpperCase()}`));
   card.append(element("p", `Producto: ${claim.item_name}`), element("p", `Motivo: ${claim.reason}`), element("p", `Cantidad: ${claim.quantity}`), element("p", `Estado: ${labels[claim.status] || "En revisión"}`));
   if (claim.replacement_name) card.append(element("p", `Reemplazo: ${claim.replacement_name}`));
@@ -196,6 +199,11 @@ function exposeRequestButtons() {
   });
   if (role === "seller") {
     const pausedOrders = new Set(activeCases.map((claim) => String(claim.order_id)));
+    // Una gestión abierta se revisa antes de ofrecer otra devolución.
+    document.querySelectorAll("[data-after-sales-refund]").forEach((node) => {
+      const label = pausedOrders.has(String(node.dataset.afterSalesRefund || "")) ? "Revisar reclamo" : "Reembolsar compra";
+      if (node.textContent !== label) node.textContent = label;
+    });
     document.querySelectorAll("[data-dispatch-sale]").forEach((node) => {
       if (!(node instanceof HTMLButtonElement)) return;
       const pause = pausedOrders.has(String(node.dataset.dispatchSale || ""));
@@ -279,7 +287,17 @@ document.addEventListener("click", (event) => {
     dialog.showModal();
   }
   const refund = event.target instanceof Element ? event.target.closest("[data-after-sales-refund]") : null;
-  if (refund && available && role === "seller") void openRefund(refund.dataset.afterSalesRefund);
+  if (refund && available && role === "seller") {
+    const orderId = String(refund.dataset.afterSalesRefund || "");
+    if (activeCases.some((claim) => String(claim.order_id) === orderId)) {
+      // El reclamo existente conserva el control del flujo y no dispara Mercado Pago.
+      const target = Array.from(list?.querySelectorAll("[data-after-sales-order]") || [])
+        .find((node) => node.dataset.afterSalesOrder === orderId);
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      target?.focus({ preventScroll: true });
+      if (message) message.textContent = "Esta venta tiene un reclamo en curso. Revisá su estado antes de continuar.";
+    } else void openRefund(orderId);
+  }
   if (event.target instanceof Element && event.target.closest("[data-after-sales-close]") && dialog instanceof HTMLDialogElement) dialog.close();
   if (event.target instanceof Element && event.target.closest("[data-after-sales-refund-close]") && refundDialog instanceof HTMLDialogElement) refundDialog.close();
 });

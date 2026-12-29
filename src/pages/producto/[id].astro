@@ -7,7 +7,7 @@ import TitleBadge from "../../components/TitleBadge.astro";
 import { getSoldProductIds } from "../../lib/soldProducts.js";
 import { getSupabaseAdmin } from "../../lib/supabaseServer.js";
 import { formatProductLocations } from "../../lib/productLocation.js";
-import { isPublicProductId } from "../../lib/publicProductRoute.js";
+import { getPublicProductHref, isPublicProductId } from "../../lib/publicProductRoute.js";
 import { getPublicProviderHref } from "../../lib/publicProviderRoute.js";
 
 const { id } = Astro.params;
@@ -127,6 +127,10 @@ const shortId = (value) => {
           <li>Stock: <strong>{current.stock ?? 0}</strong></li>
         </ul>
         <div class="ab-provider-product-card__actions">
+          <!-- Comparte únicamente la ruta pública canónica del producto. -->
+          <button type="button" class="ab-provider-product-card__button ab-provider-product-card__button--ghost" data-share-product={getPublicProductHref(current.id)} data-share-title={current.title || "Producto"}>
+            <span>🔗 Compartir producto</span>
+          </button>
           <!-- Se muestra solo cuando el cliente reconoce al dueño de la publicación. -->
           <a class="ab-provider-product-card__button ab-provider-product-card__button--ghost ab-is-hidden" data-own-product-edit href={`/vender/productos?edit=${encodeURIComponent(current.id)}`}>
             <span>Editar producto</span>
@@ -140,6 +144,8 @@ const shortId = (value) => {
               <img src="/icons/carrito.svg" alt="" aria-hidden="true" />
               <span>Enviar al carrito</span>
             </button>
+          <p class="ab-product-share-status" data-share-status role="status" aria-live="polite"></p>
+          <input class="ab-product-share-link ab-is-hidden" data-share-link aria-label="Enlace del producto" type="text" readonly />
         </div>
       </article>
     </section>
@@ -153,6 +159,7 @@ const shortId = (value) => {
 
 <script>
   import "../../scripts/comprar-productos.js";
+  import "../../scripts/share-product.js";
 </script>
 
 <style>
@@ -306,6 +313,13 @@ const shortId = (value) => {
     height: var(--product-card-button-height);
     min-height: var(--product-card-button-height);
   }
+
+  /* El enlace manual solo aparece si el navegador no puede copiar. */
+  .ab-product-share-status:empty { display: none; }
+  .ab-product-share-status,
+  .ab-product-share-link { flex: 1 1 100%; min-width: 0; width: 100%; }
+  .ab-product-share-status { margin: 0; color: var(--color-text-muted); font-size: 0.9rem; }
+  .ab-product-share-link { padding: 8px; border: 1px solid var(--color-border-soft); border-radius: 8px; background: var(--color-field-bg); color: var(--color-text); }
 
   @media (min-width: 560px) {
     .ab-provider-product-card--detail {

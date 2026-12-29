@@ -17,7 +17,7 @@ const admin={from(table){
   throw Error('Tabla inesperada '+table);
  },then(ok,no){return Promise.resolve({data:table==='order_items'?[{seller_user_id:state.itemSeller,product_id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'}]:[],error:null}).then(ok,no)}};return q;
 },async rpc(name){
- if(name==='begin_after_sales_refund'){state.status??='prepared';return {data:{intent_id:intentId,status:state.status},error:null}}
+ if(name==='begin_after_sales_refund'){if(state.caseOpen)return {data:null,error:{message:'after_sales_case_open'}};state.status??='prepared';return {data:{intent_id:intentId,status:state.status},error:null}}
  if(name==='claim_after_sales_refund'){if(state.status!=='prepared')return {data:false};state.status='submitted';return {data:true}}
  if(name==='flag_after_sales_refund_review'){if(state.status==='submitted')state.status='needs_review';return {data:null}}
  if(name==='reconcile_after_sales_refund'){state.status='confirmed';state.order.status='refunded';return {data:true,error:null}}
@@ -46,4 +46,5 @@ test('un vendedor ajeno no accede al pago ni puede reembolsarlo',async()=>{reset
 test('un importe diferente del mostrado bloquea la devolución',async()=>{reset();assert.equal((await invoke({expectedAmount:499})).status,409);assert.equal(state.network.length,0)});
 test('un timeout queda en revisión y no se reenvía',async()=>{reset();state.postResult='timeout';assert.equal((await invoke()).status,502);assert.equal(state.status,'needs_review');assert.equal((await invoke()).status,409);assert.equal(state.posts,1)});
 test('un reembolso confirmado se concilia sin enviar otro POST',async()=>{reset();state.postResult='timeout';await invoke();state.payment.status='refunded';state.payment.transaction_amount_refunded=500;state.merchant.payments[0].status='refunded';const response=await invoke({action:'check',confirmed:false});assert.equal(response.status,200);assert.equal((await response.json()).status,'confirmed');assert.equal(state.posts,1)});
+test('un reclamo abierto impide reembolso y no contacta Mercado Pago',async()=>{reset();state.caseOpen=true;const response=await invoke();assert.equal(response.status,409);assert.match((await response.json()).error,/reclamo abierto/);assert.equal(state.network.length,0)});
 test.after(()=>{globalThis.fetch=originalFetch});

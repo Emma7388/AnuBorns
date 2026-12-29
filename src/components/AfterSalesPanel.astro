@@ -31,13 +31,13 @@ const { role } = Astro.props;
 {role === "seller" && (
   <dialog class="ab-after-sales-dialog" data-after-sales-refund-dialog aria-labelledby="after-sales-refund-title">
     <form data-after-sales-refund-form>
-      <h2 id="after-sales-refund-title">Confirmar reembolso total</h2>
+      <h2 id="after-sales-refund-title">Revisar devolución</h2>
       <p data-after-sales-refund-summary></p>
-      <p>Se solicitará la devolución de toda la compra a Mercado Pago. El resultado puede tardar en confirmarse.</p>
+      <p>Al confirmar, se enviará a Mercado Pago la devolución total de esta venta. El resultado puede tardar en confirmarse.</p>
       <p data-after-sales-refund-message role="status" aria-live="polite"></p>
       <div class="ab-after-sales-actions">
-        <button type="button" class="ab-cta-button ab-cta-button--ghost" data-after-sales-refund-close>Cancelar</button>
-        <button type="submit" class="ab-cta-button">Solicitar reembolso total</button>
+        <button type="button" class="ab-provider-product-card__button ab-provider-product-card__button--ghost" data-after-sales-refund-close>Cancelar</button>
+        <button type="submit" class="ab-provider-product-card__button ab-provider-product-card__button--buy">Confirmar devolución total</button>
       </div>
     </form>
   </dialog>

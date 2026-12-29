@@ -32,6 +32,13 @@ function render() {
     const card = node("article", "", "ab-admin-operation");
     card.append(node("h3", `${claim.kind === "exchange" ? "Cambio" : "Reembolso total"} · Compra #${String(claim.order_id).slice(0, 8).toUpperCase()}`));
     card.append(node("p", `Estado: ${states[claim.status] || "En revisión"}`), node("p", `Motivo: ${claim.reason}`), node("p", `Cantidad: ${claim.quantity}`));
+    // El enlace es administrativo; el endpoint vuelve a comprobar permisos.
+    const orderId = String(claim.order_id || "").trim();
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
+      const operation = node("a", "Ver operación y movimientos", "ab-admin-primary-button");
+      operation.href = `/admin/operaciones?order=${encodeURIComponent(orderId)}`;
+      card.append(operation);
+    }
     if (claim.events?.length) {
       const history = node("details"); history.append(node("summary", "Ver historial"));
       const items = node("ul");
