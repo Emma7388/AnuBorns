@@ -23,6 +23,7 @@ let soldProductsTo = document.getElementById("my-sold-products-to");
 let soldProductsDateClear = document.getElementById("my-sold-products-date-clear");
 let soldProductsShowAll = document.getElementById("my-sold-products-show-all");
 let productsGrid = document.getElementById("my-products-grid");
+let publishedProductsPagination = document.getElementById("my-published-products-pagination");
 let productsEmpty = document.getElementById("my-products-empty");
 let pendingPaymentsList = document.getElementById("my-pending-payments-list");
 let pendingPaymentsEmpty = document.getElementById("my-pending-payments-empty");
@@ -52,6 +53,7 @@ const refreshMySalesNodes = () => {
   soldProductsDateClear = document.getElementById("my-sold-products-date-clear");
   soldProductsShowAll = document.getElementById("my-sold-products-show-all");
   productsGrid = document.getElementById("my-products-grid");
+  publishedProductsPagination = document.getElementById("my-published-products-pagination");
   productsEmpty = document.getElementById("my-products-empty");
   pendingPaymentsList = document.getElementById("my-pending-payments-list");
   pendingPaymentsEmpty = document.getElementById("my-pending-payments-empty");
@@ -198,6 +200,16 @@ const bindMySalesEvents = () => {
     soldProductsShowAll.dataset.abSalesShowAllBound = "true";
   }
 
+  // Mantener los filtros al recorrer las publicaciones de cinco en cinco.
+  if (publishedProductsPagination && publishedProductsPagination.dataset.bound !== "true") {
+    publishedProductsPagination.addEventListener("click", (event) => {
+      const button = event.target instanceof Element ? event.target.closest("[data-published-page]") : null;
+      if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+      void loadPublishedProducts({ force: true, page: Number(button.dataset.publishedPage) });
+    });
+    publishedProductsPagination.dataset.bound = "true";
+  }
+
   if (publishedProductsDateFilter instanceof HTMLFormElement && publishedProductsDateFilter.dataset.abSalesDateBound !== "true") {
     publishedProductsDateFilter.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -207,7 +219,7 @@ const bindMySalesEvents = () => {
         if (publishedProductsStatus) publishedProductsStatus.textContent = "La fecha inicial no puede ser posterior a la final.";
         return;
       }
-      void loadPublishedProducts({ force: true });
+      void loadPublishedProducts({ force: true, page: 1 });
     });
     publishedProductsDateFilter.dataset.abSalesDateBound = "true";
   }
@@ -221,7 +233,7 @@ const bindMySalesEvents = () => {
     publishedProductsShowAll.addEventListener("click", () => {
       if (publishedProductsFrom instanceof HTMLInputElement) publishedProductsFrom.value = "";
       if (publishedProductsTo instanceof HTMLInputElement) publishedProductsTo.value = "";
-      void loadPublishedProducts({ force: true });
+      void loadPublishedProducts({ force: true, page: 1 });
     });
     publishedProductsShowAll.dataset.abSalesShowAllBound = "true";
   }
@@ -277,8 +289,8 @@ const authorizedJson = async (url, options = {}) => {
 };
 let pendingDeleteProductId = "";
 let pendingDeleteTrigger = null;
-let salesLoadInFlight = false;
-let lastSalesLoadAt = 0;
+let publishedProductsRequestId = 0;
+let publishedProductsPage = 1;
 let publishedProductsLoaded = false;
 let soldProductsLoaded = false;
 let lastSoldProductsSignature = "";
@@ -290,13 +302,12 @@ let soldProductsRequestId = 0;
 let lastSoldProductsItems = [];
 let soldProductCards = [];
 let soldProductsPage = 1;
-let soldProductsPaginationState = { page: 1, pageSize: 3, total: 0, totalPages: 0 };
+let soldProductsPaginationState = { page: 1, pageSize: 5, total: 0, totalPages: 0 };
 let salesStatusToast = null;
 let salesStatusToastMessage = null;
 let salesStatusToastTimer = 0;
 
 const LAST_SEEN_SALE_KEY = "ab_last_seen_sale_at_v1";
-const SALES_MIN_GAP_MS = 4000;
 const SALES_REALTIME_REFRESH_DEBOUNCE_MS = 900;
 
 /* Formateo de precios ARS. */
@@ -533,6 +544,10 @@ const buildPublishedProductsSignature = (products) => {
         product?.pickup_address ?? "",
         Array.isArray(product?.delivery_methods) ? product.delivery_methods.join(",") : "",
         product?.created_at ?? "",
+        product?.stock ?? "",
+        product?.publication_status ?? "",
+        product?.publication_expires_at ?? "",
+        Array.isArray(product?.locations) ? product.locations.join(",") : "",
       ].join("|"),
     )
     .join("::");
@@ -564,6 +579,8 @@ const buildSoldProductsSignature = (products) => {
             sale?.paymentStatus ?? "",
             sale?.paymentDetail ?? "",
             sale?.fulfillmentStatus ?? "",
+            sale?.exchangeCompletedQuantity ?? 0,
+            sale?.exchangeTotalQuantity ?? 0,
             sale?.dispatchedAt ?? "",
           ].join("|"),
         )
@@ -720,6 +737,8 @@ const renderSoldProducts = (products) => {
         shippingCity: sale?.shippingCity ?? "",
         shippingPhone: sale?.shippingPhone ?? "",
         shippingCost: sale?.shippingCost ?? 0,
+        exchangeCompletedQuantity: sale?.exchangeCompletedQuantity ?? 0,
+        exchangeTotalQuantity: sale?.exchangeTotalQuantity ?? 0,
         fulfillmentStatus: sale?.fulfillmentStatus ?? (sale?.shippingRequested ? "requested" : "pickup_pending"),
         dispatchedAt: sale?.dispatchedAt ?? null,
       });
@@ -759,7 +778,11 @@ const renderSoldProducts = (products) => {
       const orderStatus = normalizePaymentStatus(sale.orderStatus || "approved");
       const paymentLabel = getPaymentStatusLabel(orderStatus);
       const dispatchable = isSaleDispatchable(orderStatus);
-      const nextAction = dispatchable ? getNextFulfillmentAction(fulfillmentStatus, shippingRequested) : null;
+      // Un cambio completo finalizado no equivale a un reembolso ni modifica la entrega histórica.
+      const exchanged = Number(sale.exchangeCompletedQuantity) || 0;
+      const exchangeTotal = Number(sale.exchangeTotalQuantity) || 0;
+      const exchangeFinished = exchangeTotal > 0 && exchanged >= exchangeTotal;
+      const nextAction = dispatchable && !exchangeFinished ? getNextFulfillmentAction(fulfillmentStatus, shippingRequested) : null;
       const isCompleted = !nextAction;
       const isPendingDispatch = Boolean(saleOrderId) && dispatchable && !isCompleted;
       const paymentModifier = orderStatus ? `ab-sale-card--payment-${orderStatus}` : "";
@@ -818,7 +841,8 @@ const renderSoldProducts = (products) => {
                 }</strong></li>`
               : ""
           }
-          <li>Entrega: <strong class="ab-card-status-highlight">${escapeHtml(deliveryStatusLabel)}</strong></li>
+          <li>Entrega original: <strong class="ab-card-status-highlight">${escapeHtml(deliveryStatusLabel)}</strong></li>
+          ${exchanged > 0 ? `<li>Cambio: <strong class="ab-card-status-highlight">Finalizado (${exchanged} de ${exchangeTotal})</strong></li>` : ""}
         </ul>
         <div class="ab-provider-product-card__actions ab-provider-product-card__actions--split">
           <button
@@ -838,7 +862,7 @@ const renderSoldProducts = (products) => {
             data-next-fulfillment-status="${escapeHtml(nextAction?.status ?? "")}"
             ${!saleOrderId || !saleProductId || !nextAction ? "disabled aria-disabled=\"true\"" : ""}
           >
-            ${nextAction?.label ?? (dispatchable ? formatFulfillmentActionLabel(fulfillmentStatus, shippingRequested) : paymentLabel)}
+            ${exchangeFinished ? "Cambio finalizado" : nextAction?.label ?? (dispatchable ? formatFulfillmentActionLabel(fulfillmentStatus, shippingRequested) : paymentLabel)}
           </button>
         </div>
       `;
@@ -1087,7 +1111,7 @@ const clearSoldProductsView = () => {
   soldProductCards = [];
   lastSoldProductsSignature = "";
   lastSoldProductsItems = [];
-  soldProductsPaginationState = { page: 1, pageSize: 3, total: 0, totalPages: 0 };
+  soldProductsPaginationState = { page: 1, pageSize: 5, total: 0, totalPages: 0 };
   soldProductsList?.replaceChildren();
   soldProductsPagination?.replaceChildren();
   soldProductsPagination?.classList.add("ab-is-hidden");
@@ -1100,6 +1124,9 @@ const clearPublishedProductsView = () => {
   if (publishedProductsFrom instanceof HTMLInputElement) publishedProductsFrom.value = "";
   if (publishedProductsTo instanceof HTMLInputElement) publishedProductsTo.value = "";
   publishedProductsLoaded = false;
+  publishedProductsRequestId += 1;
+  publishedProductsPage = 1;
+  publishedProductsPagination?.replaceChildren();
   lastPublishedProductsSignature = "";
   productsGrid?.replaceChildren();
   productsEmpty?.classList.add("ab-is-hidden");
@@ -1181,7 +1208,7 @@ const loadSoldProducts = async ({ page = soldProductsPage } = {}) => {
     }
     await setupSalesRealtime();
     /* El aviso se muestra al confirmar una acción de despacho. Comparar páginas
-       distintas produciría falsos positivos porque cada una trae tres ventas. */
+       distintas produciría falsos positivos porque cada una trae cinco ventas. */
     markLatestSaleSeen(items);
   } catch {
     if (requestId !== soldProductsRequestId) return;
@@ -1190,52 +1217,68 @@ const loadSoldProducts = async ({ page = soldProductsPage } = {}) => {
   }
 };
 
-/* Carga productos del usuario autenticado. */
-const loadPublishedProducts = async ({ force = false } = {}) => {
-  if (!productsGrid || !productsEmpty) return;
-  if (!isSalesPageActive()) return;
-  const now = Date.now();
-  if (salesLoadInFlight) return;
-  if (!force && now - lastSalesLoadAt < SALES_MIN_GAP_MS) return;
-  salesLoadInFlight = true;
-  lastSalesLoadAt = now;
+/* Consulta una página del catálogo propio y conserva filtros y límites de RLS. */
+const loadPublishedProducts = async ({ page = publishedProductsPage } = {}) => {
+  if (!productsGrid || !productsEmpty || !isSalesPageActive()) return;
+  const requestId = ++publishedProductsRequestId;
   try {
     if (publishedProductsStatus) publishedProductsStatus.textContent = "Cargando productos publicados...";
-    if (!(await ensureCurrentUser())) {
-      productsEmpty.classList.remove("ab-is-hidden");
-      lastPublishedProductsSignature = "empty";
-      if (publishedProductsStatus) publishedProductsStatus.textContent = "";
-      return;
-    }
+    const hasUser = await ensureCurrentUser();
+    if (requestId !== publishedProductsRequestId) return;
+    if (!hasUser) throw new Error("session_missing");
     publishedProductsLoaded = true;
     const from = publishedProductsFrom instanceof HTMLInputElement ? publishedProductsFrom.value : "";
     const to = publishedProductsTo instanceof HTMLInputElement ? publishedProductsTo.value : "";
-    let productsQuery = supabase
-      .from("products")
-      .select("id,title,description,price,currency,image_url,location,locations,delivery_methods,pickup_address,stock,publication_type,publication_status,publication_expires_at,created_at")
-      .eq("user_id", currentUserId)
-      .order("created_at", { ascending: false });
-    if (from) productsQuery = productsQuery.gte("created_at", `${from}T00:00:00.000Z`);
-    if (to) productsQuery = productsQuery.lte("created_at", `${to}T23:59:59.999Z`);
-    const { data, error } = await productsQuery;
-    if (error) {
-      productsEmpty.classList.remove("ab-is-hidden");
-      if (publishedProductsStatus) publishedProductsStatus.textContent = "No se pudieron cargar los productos publicados.";
-      return;
-    }
+    const applyFilters = (query) => {
+      let filtered = query.eq("user_id", currentUserId);
+      if (from) filtered = filtered.gte("created_at", `${from}T00:00:00.000Z`);
+      if (to) filtered = filtered.lte("created_at", `${to}T23:59:59.999Z`);
+      return filtered;
+    };
+    const counted = await applyFilters(supabase.from("products").select("id", { count: "exact", head: true }));
+    if (counted.error) throw counted.error;
+    const total = counted.count ?? 0;
+    const totalPages = Math.ceil(total / 5);
+    const current = Math.min(Math.max(1, Number(page) || 1), Math.max(1, totalPages));
+    const offset = (current - 1) * 5;
+    const query = applyFilters(supabase.from("products").select("id,title,description,price,currency,image_url,location,locations,delivery_methods,pickup_address,stock,publication_type,publication_status,publication_expires_at,created_at"));
+    const { data, error } = await query.order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + 4);
+    if (requestId !== publishedProductsRequestId) return;
+    if (error) throw error;
+    publishedProductsPage = current;
     const safeProducts = data ?? [];
-    const nextPublishedSignature = buildPublishedProductsSignature(safeProducts);
-    if (nextPublishedSignature !== lastPublishedProductsSignature) {
+    const signature = `${current}|${total}|${buildPublishedProductsSignature(safeProducts)}`;
+    if (signature !== lastPublishedProductsSignature) {
       renderMyProducts(safeProducts);
-      lastPublishedProductsSignature = nextPublishedSignature;
+      lastPublishedProductsSignature = signature;
+    }
+    if (publishedProductsPagination) {
+      publishedProductsPagination.classList.toggle("ab-is-hidden", totalPages <= 1);
+      publishedProductsPagination.replaceChildren();
+      if (totalPages > 1) {
+        const previous = document.createElement("button");
+        previous.type = "button";
+        previous.className = "ab-sales-pagination__button";
+        previous.dataset.publishedPage = String(current - 1);
+        previous.disabled = current <= 1;
+        previous.textContent = "Anterior";
+        const summary = document.createElement("span");
+        summary.className = "ab-sales-pagination__summary";
+        summary.textContent = `Página ${current} de ${totalPages} · ${total} publicaciones`;
+        const next = document.createElement("button");
+        next.type = "button";
+        next.className = "ab-sales-pagination__button";
+        next.dataset.publishedPage = String(current + 1);
+        next.disabled = current >= totalPages;
+        next.textContent = "Siguiente";
+        publishedProductsPagination.append(previous, summary, next);
+      }
     }
     if (publishedProductsStatus) publishedProductsStatus.textContent = "";
     await setupSalesRealtime();
   } catch {
-    productsEmpty.classList.remove("ab-is-hidden");
+    if (requestId !== publishedProductsRequestId) return;
     if (publishedProductsStatus) publishedProductsStatus.textContent = "No se pudieron cargar los productos publicados.";
-  } finally {
-    salesLoadInFlight = false;
   }
 };
 
@@ -1298,4 +1341,8 @@ initMySalesProducts();
 document.addEventListener("astro:page-load", initMySalesProducts);
 document.addEventListener("astro:after-swap", initMySalesProducts);
 window.addEventListener("pageshow", initMySalesProducts);
+// Al volver desde otra pestaña, consultar cambios que confirmó el comprador.
+window.addEventListener("focus", () => {
+  if (isSalesPageActive() && soldProductsLoaded) void loadSoldProducts({ page: soldProductsPage });
+});
 window.addEventListener("pagehide", teardownMySalesProducts);

@@ -1,7 +1,7 @@
 /* Cliente del listado operativo de ventas: filtros y paginación se resuelven en el servidor. */
 const normalizePagination = (value) => ({
   page: Math.max(1, Number(value?.page) || 1),
-  pageSize: Math.max(1, Number(value?.pageSize) || 3),
+  pageSize: Math.max(1, Number(value?.pageSize) || 5),
   total: Math.max(0, Number(value?.total) || 0),
   totalPages: Math.max(0, Number(value?.totalPages) || 0),
 });
@@ -10,7 +10,7 @@ export const fetchSalesList = async (token, { from = "", to = "", pendingOnly = 
   const safeToken = String(token ?? "").trim();
   if (!safeToken) return { items: [], pagination: normalizePagination(), error: "" };
 
-  const params = new URLSearchParams({ page: String(Math.max(1, Number(page) || 1)), page_size: "3" });
+  const params = new URLSearchParams({ page: String(Math.max(1, Number(page) || 1)), page_size: "5" });
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(from))) params.set("from", from);
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(to))) params.set("to", to);
   if (pendingOnly) params.set("pending", "1");

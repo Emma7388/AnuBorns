@@ -10,7 +10,9 @@ import {
   isSellerShippingRequested,
 } from "../../lib/sellerShipping.js";
 
-const PAGE_SIZE = 3;
+import { summarizeExchanges } from "../../lib/saleExchangeSummary.js";
+
+const PAGE_SIZE = 5;
 const completedStatuses = new Set(["completed", "shipped", "ready_for_pickup"]);
 
 const toNonNegativeNumber = (value) => {
@@ -257,6 +259,25 @@ const getSellerSalesViaQueries = async (supabaseAdmin, { sellerId, from, to, pen
   };
 };
 
+/* Relaciona cambios terminados con las unidades de la venta, sin alterar
+   los estados históricos de entrega ni los movimientos de stock. */
+const addExchangeStatus = async (admin, sellerId, result) => {
+  const orderIds = [...new Set(result.items.flatMap((item) => item.salesHistory.map((sale) => sale.orderId)).filter(Boolean))];
+  if (!orderIds.length) return result;
+  const [itemsResult, casesResult] = await Promise.all([
+    admin.from("order_items").select("id,order_id,product_id,qty").eq("seller_user_id", sellerId).in("order_id", orderIds),
+    admin.from("after_sales_cases").select("order_id,order_item_id,quantity").eq("seller_id", sellerId).eq("kind", "exchange").eq("status", "completed").in("order_id", orderIds),
+  ]);
+  if (itemsResult.error || casesResult.error) throw new Error("exchange_status_unavailable");
+  const groups = summarizeExchanges(itemsResult.data ?? [], casesResult.data ?? []);
+  for (const item of result.items) for (const sale of item.salesHistory) {
+    const group = groups.get(`${sale.orderId}:${sale.productId}`);
+    sale.exchangeCompletedQuantity = group?.exchanged ?? 0;
+    sale.exchangeTotalQuantity = group?.total ?? 0;
+  }
+  return result;
+};
+
 /** @type {import("astro").APIRoute} */
 export const GET = async ({ request, url }) => {
   try {
@@ -288,9 +309,8 @@ export const GET = async ({ request, url }) => {
       requestedPage,
     };
     const rpcResult = await getSellerSalesViaRpc(supabaseAdmin, params);
-    if (rpcResult) return jsonResponse(rpcResult);
-
-    return jsonResponse(await getSellerSalesViaQueries(supabaseAdmin, params));
+    const result = rpcResult ?? await getSellerSalesViaQueries(supabaseAdmin, params);
+    return jsonResponse(await addExchangeStatus(supabaseAdmin, auth.user.id, result));
   } catch (error) {
     console.error("[my-sales-list] query failed", error?.message ?? error);
     return jsonResponse({ error: "No se pudieron cargar las ventas." }, 500);

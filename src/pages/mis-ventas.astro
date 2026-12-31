@@ -37,6 +37,8 @@ import AfterSalesPanel from "../components/AfterSalesPanel.astro";
     <!-- Productos publicados -->
     <DeferredListControls idPrefix="my-published-products" title="Productos publicados" icon="/icons/destacado.svg" tone="secondary" spaced />
     <div id="my-products-grid" class="ab-provider-products-grid ab-transaction-list ab-catalog-products-list ab-published-products-list"></div>
+    <!-- Las publicaciones adicionales se consultan por páginas. -->
+    <nav id="my-published-products-pagination" class="ab-sales-pagination ab-is-hidden" aria-label="Paginación de productos publicados"></nav>
     <div id="my-products-empty" class="ab-cart-empty ab-is-hidden">
       <p>Todavía no publicaste productos.</p>
     </div>

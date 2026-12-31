@@ -5,6 +5,12 @@ No contiene credenciales. Distingue resultados observados, reportes del usuario 
 
 Actualización local del 6 de diciembre de 2026: el contrato del repositorio pasó a Node `26.x` y `.nvmrc` a `26.13.1`, que es el runtime LTS instalado durante el desarrollo. La evidencia remota anterior sigue correspondiendo a Node `24.x`; el usuario debe seleccionar Node `26.x` en Vercel antes del próximo despliegue y contrastar allí build y producción.
 
+## Mis ventas: paginación y cambios finalizados — 31 de diciembre de 2026
+
+- Ventas y publicaciones se consultan de cinco en cinco; los filtros se conservan al cambiar de página. La consulta de publicaciones usa RLS y cuenta exacta.
+- La lista de ventas relaciona cambios completados con las cantidades de los ítems del vendedor. Un cambio completo muestra «Cambio finalizado» y desactiva la acción de entrega en esa tarjeta; se conserva por separado el estado histórico de entrega original. Un cambio parcial no marca las demás unidades como completadas. Este ajuste no modifica pagos, stock ni datos históricos y no reemplaza las validaciones del servidor.
+- Pendiente: prueba en navegador de ambas paginaciones y del caso real, y build a cargo del usuario. El filtro de despacho sigue basado en el estado original de entrega; no se lo presenta como conciliado automáticamente con posventa.
+
 ## Retomar por aquí
 
 ### Continuidad: checkout y tarifas de envío — 27 de diciembre de 2026
