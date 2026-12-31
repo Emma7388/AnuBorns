@@ -1,5 +1,6 @@
 /* Interfaz de posventa compartida por compras y ventas. */
 import { supabase } from "../lib/supabaseClient";
+import { beginPendingAction } from "../lib/uiPendingAction.js";
 
 const panel = document.querySelector("[data-after-sales-panel]");
 const role = panel?.getAttribute("data-after-sales-panel");
@@ -61,19 +62,22 @@ async function request(url, payload) {
 
 /* Cada acción vuelve a consultar el estado autorizado después de ejecutarse. */
 async function perform(button, payload) {
-  button.disabled = true;
-  const result = await request("/api/after-sales-actions", payload);
-  if (!result.ok) {
-    if (message) message.textContent = result.error;
-    button.disabled = false;
-    return;
-  }
-  await refresh();
-  if (message) message.textContent = "La gestión se actualizó.";
+  const scope = button.closest(".ab-after-sales-case");
+  const finish = beginPendingAction(scope, button, "Guardando cambios…");
+  if (!finish) return;
+  try {
+    const result = await request("/api/after-sales-actions", payload);
+    if (!result.ok) { if (message) message.textContent = result.error; return; }
+    await refresh();
+    if (message) message.textContent = "La gestión se actualizó.";
+  } catch {
+    if (message) message.textContent = "No se pudo completar la acción. Revisá su estado antes de intentar de nuevo.";
+  } finally { finish(); }
 }
 
 function button(text) {
-  const node = element("button", text, "ab-cta-button ab-cta-button--ghost");
+  // Reutiliza el botón elevado de la aplicación para acciones de posventa.
+  const node = element("button", text, "ab-provider-product-card__button ab-provider-product-card__button--buy ab-after-sales-case__action");
   node.type = "button";
   return node;
 }
@@ -126,16 +130,38 @@ function renderCase(claim) {
   // La tarjeta de venta puede llevar al reclamo correspondiente sin abrir un pago.
   card.dataset.afterSalesOrder = String(claim.order_id || "");
   card.tabIndex = -1;
-  card.append(element("strong", `${claim.kind === "exchange" ? "Cambio" : "Reembolso total"} · Compra #${String(claim.order_id).slice(0, 8).toUpperCase()}`));
-  card.append(element("p", `Producto: ${claim.item_name}`), element("p", `Motivo: ${claim.reason}`), element("p", `Cantidad: ${claim.quantity}`), element("p", `Estado: ${labels[claim.status] || "En revisión"}`));
-  if (claim.replacement_name) card.append(element("p", `Reemplazo: ${claim.replacement_name}`));
+  // Cabecera y datos se construyen con texto seguro, sin interpretar entradas del usuario.
+  const heading = element("div", "", "ab-after-sales-case__heading");
+  const headingText = element("div", "", "ab-after-sales-case__heading-text");
+  headingText.append(
+    element("span", claim.kind === "exchange" ? "Cambio de producto" : "Reembolso total", "ab-after-sales-case__eyebrow"),
+    element("strong", `Compra #${String(claim.order_id).slice(0, 8).toUpperCase()}`, "ab-after-sales-case__title"),
+  );
+  const tone = claim.status === "completed" ? "is-complete" : ["needs_review", "withdrawn"].includes(claim.status) ? "is-neutral" : "is-active";
+  const state = element("span", labels[claim.status] || "En revisión", `ab-after-sales-case__state ${tone}`);
+  heading.append(headingText, state);
+  const facts = element("dl", "", "ab-after-sales-case__facts");
+  const addFact = (label, value) => {
+    const fact = element("div", "", "ab-after-sales-case__fact");
+    fact.append(element("dt", label), element("dd", String(value ?? "") || "Sin especificar"));
+    facts.append(fact);
+  };
+  addFact("Producto", claim.item_name);
+  addFact("Cantidad", claim.quantity);
+  addFact("Motivo", claim.reason);
+  if (claim.replacement_name) addFact("Reemplazo", claim.replacement_name);
+  card.append(heading, facts);
   if (Array.isArray(claim.events) && claim.events.length) {
-    const history = element("details"); history.append(element("summary", "Ver historial"));
-    const entries = element("ul");
+    const history = element("details", "", "ab-after-sales-case__history");
+    history.append(element("summary", "Ver historial"));
+    const entries = element("ol", "", "ab-after-sales-case__timeline");
     for (const event of claim.events) {
+      const entry = element("li", "", "ab-after-sales-case__event");
       const date = new Date(event.created_at);
-      const time = Number.isNaN(date.valueOf()) ? "" : ` · ${date.toLocaleString("es-AR")}`;
-      entries.append(element("li", `${eventLabels[event.event] || "Actualización"}${time}${event.note ? `: ${event.note}` : ""}`));
+      entry.append(element("strong", eventLabels[event.event] || "Actualización"));
+      if (!Number.isNaN(date.valueOf())) entry.append(element("time", date.toLocaleString("es-AR")));
+      if (event.note) entry.append(element("p", event.note, "ab-after-sales-case__note"));
+      entries.append(entry);
     }
     history.append(entries); card.append(history);
   }
@@ -148,12 +174,16 @@ function renderCase(claim) {
   if (role === "seller" && claim.kind === "refund" && ["refund_processing", "needs_review"].includes(claim.status)) {
     const check = button("Consultar estado en Mercado Pago");
     check.addEventListener("click", async () => {
-      check.disabled = true;
-      const result = await request("/api/after-sales-refunds", { action: "check", orderId: claim.order_id });
-      await refresh();
-      if (message) message.textContent = result.ok
-        ? result.status === "confirmed" ? "Mercado Pago confirmó el reembolso." : "Mercado Pago todavía no informó el reembolso total."
-        : result.error;
+      const finish = beginPendingAction(card, check, "Consultando estado…");
+      if (!finish) return;
+      try {
+        const result = await request("/api/after-sales-refunds", { action: "check", orderId: claim.order_id });
+        await refresh();
+        if (message) message.textContent = result.ok
+          ? result.status === "confirmed" ? "Mercado Pago confirmó el reembolso." : "Mercado Pago todavía no informó el reembolso total."
+          : result.error;
+      } catch { if (message) message.textContent = "No se pudo consultar el estado. Intentá nuevamente."; }
+      finally { finish(); }
     });
     card.append(check);
   }
@@ -179,7 +209,7 @@ function renderCase(claim) {
     card.append(withdraw);
   }
   if (!["completed", "withdrawn", "needs_review"].includes(claim.status)) {
-    const review = element("details"); review.append(element("summary", "Pedir ayuda a administración"));
+    const review = element("details", "", "ab-after-sales-case__help"); review.append(element("summary", "Pedir ayuda a administración"));
     const note = element("textarea"); note.maxLength = 1000; note.setAttribute("aria-label", "Motivo de la consulta a administración");
     const send = button("Enviar consulta");
     send.addEventListener("click", () => {
@@ -308,16 +338,27 @@ form?.addEventListener("submit", async (event) => {
   const values = new FormData(form);
   const output = form.querySelector("[data-after-sales-form-message]");
   const submit = form.querySelector('button[type="submit"]');
-  if (submit instanceof HTMLButtonElement) submit.disabled = true;
-  const result = await request("/api/after-sales", {
-    orderId: currentOrder, itemId: String(values.get("item") || ""), type: String(values.get("type") || ""),
-    quantity: Number(values.get("quantity")), reason: String(values.get("reason") || ""),
-  });
-  if (submit instanceof HTMLButtonElement) submit.disabled = false;
-  if (!result.ok) { if (output) output.textContent = result.error; return; }
-  if (dialog instanceof HTMLDialogElement) dialog.close();
-  await refresh();
-  if (message) message.textContent = "Tu solicitud quedó registrada.";
+  // El texto de confirmación identifica la opción que eligió el comprador.
+  const requestType = String(values.get("type") || "");
+  if (!["exchange", "refund"].includes(requestType)) {
+    if (output) output.textContent = "Elegí si querés un cambio o un reembolso total.";
+    return;
+  }
+  const finish = beginPendingAction(form, submit, "Enviando solicitud…");
+  if (!finish) return;
+  try {
+    const result = await request("/api/after-sales", {
+      orderId: currentOrder, itemId: String(values.get("item") || ""), type: requestType,
+      quantity: Number(values.get("quantity")), reason: String(values.get("reason") || ""),
+    });
+    if (!result.ok) { if (output) output.textContent = result.error; return; }
+    if (dialog instanceof HTMLDialogElement) dialog.close();
+    await refresh();
+    if (message) message.textContent = requestType === "refund"
+      ? "Tu solicitud de reembolso total quedó registrada."
+      : "Tu solicitud de cambio de producto quedó registrada.";
+  } catch { if (output) output.textContent = "No se pudo enviar. Revisá su estado antes de intentar nuevamente."; }
+  finally { finish(); }
 });
 
 refundForm?.addEventListener("submit", async (event) => {
@@ -325,19 +366,27 @@ refundForm?.addEventListener("submit", async (event) => {
   if (!(refundForm instanceof HTMLFormElement)) return;
   const output = refundForm.querySelector("[data-after-sales-refund-message]");
   const submit = refundForm.querySelector('button[type="submit"]');
-  if (submit instanceof HTMLButtonElement) submit.disabled = true;
-  const result = await request("/api/after-sales-refunds", {
-    orderId: refundOrder, caseId: refundCase || null, confirmed: true,
-    expectedAmount: refundQuote?.amount, expectedCurrency: refundQuote?.currency,
-  });
-  if (!result.ok) {
-    if (output) output.textContent = result.error;
+  const finish = beginPendingAction(refundForm, submit, "Enviando devolución…");
+  if (!finish) return;
+  try {
+    const result = await request("/api/after-sales-refunds", {
+      orderId: refundOrder, caseId: refundCase || null, confirmed: true,
+      expectedAmount: refundQuote?.amount, expectedCurrency: refundQuote?.currency,
+    });
+    if (!result.ok) {
+      if (output) output.textContent = result.error;
+      await refresh();
+      return;
+    }
+    if (refundDialog instanceof HTMLDialogElement) refundDialog.close();
     await refresh();
-    return;
+    if (message) message.textContent = "Se solicitó el reembolso. Esperamos la confirmación de Mercado Pago.";
+  } catch { if (output) output.textContent = "No se pudo confirmar el resultado. Revisá el estado antes de intentar nuevamente."; }
+  finally {
+    finish();
+    // Un reembolso incierto requiere revisar el estado antes de volver a abrirlo.
+    if (submit instanceof HTMLButtonElement) submit.disabled = true;
   }
-  if (refundDialog instanceof HTMLDialogElement) refundDialog.close();
-  await refresh();
-  if (message) message.textContent = "Se solicitó el reembolso. Esperamos la confirmación de Mercado Pago.";
 });
 
 if (panel) {

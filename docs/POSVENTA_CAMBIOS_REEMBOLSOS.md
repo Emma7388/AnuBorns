@@ -2,6 +2,8 @@
 
 Estado actual: la migración coordinada de posventa está instalada y auditada en Supabase; la aplicación compatible aún requiere despliegue coordinado y pruebas integrales. Las pruebas simuladas no representan una devolución real ni acreditan cumplimiento normativo. Las secciones cronológicas registran el estado que tenían al momento de cada ensayo.
 
+Actualización local del 31 de diciembre de 2026: las tarjetas de cambios y reembolsos muestran tipo, estado, datos e historial con una jerarquía renovada y botones del estilo compartido. La vista previa con datos ficticios se revisó en escritorio y móvil de 375 px, sin desbordamiento horizontal; la lógica y las acciones permanecen sin cambios. Falta probar la aplicación real, ejecutar el build a cargo del usuario y desplegar.
+
 ## Alcance acordado
 
 - El comprador identifica un producto de una compra aprobada, selecciona cambio

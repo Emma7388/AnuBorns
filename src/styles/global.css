@@ -4094,3 +4094,9 @@ main[data-ab-pathname^="/vendedor-publico/"] > .ab-dark-panel:hover {
   background: var(--dark-card-surface);
   box-shadow: var(--dark-card-hover-shadow);
 }
+
+/* Espera visible para acciones de posventa, también en administración. */
+.ab-pending-action { display: inline-flex; align-items: center; gap: 8px; margin: 8px; color: var(--color-text-muted); font-size: 0.9rem; }
+.ab-pending-action::before { content: ""; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ab-pending-spin 0.8s linear infinite; }
+@keyframes ab-pending-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ab-pending-action::before { animation: none; } }

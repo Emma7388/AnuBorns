@@ -1,5 +1,6 @@
 /* Panel de posventa: consulta casos y envía notas que ven ambas partes. */
 import { supabase } from "../lib/supabaseClient";
+import { beginPendingAction } from "../lib/uiPendingAction.js";
 import { renderAdminAccessState } from "../lib/adminPageAccess.js";
 
 const root = document.querySelector("[data-admin-after-sales]");
@@ -37,6 +38,8 @@ function render() {
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
       const operation = node("a", "Ver operación y movimientos", "ab-admin-primary-button");
       operation.href = `/admin/operaciones?order=${encodeURIComponent(orderId)}`;
+      // Recarga completa: los scripts de administración no comparten DOM entre páginas.
+      operation.setAttribute("data-astro-reload", "");
       card.append(operation);
     }
     if (claim.events?.length) {
@@ -53,11 +56,14 @@ function render() {
       const note = node("textarea"); note.maxLength = 1000; note.placeholder = "Escribí una respuesta visible para comprador y vendedor";
       const save = node("button", "Guardar respuesta", "ab-admin-primary-button"); save.type = "button";
       const resume = node("button", "Guardar y reanudar", "ab-secondary-button"); resume.type = "button"; resume.disabled = !claim.resume_status;
-      const submit = async (button, shouldResume) => {
+      const submit = async (_button, shouldResume) => {
         if (note.value.trim().length < 5) { if (status) status.textContent = "Escribí una respuesta de al menos 5 caracteres."; return; }
-        button.disabled = true;
+        // El indicador se ubica entre las dos acciones y evita envíos simultáneos.
+        const finish = beginPendingAction(card, save, shouldResume ? "Guardando y reanudando…" : "Guardando respuesta…");
+        if (!finish) return;
         try { const result = await api({ method: "POST", body: JSON.stringify({ caseId: claim.id, note: note.value, resume: shouldResume }) }); if (result) await load(); }
-        catch (error) { if (status) status.textContent = error.message; button.disabled = false; }
+        catch (error) { if (status) status.textContent = error.message; }
+        finally { finish(); }
       };
       save.addEventListener("click", () => void submit(save, false)); resume.addEventListener("click", () => void submit(resume, true));
       card.append(node("p", "La respuesta será visible para ambas partes."), note, save, resume);

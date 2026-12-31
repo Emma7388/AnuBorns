@@ -7,7 +7,7 @@ async function load(name,context,mocks){let mod=new vm.SourceTextModule(await re
 let list=new E(),status=new E(),root=new E();const claim={order_id:id,status:'needs_review',kind:'exchange',reason:'Prueba',quantity:1,events:[]};
 let doc={querySelector:()=>root,getElementById:id=>id==='admin-after-sales-list'?list:id==='admin-after-sales-status'?status:new E(),createElement:()=>new E()};
 let context=vm.createContext({document:doc,fetch:async()=>Response.json({cases:[claim]}),Response,console,Date,String,Array,encodeURIComponent});
-await load('cases',context,{'../lib/supabaseClient':{supabase},'../lib/adminPageAccess.js':{renderAdminAccessState:()=>false}});
+await load('cases',context,{'../lib/supabaseClient':{supabase},'../lib/adminPageAccess.js':{renderAdminAccessState:()=>false},'../lib/uiPendingAction.js':{beginPendingAction:()=>()=>{}}});
 const link=list.children[0].children.find(x=>x.href);assert.equal(link.textContent,'Ver operación y movimientos');assert.equal(link.href,'/admin/operaciones?order='+id);
 const elements={};doc={querySelector:()=>root,getElementById:id=>elements[id]??=(new E())};let requested='';
 context=vm.createContext({document:doc,window:{location:{search:'?order='+id}},URLSearchParams,encodeURIComponent,console,Date,String,Array,Set,JSON,fetch:async u=>{requested=u;return Response.json({targeted:true,generated_at:'2026-01-01',summary:{},catalog_alerts:[],orders:[{kind:'order',id,items:[],anomalies:[],payment_movements:[{previous_status:'pending',next_status:'approved'}]}]})},Response});

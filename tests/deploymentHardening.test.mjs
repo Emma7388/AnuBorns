@@ -80,7 +80,9 @@ test("las páginas administrativas reutilizan una única navegación lateral", a
     const source = await readProjectFile(page);
     assert.match(source, /import AdminNavigation from/);
     assert.match(source, /<AdminNavigation>/);
-    assert.doesNotMatch(source, /<a\b[^>]*href="\/admin/);
+    // Se permite el enlace contextual de retorno al reclamo, no otro menú lateral.
+    const contextualReturn = /<a\b[^>]*id="admin-operations-back-claims"[^>]*href="\/admin\/posventa"[^>]*data-astro-reload[^>]*>/g;
+    assert.doesNotMatch(source.replace(contextualReturn, ""), /<a\b[^>]*href="\/admin/);
   }
 
   const navigation = await readProjectFile("src/components/AdminNavigation.astro");

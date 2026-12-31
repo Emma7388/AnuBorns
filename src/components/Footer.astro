@@ -20,14 +20,13 @@ const { autoHide = false } = Astro.props;
 <style>
 /* Layout y estilo del footer */
 .footer {
-  background: var(--color-surface);
+  /* Fondo opaco que acompaña el color base de cada tema. */
+  background: var(--color-bg);
   color: var(--color-text-muted);
   padding: 0;
   margin-top: 0;
   text-align: center;
   border-top: 1px solid var(--color-border-subtle);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   min-height: var(--footer-height);
   height: var(--footer-height);
   /* El body es un layout flex: el pie no debe comprimirse cuando el main
@@ -96,11 +95,6 @@ const { autoHide = false } = Astro.props;
 
 /* Ajustes responsive */
 @media (max-width: 720px) {
-  .footer {
-    padding: 0;
-    background: var(--color-surface);
-  }
-
   .footer-content {
     gap: 8px;
   }

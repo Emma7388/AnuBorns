@@ -14,16 +14,24 @@ const { role } = Astro.props;
     <form data-after-sales-form>
       <h2 id="after-sales-title">Solicitar cambio o reembolso</h2>
       <label>Producto <select name="item" required></select></label>
-      <label>Tipo de solicitud
-        <select name="type" required><option value="exchange">Cambio de producto</option><option value="refund">Reembolso total</option></select>
+      <!-- No elegir un tipo por defecto evita solicitudes equivocadas. -->
+      <label>¿Qué querés solicitar?
+        <select name="type" aria-describedby="after-sales-type-help" required>
+          <option value="" selected disabled>Elegí una opción</option>
+          <option value="exchange">Cambio de producto</option>
+          <option value="refund">Reembolso total</option>
+        </select>
       </label>
-      <p>El reembolso total corresponde a toda la compra, incluidos los productos y costos cobrados en esa orden.</p>
+      <div id="after-sales-type-help">
+        <p><strong>Cambio:</strong> solicitás reemplazar el producto por otro.</p>
+        <p><strong>Reembolso total:</strong> solicitás la devolución del dinero de toda la compra, incluidos los costos cobrados en esa orden.</p>
+      </div>
       <label>Cantidad <input name="quantity" type="number" min="1" max="100" value="1" required /></label>
       <label>Contanos el motivo <textarea name="reason" minlength="5" maxlength="1000" required></textarea></label>
       <p data-after-sales-form-message role="status" aria-live="polite"></p>
       <div class="ab-after-sales-actions">
-        <button type="button" class="ab-cta-button ab-cta-button--ghost" data-after-sales-close>Cancelar</button>
-        <button type="submit" class="ab-cta-button">Enviar solicitud</button>
+        <button type="button" class="ab-provider-product-card__button ab-provider-product-card__button--ghost" data-after-sales-close>Cancelar</button>
+        <button type="submit" class="ab-provider-product-card__button ab-provider-product-card__button--buy">Enviar solicitud</button>
       </div>
     </form>
   </dialog>
@@ -46,13 +54,49 @@ const { role } = Astro.props;
   import "../scripts/after-sales.js";
 </script>
 <style>
-  .ab-after-sales { margin-top: 16px; padding: 16px; }
+  /* Tarjetas compactas con jerarquía clara, sin agregar marcos anidados. */
+  .ab-after-sales { margin-top: 16px; padding: clamp(14px, 2vw, 22px); border: 0; }
   .ab-after-sales[hidden] { display: none; }
-  .ab-after-sales h2 { font-size: 1.15rem; margin-bottom: 8px; }
-  .ab-after-sales :global(.ab-after-sales-case) { padding: 12px; margin-top: 10px; border-radius: 10px; background: var(--color-panel-tint); }
-  .ab-after-sales :global(.ab-after-sales-case p) { margin: 4px 0; overflow-wrap: anywhere; }
-  .ab-after-sales :global(.ab-after-sales-case button), .ab-after-sales :global(.ab-after-sales-case select) { margin: 6px 6px 0 0; }
-  .ab-after-sales :global(.ab-after-sales-case textarea) { display: block; width: 100%; min-height: 72px; padding: 8px; border: 1px solid var(--color-border-soft); border-radius: 8px; background: var(--color-field-bg); color: var(--color-text); font: inherit; }
+  .ab-after-sales h2 { margin: 0 0 16px; font-size: clamp(1.05rem, 2vw, 1.3rem); }
+  .ab-after-sales :global(.ab-after-sales-case) { min-width: 0; margin-top: 12px; padding: clamp(16px, 2.2vw, 22px); border-radius: 16px; background: var(--color-surface-solid); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.17); }
+  .ab-after-sales :global(.ab-after-sales-case__heading) { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--color-border-subtle); }
+  .ab-after-sales :global(.ab-after-sales-case__heading-text) { display: grid; gap: 3px; min-width: 0; }
+  .ab-after-sales :global(.ab-after-sales-case__eyebrow) { color: var(--color-text-muted); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .ab-after-sales :global(.ab-after-sales-case__title) { color: var(--color-text); font-size: clamp(1rem, 2.8vw, 1.16rem); overflow-wrap: anywhere; }
+  .ab-after-sales :global(.ab-after-sales-case__state) { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; border-radius: 999px; padding: 5px 10px; background: var(--color-panel-tint-strong); color: var(--color-text); font-size: 0.76rem; font-weight: 700; line-height: 1.3; }
+  .ab-after-sales :global(.ab-after-sales-case__state::before) { content: ""; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
+  .ab-after-sales :global(.ab-after-sales-case__state.is-active::before) { background: #ffbf47; }
+  .ab-after-sales :global(.ab-after-sales-case__state.is-complete::before) { background: #19c48a; }
+  .ab-after-sales :global(.ab-after-sales-case__facts) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 16px 0; }
+  .ab-after-sales :global(.ab-after-sales-case__fact) { min-width: 0; }
+  .ab-after-sales :global(.ab-after-sales-case__fact dt) { margin-bottom: 2px; color: var(--color-text-muted); font-size: 0.75rem; font-weight: 600; }
+  .ab-after-sales :global(.ab-after-sales-case__fact dd) { margin: 0; color: var(--color-text); font-size: 0.9rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .ab-after-sales :global(.ab-after-sales-case__history), .ab-after-sales :global(.ab-after-sales-case__help) { margin: 12px 0 0; }
+  .ab-after-sales :global(.ab-after-sales-case__history summary), .ab-after-sales :global(.ab-after-sales-case__help summary) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; max-width: 100%; padding: 8px 13px; border: 1px solid var(--button-elevated-border); border-radius: 10px; background: var(--action-secondary); color: #fff; box-shadow: var(--button-elevated-shadow); font-size: 0.84rem; font-weight: 700; line-height: 1.25; list-style: none; cursor: pointer; }
+  .ab-after-sales :global(.ab-after-sales-case__history summary::-webkit-details-marker), .ab-after-sales :global(.ab-after-sales-case__help summary::-webkit-details-marker) { display: none; }
+  .ab-after-sales :global(.ab-after-sales-case__history summary::after), .ab-after-sales :global(.ab-after-sales-case__help summary::after) { content: "⌄"; font-size: 1.1em; transition: transform 0.18s ease; }
+  .ab-after-sales :global(.ab-after-sales-case__history[open] summary::after), .ab-after-sales :global(.ab-after-sales-case__help[open] summary::after) { transform: rotate(180deg); }
+  .ab-after-sales :global(.ab-after-sales-case__history summary:hover), .ab-after-sales :global(.ab-after-sales-case__help summary:hover) { filter: brightness(1.08); }
+  .ab-after-sales :global(.ab-after-sales-case__history summary:focus-visible), .ab-after-sales :global(.ab-after-sales-case__help summary:focus-visible) { outline: 2px solid var(--color-link); outline-offset: 3px; }
+  .ab-after-sales :global(.ab-after-sales-case__timeline) { display: grid; gap: 14px; margin: 16px 0 2px 6px; padding: 0 0 0 17px; border-left: 2px solid var(--glass-green-border); list-style: none; }
+  .ab-after-sales :global(.ab-after-sales-case__event) { position: relative; display: grid; gap: 2px; min-width: 0; font-size: 0.85rem; line-height: 1.4; overflow-wrap: anywhere; }
+  .ab-after-sales :global(.ab-after-sales-case__event::before) { content: ""; position: absolute; left: -23px; top: 0.38em; width: 10px; height: 10px; border-radius: 50%; background: #15b98a; }
+  .ab-after-sales :global(.ab-after-sales-case__event time) { color: var(--color-text-muted); font-size: 0.76rem; }
+  .ab-after-sales :global(.ab-after-sales-case__note) { margin: 4px 0 0; color: var(--color-text-soft); font-weight: 500; white-space: pre-wrap; }
+  .ab-after-sales :global(.ab-after-sales-case__action) { width: auto; height: auto; min-height: 42px; margin: 12px 8px 0 0; padding: 10px 16px; }
+  .ab-after-sales :global(.ab-after-sales-case p) { overflow-wrap: anywhere; }
+  .ab-after-sales :global(.ab-after-sales-case select), .ab-after-sales :global(.ab-after-sales-case textarea) { max-width: 100%; margin: 10px 8px 0 0; padding: 10px 12px; border: 1px solid var(--color-border-soft); border-radius: 10px; background: var(--color-field-bg); color: var(--color-text); font: inherit; }
+  .ab-after-sales :global(.ab-after-sales-case select) { appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%), linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%); background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 12px) calc(50% - 2px); background-size: 6px 6px; background-repeat: no-repeat; cursor: pointer; }
+  .ab-after-sales :global(.ab-after-sales-case select:focus-visible), .ab-after-sales :global(.ab-after-sales-case textarea:focus-visible) { outline: 2px solid var(--color-link); outline-offset: 2px; }
+  .ab-after-sales :global(.ab-after-sales-case select option) { background: var(--color-surface-solid); color: var(--color-text); }
+  .ab-after-sales :global(.ab-after-sales-case textarea) { display: block; width: 100%; min-height: 72px; }
+  .ab-after-sales :global(.ab-after-sales-case input[type="checkbox"]) { accent-color: #19c48a; }
+  @media (max-width: 480px) {
+    .ab-after-sales :global(.ab-after-sales-case__facts) { gap: 10px 12px; }
+    .ab-after-sales :global(.ab-after-sales-case__action) { width: 100%; margin-right: 0; }
+    .ab-after-sales :global(.ab-after-sales-case__history summary), .ab-after-sales :global(.ab-after-sales-case__help summary) { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ab-after-sales :global(.ab-after-sales-case summary::after) { transition: none; } }
   .ab-after-sales-dialog { margin: auto; width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; border: 0; border-radius: 14px; padding: 18px; background: var(--color-surface-solid); color: var(--color-text); }
   .ab-after-sales-dialog::backdrop { background: var(--color-modal-backdrop); }
   .ab-after-sales-dialog form, .ab-after-sales-dialog label { display: grid; gap: 8px; }
