@@ -6,6 +6,7 @@ import { fetchMercadoPagoUser } from "../../../../../lib/mercadopagoIdentity.js"
 import { checkRateLimit } from "../../../../../lib/serverRateLimit.js";
 import { getSupabaseAdmin } from "../../../../../lib/supabaseServer.js";
 import { decryptMercadoPagoAccount } from "../../../../../lib/mercadopagoTokenCrypto.js";
+import { summarizeAdminExchange } from "../../../../../lib/adminExchangeSummary.js";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_ROWS = 200;
@@ -63,7 +64,7 @@ const fetchPublicationPayments = async (supabaseAdmin, userId) => {
 const fetchPurchases = async (supabaseAdmin, userId) => {
   const { data, error } = await supabaseAdmin
     .from("orders")
-    .select("id,status,payment_status,payment_id,preference_id,payment_detail,total_amount,currency,shipping_requested,shipping_status,created_at,order_items(name,qty,unit_price,provider,product_id)")
+    .select("id,status,payment_status,payment_id,preference_id,payment_detail,total_amount,currency,shipping_requested,shipping_status,created_at,order_items(id,name,qty,unit_price,provider,product_id)")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(MAX_ROWS);
@@ -87,7 +88,7 @@ const fetchPurchases = async (supabaseAdmin, userId) => {
 const fetchSales = async (supabaseAdmin, userId) => {
   const { data, error } = await supabaseAdmin
     .from("order_items")
-    .select("order_id,product_id,name,qty,unit_price,provider,orders!inner(id,user_id,status,payment_status,payment_id,payment_detail,currency,shipping_requested,shipping_status,created_at)")
+    .select("id,order_id,product_id,name,qty,unit_price,provider,orders!inner(id,user_id,status,payment_status,payment_id,payment_detail,currency,shipping_requested,shipping_status,created_at)")
     .eq("seller_user_id", userId)
     .order("created_at", { referencedTable: "orders", ascending: false })
     .limit(MAX_ROWS);
@@ -114,6 +115,7 @@ const fetchSales = async (supabaseAdmin, userId) => {
     const productId = clean(row.product_id);
     const dispatch = dispatchMap.get(`${orderId}::${productId}`) ?? {};
     return {
+      order_item_id: row.id,
       order_id: orderId,
       product_id: productId,
       buyer_user_id: clean(order.user_id),
@@ -132,6 +134,26 @@ const fetchSales = async (supabaseAdmin, userId) => {
       created_at: order.created_at,
     };
   });
+};
+
+// La consulta queda limitada a compras y ventas ya autorizadas de la ficha.
+const attachExchangeSummaries = async (admin, purchases, sales) => {
+  const ids = [...new Set([...purchases.map((row) => row.id), ...sales.map((row) => row.order_id)].filter(Boolean))];
+  if (!ids.length) return;
+  const { data, error } = await admin.from("after_sales_cases")
+    .select("order_id,order_item_id,quantity,kind,status")
+    .in("order_id", ids).eq("kind", "exchange").eq("status", "completed").limit(1000);
+  // Una consulta truncada o fallida no permite concluir que no hubo cambios.
+  if (error || !Array.isArray(data) || data.length >= 1000) {
+    for (const row of [...purchases, ...sales]) row.exchange_summary = null;
+    return;
+  }
+  for (const order of purchases) {
+    order.exchange_summary = summarizeAdminExchange(order.items.map((item) => ({ ...item, order_id: order.id })), data);
+  }
+  for (const sale of sales) {
+    sale.exchange_summary = summarizeAdminExchange([{ id: sale.order_item_id, order_id: sale.order_id, qty: sale.qty }], data);
+  }
 };
 
 const auditLabel = (event) => ({
@@ -201,6 +223,7 @@ export const GET = async ({ request, params }) => {
       fetchSales(supabaseAdmin, userId),
       fetchAudit(supabaseAdmin, userId),
     ]);
+    await attachExchangeSummaries(supabaseAdmin, purchases, sales);
 
     const productNames = new Map(products.map((product) => [clean(product.id), clean(product.title)]));
     const safePublicationPayments = publicationPayments.map((payment) => ({

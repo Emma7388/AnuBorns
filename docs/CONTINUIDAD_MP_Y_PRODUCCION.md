@@ -382,3 +382,16 @@ No declararlos cerrados en producción hasta desplegar el código compatible, pr
 - Tras la migración, una prueba en la versión publicada anterior creó una publicidad pendiente con un comprobante sin asociación al ciclo. El usuario informó que no completó el pago.
 - Mediante una transacción con validaciones, el usuario asoció el único comprobante pendiente existente; la consulta posterior confirmó un comprobante, un pendiente y una asociación. No se creó otro pago.
 - La versión publicada anterior no incorpora la reserva atómica: evitar nuevos pagos, revisiones y reembolsos de publicidad hasta desplegar y comprobar el código compatible. La asociación local no confirma por sí sola el estado remoto de Mercado Pago.
+# Ficha administrativa y cambios finalizados
+
+La ficha de Personas y accesos consulta cambios de producto finalizados para
+las compras y ventas visibles. Muestra las unidades cambiadas y conserva el
+estado de entrega original como antecedente; un cambio no implica reembolso ni
+modifica por sí mismo la entrega histórica. Los cambios parciales no cierran
+toda la compra. Si la consulta falla o alcanza su límite, el estado se indica
+como no verificable en vez de suponer que no existen cambios.
+
+Las pruebas automáticas cubren cantidades, cambios parciales y el aislamiento
+entre artículos y órdenes. Falta probar con la sesión administrativa y ejecutar
+el build del usuario; este cambio no modifica datos ni requiere SQL.
+

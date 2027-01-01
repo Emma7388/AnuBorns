@@ -522,6 +522,10 @@ const renderOverviewOrders = (rows, type) => {
     const status = row.payment_status || row.status;
     const fulfillment = type === "sale" ? row.fulfillment_status : row.shipping_status;
     const reference = type === "sale" ? row.order_id : row.id;
+    // No se interpreta el cambio como un reembolso ni como una entrega original.
+    const exchanged = Number(row.exchange_summary?.exchanged) || 0;
+    const total = Number(row.exchange_summary?.total) || 0;
+    const exchangeComplete = total > 0 && exchanged >= total;
     return `
       <article class="ab-admin-overview__record">
         <div class="ab-admin-overview__record-main">
@@ -529,10 +533,16 @@ const renderOverviewOrders = (rows, type) => {
           <small>${escapeHtml(formatMoney(row.amount, row.currency))} · ${escapeHtml(formatDate(row.created_at))}</small>
         </div>
         <div class="ab-admin-overview__record-statuses">
-          ${renderStatus(status)}
-          ${fulfillment ? renderStatus(fulfillment) : ""}
+          ${renderStatus(status, `Pago: ${statusLabel(status)}`)}
+          ${row.exchange_summary === null
+            ? renderStatus("unavailable", "Cambio: no verificable")
+            : exchanged > 0
+              ? renderStatus("completed", `Cambio finalizado: ${exchanged} de ${total}`)
+              : ""}
+          ${fulfillment && !exchangeComplete ? renderStatus(fulfillment, `Entrega original: ${statusLabel(fulfillment)}`) : ""}
         </div>
         <small>Orden ${escapeHtml(reference || "-")}${row.payment_id ? ` · Pago ${escapeHtml(row.payment_id)}` : ""}</small>
+        ${exchangeComplete && fulfillment ? `<small>Entrega original registrada: ${escapeHtml(statusLabel(fulfillment))}</small>` : ""}
       </article>
     `;
   }).join("")}</div>`;
