@@ -68,7 +68,7 @@ const serializeDelivery = (value) =>
       <img src="/icons/atras2.svg" alt="" aria-hidden="true" />
     </button>
     <div class="ab-provider-products-grid ab-featured-products-track" data-featured-products-grid>
-      {items.map((item) => (
+      {items.map((item, index) => (
         <article
           class="ab-provider-product-card"
           data-user-id={item.sellerUserId}
@@ -92,11 +92,13 @@ const serializeDelivery = (value) =>
             <span>Vendedor: <strong>{item.sellerName || "Vendedor"}</strong></span>
           </a>
           <div class="ab-featured-product-body">
+          <!-- La primera imagen visible se prioriza; el resto espera a ser necesario. -->
           <img
             class="ab-provider-product-card__image"
             src={item.imageUrl}
             alt={item.title || "Producto"}
-            loading="lazy"
+            loading={index === 0 ? "eager" : "lazy"}
+            fetchpriority={index === 0 ? "high" : "auto"}
             decoding="async"
           />
           <div class="ab-category-product-heading">

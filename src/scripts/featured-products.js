@@ -225,7 +225,8 @@ const renderFeaturedSection = (section, items) => {
   empty.classList.add("ab-is-hidden");
   setStatusMessage(status);
 
-  items.forEach((item) => {
+  // La primera pieza del carrusel puede ser el contenido principal visible.
+  items.forEach((item, index) => {
     const href = getProductHref(item);
     const providerHref = getProviderHref(item);
     const sellerUserId = String(item?.sellerUserId ?? "").trim();
@@ -258,7 +259,8 @@ const renderFeaturedSection = (section, items) => {
         class="ab-provider-product-card__image"
         src="${escapeHtml(item?.imageUrl ?? "/logo2.svg")}"
         alt="${escapeHtml(item?.title ?? "Producto")}"
-        loading="lazy"
+        loading="${index === 0 ? "eager" : "lazy"}"
+        fetchpriority="${index === 0 ? "high" : "auto"}"
         decoding="async"
       />
       <div class="ab-category-product-heading">

@@ -215,3 +215,73 @@ Las siete rutas respondieron HTTP 200 en desarrollo y pasó la suite automática
 Estas comprobaciones no sustituyen la revisión visual autenticada ni las pruebas
 funcionales de acciones sensibles. El usuario ejecuta el build final.
 
+# Mediciones controladas de rendimiento — 1 de enero de 2027
+
+Lighthouse 13.9.1 con Edge, una ejecución por página y dispositivo, en
+producción anónima. Son métricas de laboratorio, no INP de usuarios reales:
+
+| Página | Modo | Rendimiento | LCP | CLS | TTFB informado | Transferencia |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Inicio | móvil simulado | 90/100 | 3,0 s | 0 | 50 ms | 1.941 KiB |
+| Comprar | móvil simulado | 67/100 | 7,8 s | 0,008 | 50 ms | 2.178 KiB |
+| Inicio | escritorio | 92/100 | 1,3 s | 0 | 40 ms | 1.941 KiB |
+| Comprar | escritorio | 88/100 | 0,6 s | 0,026 | 40 ms | 1.946 KiB |
+
+En Comprar móvil, Lighthouse identificó como LCP la imagen del primer producto
+destacado, con carga diferida y demora de descubrimiento. Se cambió localmente
+la primera imagen para cargarla con prioridad; las demás permanecen diferidas.
+El resultado anterior es del despliegue vigente, no mide este cambio local.
+Debe repetirse tras compilar y desplegar, con varias mediciones comparables.
+No se atribuyen automáticamente las diferencias entre corridas a código.
+
+Con autorización del usuario se ejecutaron pruebas k6 de lectura anónima,
+exclusivamente sobre `/` y `/comprar`, con pausas y parada por errores o
+latencia. No hubo sesiones, compras ni pagos. Con hasta 10 usuarios virtuales
+hubo 95 solicitudes, 0 % de errores, mediana 418 ms, p95 1,02 s y p99 1,24 s.
+Con hasta 50 hubo 474 solicitudes, 0 % de errores, mediana 323 ms, p95 1,03 s
+y p99 1,19 s. Con hasta 100 hubo 967 solicitudes, 0 % de errores, mediana
+436 ms, p95 990 ms y p99 1,13 s. Cada rampa sostuvo el máximo solo diez segundos, con pausas de
+dos segundos por usuario. No demuestra capacidad sostenida ni cubre APIs
+autenticadas, escritura, checkout o Mercado Pago.
+No se probó el punto de saturación ni las rampas de 500 y 1.000 usuarios.
+Los guiones conservados añaden después de la medición una confirmación explícita
+por variable de entorno para dificultar ejecuciones accidentales.
+
+# Recursos observados en Lighthouse
+
+En estas ejecuciones el encabezado animado transfirió aproximadamente 1.520 KiB
+y la marca de portada 186 KiB; fueron los principales recursos visuales del
+inicio. Son respuestas públicas medidas en una sesión de laboratorio, no
+costos de transferencia de todos los usuarios. El encabezado animado fue
+optimizado previamente y conserva la animación; nuevas reducciones requieren
+verificación visual antes de sustituirlo.
+
+Los informes JSON de las cuatro ejecuciones quedaron en la carpeta de trabajo
+local, con nombres `lighthouse-home-mobile.json`,
+`lighthouse-comprar-mobile.json`, `lighthouse-home-desktop.json` y
+`lighthouse-comprar-desktop.json`. No se incorporan al repositorio.
+
+# Auditoría de dependencias — 1 de enero de 2027
+
+`pnpm audit --prod` sobre el lockfile del proyecto informó 48 avisos:
+2 críticos, 22 altos, 18 moderados y 6 bajos. Son avisos sobre el árbol de
+dependencias, no una demostración de que cada vulnerabilidad sea explotable.
+Los críticos corresponden a Vite 8.3.4 y cross-spawn 7.0.6; `tar` 7.5.21
+concentra muchos avisos altos. Vite es parte de la cadena de desarrollo:
+durante la comprobación el servidor local escuchaba en ::1, no en todas las
+interfaces. No exponerlo en la red mientras se revisa el aviso.
+
+En una copia aislada con `pnpm-workspace.yaml`, la actualización puntual de
+Vite a 8.4.6 y el override de cross-spawn a 7.1.2 dejó el informe en 0 críticos,
+20 altos, 18 moderados y 6 bajos. Es una evaluación de resolución de lockfile,
+no una instalación ni prueba de compatibilidad o build. No se aplicaron esas
+versiones al proyecto ni se ha comprobado producción con ellas. La actualización
+general de la primera prueba aislada omitió la configuración del workspace y no
+es una comparación válida. Revisar los avisos restantes y probar cambios en
+una copia completa antes de actualizar el lockfile real.
+
+Posteriormente se instaló el candidato en una copia del código sin secretos ni
+scripts de instalación y pasó la suite `node --test`. Aún falta el build a
+cargo del usuario y validar en ejecución y despliegue; esta prueba no resuelve
+los 20 avisos altos restantes. El proyecto original conserva su lockfile previo.
+
