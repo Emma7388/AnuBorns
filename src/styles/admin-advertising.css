@@ -1,0 +1,41 @@
+/* Bandeja de publicidad compacta: estructura compartida en pantalla grande y móvil. */
+.ab-admin-shell .ab-admin-advertising { display: grid; gap: 18px; }
+.ab-admin-advertising__toolbar { display: flex; align-items: end; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 16px; border: 1px solid var(--matrix-line); border-radius: 13px; background: var(--matrix-panel-alt); }
+.ab-admin-advertising__toolbar label { display: grid; gap: 7px; min-width: min(100%, 230px); color: var(--matrix-muted); font-size: 12px; font-weight: 700; }
+.ab-admin-advertising__toolbar :is(select, input) { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid var(--matrix-line); border-radius: 9px; background: var(--color-field-bg); color: var(--admin-text); font: inherit; }
+.ab-admin-advertising__search { display: flex; flex: 1 1 350px; align-items: end; gap: 8px; }
+.ab-admin-advertising__search label { flex: 1; min-width: 0; }
+.ab-admin-advertising__toolbar p { margin: 0; color: var(--matrix-muted); font-size: 12px; }
+.ab-admin-advertising__list { display: grid; gap: 12px; }
+.ab-admin-ad-card { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 18px; min-width: 0; padding: 16px; border: 1px solid var(--matrix-line); border-radius: 14px; background: var(--matrix-panel-alt); transition: border-color .18s ease, transform .18s ease; }
+.ab-admin-ad-card:hover { border-color: var(--matrix-accent); transform: translateY(-2px); }
+.ab-admin-ad-card__media { display: grid; place-items: center; width: 140px; height: 100px; overflow: hidden; border: 1px solid var(--matrix-line); border-radius: 10px; background: #050b08; color: #b5c9bd; font-size: 12px; }
+.ab-admin-ad-card__image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ab-admin-ad-card__body { display: grid; gap: 13px; min-width: 0; }
+.ab-admin-ad-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.ab-admin-ad-card__title { min-width: 0; }
+.ab-admin-ad-card__title p { margin: 0 0 5px; }
+.ab-admin-ad-card__title h3 { margin: 0; font-size: 18px; text-align: left; overflow-wrap: anywhere; }
+.ab-admin-ad-card__facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-top: 12px; border-top: 1px solid var(--matrix-line); }
+.ab-admin-ad-card__facts span { min-width: 0; display: grid; align-content: start; gap: 5px; }
+.ab-admin-ad-card__facts small { color: var(--matrix-muted); font-size: 11px; }
+.ab-admin-ad-card__facts strong { color: var(--admin-text); font-size: 12px; overflow-wrap: anywhere; }
+.ab-admin-ad-card__body .ab-admin-overview__notice { margin: 0; }
+.ab-admin-ad-card__preview { border-top: 1px solid var(--matrix-line); padding-top: 12px; }
+.ab-admin-ad-card__preview summary { width: fit-content; color: var(--matrix-accent); font-size: 13px; font-weight: 700; cursor: pointer; }
+.ab-admin-ad-card__preview img { display: block; width: min(100%, 650px); max-height: 360px; margin-top: 12px; object-fit: contain; background: #050b08; border-radius: 9px; }
+.ab-admin-advertising__review { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: start; }
+.ab-admin-advertising__review textarea { box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px; border: 1px solid var(--matrix-line); border-radius: 9px; background: var(--color-field-bg); color: var(--admin-text); font: inherit; font-size: 13px; resize: vertical; }
+.ab-admin-advertising__pagination { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ab-admin-advertising__pagination span { color: var(--matrix-muted); font-size: 13px; }
+.ab-admin-ad-card :is(summary, button):focus-visible, .ab-admin-advertising :is(select, button):focus-visible { outline: 2px solid var(--matrix-accent); outline-offset: 3px; }
+@media (max-width: 900px) { .ab-admin-ad-card__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .ab-admin-advertising__search { flex-basis: 100%; }
+  .ab-admin-ad-card { grid-template-columns: 86px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .ab-admin-ad-card__media { width: 86px; height: 76px; }
+  .ab-admin-ad-card__title h3 { font-size: 16px; }
+  .ab-admin-advertising__review { grid-template-columns: 1fr; }
+  .ab-admin-ad-card__facts { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .ab-admin-ad-card { transition: none; } .ab-admin-ad-card:hover { transform: none; } }

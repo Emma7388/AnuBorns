@@ -48,22 +48,28 @@ const getOAuthTokenEncryptionCheck = async (supabaseAdmin) => {
   const values = (data ?? []).flatMap((row) => [row.access_token, row.refresh_token]).filter(Boolean);
   const encrypted = values.filter(isEncryptedMercadoPagoToken).length;
   const legacy = values.length - encrypted;
+  // Al alcanzar el límite no se puede afirmar que se revisaron todas las cuentas.
+  const possiblyTruncated = (data ?? []).length >= 1000;
   return buildHealthCheck({
     ...definition,
-    status: legacy ? "warning" : "ok",
+    status: legacy || possiblyTruncated ? "warning" : "ok",
     detail: legacy
-      ? `Quedan ${legacy} tokens legados sin cifrado adicional.`
-      : "Todos los tokens OAuth guardados usan cifrado AES-256-GCM.",
-    action: legacy ? "Usar “Cifrar tokens OAuth” en el panel Mercado Pago." : "",
-    meta: { encrypted, legacy },
+      ? `La muestra contiene ${legacy} tokens legados sin cifrado adicional.`
+      : possiblyTruncated
+        ? "Los tokens de la muestra de 1.000 conexiones están cifrados; podrían quedar cuentas por revisar."
+        : "Los tokens OAuth de las conexiones consultadas usan cifrado AES-256-GCM.",
+    action: legacy ? "Usar “Cifrar tokens OAuth” en el panel Mercado Pago." : possiblyTruncated ? "Revisar las conexiones restantes antes de confirmar el estado global." : "",
+    meta: { encrypted, legacy, possiblyTruncated },
   });
 };
 
+// Verificar disponibilidad no necesita contar todas las filas de cada tabla.
 const tableCheckToHealth = async (supabaseAdmin, tableCheck) => {
   try {
-    const { error, count } = await supabaseAdmin
+    const { error } = await supabaseAdmin
       .from(tableCheck.table)
-      .select(tableCheck.select, { count: "exact", head: true });
+      .select(tableCheck.select, { head: true })
+      .limit(1);
 
     if (error) {
       return buildHealthCheck({
@@ -83,7 +89,7 @@ const tableCheckToHealth = async (supabaseAdmin, tableCheck) => {
       label: tableCheck.label,
       status: "ok",
       detail: `${tableCheck.detail} Tabla disponible.`,
-      meta: { table: tableCheck.table, count: count ?? null },
+      meta: { table: tableCheck.table },
     });
   } catch (error) {
     return buildHealthCheck({

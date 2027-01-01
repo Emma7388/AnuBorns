@@ -1,0 +1,35 @@
+/* Gestión de personas: búsqueda, resultados y ficha sin abrir cuentas automáticamente. */
+.ab-admin-shell .ab-admin-users { display: grid; gap: 18px; }
+.ab-admin-shell .ab-admin-users__toolbar { display: flex; align-items: end; gap: 10px; padding: 18px; border: 1px solid var(--matrix-line); border-radius: 14px; background: var(--matrix-panel-alt); }
+.ab-admin-users__search { flex: 1; min-width: 0; }
+.ab-admin-shell .ab-admin-users__search input { box-sizing: border-box; min-height: 46px; padding: 10px 13px; border: 1px solid var(--matrix-line); border-radius: 9px; background: var(--color-field-bg); color: var(--admin-text); }
+.ab-admin-users__help { margin: -8px 0 0; color: var(--matrix-muted); font-size: 12px; line-height: 1.5; }
+.ab-admin-users__insights { padding: 15px 18px; border: 1px solid var(--matrix-line); border-radius: 13px; background: var(--matrix-panel-alt); }
+.ab-admin-users__insights > summary { width: fit-content; color: var(--matrix-accent); font-size: 13px; font-weight: 700; cursor: pointer; }
+.ab-admin-users__insights > .ab-admin-users__help { margin: 12px 0; }
+.ab-admin-users__insights .ab-admin-users__oversight { margin-top: 12px; }
+.ab-admin-shell .ab-admin-users__layout { display: block; }
+.ab-admin-users__side[hidden], .ab-admin-users__detail[hidden] { display: none !important; }
+.ab-admin-shell .ab-admin-users__side { display: grid; gap: 14px; min-width: 0; padding: 18px; border: 1px solid var(--matrix-line); border-radius: 14px; background: var(--matrix-panel-alt); }
+.ab-admin-users__results-heading { display: grid; gap: 5px; padding-bottom: 12px; border-bottom: 1px solid var(--matrix-line); }
+.ab-admin-users__results-heading strong { color: var(--admin-text); font-size: 16px; }
+.ab-admin-users__results-heading span { color: var(--matrix-muted); font-size: 12px; }
+.ab-admin-shell .ab-admin-users__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; max-height: 520px; overflow-y: auto; padding: 2px; }
+.ab-admin-users__empty, .ab-admin-users__list .ab-cart-empty { grid-column: 1 / -1; padding: 24px 12px; color: var(--matrix-muted); text-align: center; }
+.ab-admin-users__empty strong { color: var(--admin-text); font-size: 15px; }
+.ab-admin-users__empty p { margin: 8px 0 0; font-size: 13px; }
+.ab-admin-shell .ab-admin-user-card { min-width: 0; min-height: 72px; padding: 14px; border: 1px solid var(--matrix-line); border-radius: 11px; background: var(--matrix-panel); text-align: left; transition: border-color .18s ease, transform .18s ease; }
+.ab-admin-shell .ab-admin-user-card:hover { border-color: var(--matrix-accent); transform: translateY(-2px); }
+.ab-admin-user-card strong, .ab-admin-user-card small { overflow-wrap: anywhere; }
+.ab-admin-shell .ab-admin-users__detail { width: 100%; box-sizing: border-box; min-width: 0; padding: clamp(16px, 2vw, 25px); border: 1px solid var(--matrix-line); border-radius: 14px; background: var(--matrix-panel-alt); }
+.ab-admin-shell .ab-admin-users__back { width: fit-content; margin-bottom: 14px; }
+.ab-admin-users__insights summary:focus-visible, .ab-admin-users :is(input, button):focus-visible { outline: 2px solid var(--matrix-accent); outline-offset: 3px; }
+@media (max-width: 700px) {
+  .ab-admin-shell .ab-admin-users__toolbar { align-items: stretch; flex-direction: column; padding: 14px; }
+  .ab-admin-shell .ab-admin-users__list { grid-template-columns: 1fr; }
+  .ab-admin-users__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-admin-shell .ab-admin-user-card { transition: none; }
+  .ab-admin-shell .ab-admin-user-card:hover { transform: none; }
+}

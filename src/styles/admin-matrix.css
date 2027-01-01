@@ -1,0 +1,289 @@
+/* Diseño de administración: identidad de terminal legible y sin animaciones pesadas. */
+.ab-admin-shell {
+  --matrix-accent: #087b53;
+  --matrix-panel: #f5faf7;
+  --matrix-panel-alt: #e9f3ed;
+  --matrix-line: #c4dcd0;
+  --matrix-muted: #435e51;
+  --matrix-glow: rgba(8, 123, 83, 0.1);
+  grid-template-columns: 238px minmax(0, 1fr);
+  gap: 22px;
+  width: min(1460px, calc(100% - 32px));
+  margin: 22px auto 36px;
+}
+
+:root[data-theme="dark"] .ab-admin-shell {
+  --matrix-accent: #5fffb1;
+  --matrix-panel: #081510;
+  --matrix-panel-alt: #0d1d16;
+  --matrix-line: #244537;
+  --matrix-muted: #a6c3b3;
+  --matrix-glow: rgba(64, 255, 159, 0.09);
+  --admin-surface: #081510;
+  --admin-surface-strong: #091610;
+  --admin-surface-muted: #0d1d16;
+  --admin-surface-soft: #0a1912;
+  --admin-border: #244537;
+  --admin-border-strong: #38614b;
+  --admin-accent: #45d590;
+  --admin-accent-soft: rgba(69, 213, 144, 0.12);
+}
+
+.ab-admin-shell__content { display: grid; gap: 16px; min-width: 0; }
+.ab-admin-context {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  min-width: 0; color: var(--matrix-muted); font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.06em;
+}
+.ab-admin-context strong { color: var(--matrix-accent); overflow-wrap: anywhere; }
+.ab-admin-shell:has(.is-access-restricted) .ab-admin-context { display: none; }
+
+.ab-admin-shell .ab-admin-navigation {
+  top: calc(var(--header-height, 80px) + 12px);
+  gap: 18px; padding: 18px 14px; border: 1px solid var(--matrix-line);
+  border-radius: 16px; background: var(--matrix-panel); box-shadow: 0 18px 40px var(--matrix-glow);
+  backdrop-filter: none;
+}
+.ab-admin-navigation__heading {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+  padding: 0 2px 18px; border-bottom: 1px solid var(--matrix-line);
+}
+.ab-admin-navigation__brand {
+  display: grid; flex: 0 0 40px; width: 40px; height: 40px; place-items: center;
+  border: 1px solid var(--matrix-accent); border-radius: 11px;
+  background: var(--matrix-panel-alt); color: var(--matrix-accent);
+  font: 800 13px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.ab-admin-navigation__brand-text { display: grid; min-width: 0; gap: 3px; }
+.ab-admin-navigation__brand-text > span { color: var(--matrix-accent); font-size: 9px; letter-spacing: 0.12em; }
+.ab-admin-navigation__brand-text > strong { font-size: 14px; line-height: 1.2; }
+.ab-admin-navigation__brand-text > small { color: var(--matrix-muted); font-size: 10px; line-height: 1.3; }
+.ab-admin-navigation__links { gap: 5px; }
+.ab-admin-navigation__group {
+  margin: 10px 10px 3px; color: var(--matrix-muted);
+  font: 700 10px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: 0.1em;
+}
+.ab-admin-shell .ab-admin-navigation__link {
+  gap: 12px; min-height: 46px; padding: 9px 12px 9px 16px;
+  border: 1px solid transparent; border-radius: 10px; color: var(--admin-text-soft);
+  font-size: 13px; line-height: 1.3; white-space: normal;
+}
+.ab-admin-shell .ab-admin-navigation__link svg { flex-basis: 19px; width: 19px; height: 19px; }
+.ab-admin-shell .ab-admin-navigation__link:is(:hover, :focus-visible, .is-current) {
+  border-color: var(--matrix-line); background: var(--admin-accent-soft); color: var(--matrix-accent);
+}
+.ab-admin-shell .ab-admin-navigation__link.is-current::before { background: var(--matrix-accent); }
+
+/* Superficies y encabezados compartidos por todas las secciones administrativas. */
+.ab-admin-shell__content > .ab-dark-panel {
+  box-sizing: border-box; width: 100%; max-width: none; margin: 0;
+  padding: clamp(18px, 2vw, 30px); border: 1px solid var(--matrix-line);
+  border-radius: 18px; background: var(--matrix-panel); box-shadow: 0 18px 45px var(--matrix-glow);
+}
+.ab-admin-dashboard__head { align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--matrix-line); }
+.ab-admin-dashboard__head h2 { font-size: clamp(25px, 2.5vw, 38px); line-height: 1.08; letter-spacing: -0.035em; }
+.ab-admin-dashboard__eyebrow {
+  color: var(--matrix-accent); font: 700 10px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.1em; text-transform: uppercase;
+}
+.ab-admin-title-accent { color: var(--matrix-accent); }
+.ab-admin-dashboard__subtitle { margin-top: 9px !important; max-width: 650px; color: var(--matrix-muted); font-size: 14px; line-height: 1.5; }
+.ab-admin-shell :is(.ab-admin-primary-button, .ab-secondary-button) { min-height: 44px; border-radius: 10px; }
+.ab-admin-shell .ab-admin-primary-button { border-color: var(--matrix-accent); background: var(--matrix-accent); color: #03170d; font-weight: 800; }
+:root:not([data-theme="dark"]) .ab-admin-shell .ab-admin-primary-button { color: #fff; }
+.ab-admin-shell .ab-admin-primary-button:not(:disabled):is(:hover, :focus-visible) { filter: brightness(1.12); box-shadow: 0 8px 20px var(--matrix-glow); }
+.ab-admin-shell :is(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid var(--matrix-accent); outline-offset: 3px; }
+
+/* Los números conservan sus textos y colores de advertencia, sin datos inventados. */
+.ab-admin-summary { gap: 12px; }
+.ab-admin-shell .ab-admin-summary__item {
+  min-height: 120px; gap: 9px; align-content: center; padding: 18px 20px;
+  border: 1px solid var(--matrix-line); border-radius: 14px;
+  background: var(--matrix-panel-alt); text-align: left;
+}
+:root[data-theme="dark"] .ab-admin-shell .ab-admin-summary__item { background: var(--matrix-panel-alt); }
+.ab-admin-summary__item::before { width: 3px; }
+.ab-admin-summary__item strong { font-size: clamp(29px, 3vw, 42px); letter-spacing: -0.035em; }
+.ab-admin-summary__item span { color: var(--matrix-muted); font-size: 12px; }
+#admin-health-status { margin: 0; color: var(--matrix-muted); font-size: 12px; }
+
+/* Accesos directos del tablero, con áreas táctiles amplias. */
+.ab-admin-shortcuts { display: grid; gap: 14px; padding: 8px 0 2px; }
+.ab-admin-section-heading { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 10px; }
+.ab-admin-section-heading h3, .ab-admin-section-heading p { margin: 0; }
+.ab-admin-section-heading h3 { margin-top: 5px; font-size: 18px; }
+.ab-admin-section-heading > span { color: var(--matrix-muted); font: 700 10px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: 0.06em; }
+.ab-admin-shortcuts__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ab-admin-shortcut {
+  display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 11px;
+  min-height: 82px; padding: 12px; border: 1px solid var(--matrix-line); border-radius: 13px;
+  background: var(--matrix-panel-alt); color: var(--admin-text); text-decoration: none;
+}
+.ab-admin-shortcut:hover { border-color: var(--matrix-accent); box-shadow: 0 8px 24px var(--matrix-glow); }
+.ab-admin-shortcut__icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 10px; background: var(--admin-accent-soft); color: var(--matrix-accent); font-size: 22px; }
+.ab-admin-shortcut > span:nth-child(2) { display: grid; min-width: 0; gap: 4px; }
+.ab-admin-shortcut strong { font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.ab-admin-shortcut small { color: var(--matrix-muted); font-size: 11px; line-height: 1.35; }
+.ab-admin-shortcut > b { color: var(--matrix-accent); font-size: 16px; }
+
+/* Las secciones técnicas se agrupan sin provocar nuevas consultas a proveedores. */
+.ab-admin-shell .ab-admin-metrics { gap: 14px; padding: 18px; border: 1px solid var(--matrix-line); border-radius: 14px; background: var(--matrix-panel-alt); }
+.ab-admin-metrics__head h3 { font-size: 18px; }
+.ab-admin-dashboard__infrastructure { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.ab-admin-dashboard__infrastructure #admin-vercel-analytics { grid-column: 1 / -1; }
+.ab-admin-health-tabs { gap: 8px; }
+.ab-admin-shell .ab-admin-health-tab { min-height: 42px; border-radius: 10px; font-size: 12px; }
+.ab-admin-shell .ab-admin-health-tab.is-selected { background: var(--admin-accent-soft); border-color: var(--matrix-accent); }
+.ab-admin-shell .ab-admin-health-card { padding: 14px; border-radius: 11px; }
+:root[data-theme="dark"] .ab-admin-shell :is(.ab-admin-health-card, .ab-admin-metric-card, .ab-admin-operation, .ab-admin-user-card, .ab-admin-mp-seller, .ab-admin-finance-order) { background: #091710; }
+:root[data-theme="dark"] .ab-admin-shell .ab-admin-health-card--ok .ab-admin-health-card__top strong { color: #a7f8cf; }
+:root[data-theme="dark"] .ab-admin-shell .ab-admin-health-card--warning .ab-admin-health-card__top strong { color: #ffe2a0; }
+:root[data-theme="dark"] .ab-admin-shell .ab-admin-health-card--error .ab-admin-health-card__top strong { color: #ffc0c0; }
+.ab-admin-shell :is(.ab-admin-operations__filters, .ab-admin-mercadopago__filters, .ab-admin-users__toolbar) { border-color: var(--matrix-line); border-radius: 12px; }
+
+@media (max-width: 1100px) {
+  .ab-admin-shortcuts__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .ab-admin-shell { grid-template-columns: minmax(0, 1fr); width: min(100% - 24px, 1000px); gap: 12px; margin-block: 12px 24px; }
+  .ab-admin-shell .ab-admin-navigation { position: static; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .ab-admin-navigation__heading { display: flex; padding: 0 0 10px; border-right: 0; border-bottom: 1px solid var(--matrix-line); }
+  .ab-admin-navigation__links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+  .ab-admin-navigation__group { display: none; }
+  .ab-admin-shell .ab-admin-navigation__link { min-width: 0; padding: 9px 10px; }
+  .ab-admin-navigation__link::before { inset: auto 10px 3px; width: auto; height: 2px; }
+}
+@media (max-width: 620px) {
+  .ab-admin-shell { width: 100%; }
+  .ab-admin-navigation__links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-admin-shell .ab-admin-navigation__link { font-size: 12px; }
+  .ab-admin-shell__content > .ab-dark-panel { padding: 16px 13px; border-radius: 14px; }
+  .ab-admin-dashboard__head { display: grid; align-items: start; }
+  .ab-admin-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ab-admin-shell .ab-admin-summary__item { min-height: 88px; padding: 12px 9px; }
+  .ab-admin-summary__item strong { font-size: clamp(23px, 7vw, 32px); }
+  .ab-admin-summary__item span { font-size: 10px; overflow-wrap: anywhere; }
+  .ab-admin-shortcuts__grid { grid-template-columns: 1fr; }
+  .ab-admin-shortcut { min-height: 70px; }
+  .ab-admin-dashboard__infrastructure { grid-template-columns: minmax(0, 1fr); }
+  .ab-admin-dashboard__infrastructure #admin-vercel-analytics { grid-column: auto; }
+  .ab-admin-shell .ab-admin-metrics { padding: 13px; }
+  .ab-admin-metrics__head { align-items: flex-start; flex-wrap: wrap; }
+}
+
+/* El tablero prioriza tareas y alertas antes que métricas técnicas. */
+.ab-admin-dashboard {
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr);
+  grid-template-areas: "hero hero" "tasks status" "health health" "metrics metrics";
+  align-items: start;
+  gap: 18px;
+}
+.ab-admin-dashboard > .ab-admin-dashboard__head { grid-area: hero; }
+.ab-admin-dashboard > .ab-admin-shortcuts { grid-area: tasks; }
+.ab-admin-dashboard > .ab-admin-overview-panel { grid-area: status; }
+.ab-admin-dashboard > .ab-admin-health-section { grid-area: health; }
+.ab-admin-dashboard > .ab-admin-dashboard__infrastructure { grid-area: metrics; }
+.ab-admin-shortcuts__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ab-admin-overview-panel { display: grid; gap: 12px; min-width: 0; }
+.ab-admin-overview-panel .ab-admin-summary { grid-template-columns: 1fr; }
+.ab-admin-shell .ab-admin-overview-panel .ab-admin-summary__item {
+  display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center;
+  min-height: 68px; gap: 12px; padding: 12px 15px;
+}
+.ab-admin-overview-panel .ab-admin-summary__item strong { font-size: 29px; }
+.ab-admin-overview-panel .ab-admin-summary__item span { flex: 1; font-size: 12px; }
+.ab-admin-dashboard .ab-admin-summary__item.ab-admin-summary__item--critical::before { background: #c83b3b; }
+.ab-admin-dashboard .ab-admin-summary__item.ab-admin-summary__item--attention::before { background: #c78515; }
+.ab-admin-dashboard .ab-admin-summary__item.ab-admin-summary__item--healthy::before { background: #159a69; }
+@media (max-width: 900px) {
+  .ab-admin-dashboard { grid-template-columns: 1fr; grid-template-areas: "hero" "tasks" "status" "health" "metrics"; }
+  .ab-admin-overview-panel .ab-admin-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ab-admin-shell .ab-admin-overview-panel .ab-admin-summary__item { display: grid; min-height: 82px; }
+}
+@media (max-width: 620px) {
+  .ab-admin-shortcuts__grid { grid-template-columns: 1fr; }
+  .ab-admin-overview-panel .ab-admin-summary { gap: 6px; }
+  .ab-admin-shell .ab-admin-overview-panel .ab-admin-summary__item { padding: 10px 8px; }
+  .ab-admin-overview-panel .ab-admin-summary__item strong { font-size: 24px; }
+  .ab-admin-overview-panel .ab-admin-summary__item span { font-size: 10px; }
+}
+
+/* Navegación con identidad de consola y movimiento breve, sin indicar salud ficticia. */
+.ab-admin-shell .ab-admin-navigation { position: sticky; overflow: hidden; background-image: linear-gradient(155deg, var(--admin-accent-soft), transparent 36%); }
+.ab-admin-navigation__heading { position: relative; }
+.ab-admin-navigation__brand { transform: rotate(-4deg); box-shadow: 0 0 24px var(--matrix-glow); }
+.ab-admin-navigation__brand-text strong { font-size: 16px; letter-spacing: -.02em; }
+.ab-admin-shell .ab-admin-navigation__link { position: relative; transition: transform .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease; }
+.ab-admin-shell .ab-admin-navigation__link:is(:hover, :focus-visible) { transform: translateX(4px); }
+.ab-admin-shell .ab-admin-navigation__link.is-current { background: var(--admin-accent-soft); box-shadow: inset 0 0 0 1px var(--matrix-line); }
+.ab-admin-shell .ab-admin-navigation__link svg { transition: transform .18s ease; }
+.ab-admin-shell .ab-admin-navigation__link:is(:hover, :focus-visible) svg { transform: scale(1.1); }
+.ab-admin-shell__content > * { animation: ab-admin-arrive .32s ease both; }
+@keyframes ab-admin-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* La vista operativa separa el resumen, los filtros y el listado de pedidos. */
+.ab-admin-shell .ab-admin-operations { gap: 20px; }
+.ab-admin-operations__summary { gap: 10px; }
+.ab-admin-shell .ab-admin-operations__summary article { min-height: 105px; padding: 16px; border-radius: 13px; background: var(--matrix-panel-alt); transition: transform .18s ease, border-color .18s ease; }
+.ab-admin-shell .ab-admin-operations__summary article:hover { transform: translateY(-3px); border-color: var(--matrix-accent); }
+.ab-admin-operations__workspace { display: grid; grid-template-columns: minmax(190px, 250px) minmax(0, 1fr); align-items: start; gap: 18px; }
+.ab-admin-shell .ab-admin-operations__filters { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 18px; background: var(--matrix-panel-alt); }
+.ab-admin-operations__filter-heading { display: grid; gap: 5px; padding-bottom: 12px; border-bottom: 1px solid var(--matrix-line); }
+.ab-admin-operations__filter-heading strong { color: var(--admin-text); font-size: 15px; }
+.ab-admin-operations__filter-heading span { color: var(--matrix-muted); font-size: 12px; }
+.ab-admin-shell .ab-admin-operations__content { min-width: 0; padding: 18px; border: 1px solid var(--matrix-line); border-radius: 14px; background: var(--matrix-panel-alt); }
+.ab-admin-shell .ab-admin-operations__list { max-height: 680px; }
+.ab-admin-shell .ab-admin-operations__list .ab-admin-operation { gap: 14px; padding: 17px; border-left-width: 3px; border-radius: 12px; transition: border-color .18s ease, transform .18s ease; }
+.ab-admin-shell .ab-admin-operations__list .ab-admin-operation:hover { border-color: var(--matrix-accent); transform: translateY(-2px); }
+.ab-admin-operations__list details { border-top: 1px solid var(--matrix-line); padding-top: 12px; }
+.ab-admin-operations__list details summary { color: var(--matrix-accent); cursor: pointer; }
+.ab-admin-operations__list details ul { max-height: 220px; overflow-y: auto; padding-right: 10px; }
+@media (max-width: 900px) {
+  .ab-admin-shell .ab-admin-navigation { position: static; }
+  .ab-admin-operations__workspace { grid-template-columns: 1fr; }
+  .ab-admin-shell .ab-admin-operations__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-admin-operations__filter-heading { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .ab-admin-shell .ab-admin-operations__filters { grid-template-columns: 1fr; }
+  .ab-admin-shell .ab-admin-operations__content { padding: 13px; }
+  .ab-admin-shell .ab-admin-navigation__link:is(:hover, :focus-visible) { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-admin-shell__content > * { animation: none; }
+  .ab-admin-shell .ab-admin-navigation__link, .ab-admin-shell .ab-admin-navigation__link svg,
+  .ab-admin-shell .ab-admin-operations__summary article, .ab-admin-shell .ab-admin-operations__list .ab-admin-operation { transition: none; }
+  .ab-admin-shell :is(.ab-admin-navigation__link, .ab-admin-operations__summary article, .ab-admin-operations__list .ab-admin-operation):is(:hover, :focus-visible) { transform: none; }
+}
+
+/* Finanzas y Mercado Pago usan la misma disposición de trabajo que pedidos. */
+.ab-admin-shell :is(.ab-admin-finance, .ab-admin-mercadopago) { gap: 20px; }
+.ab-admin-mercadopago__workspace { display: grid; grid-template-columns: minmax(190px, 250px) minmax(0, 1fr); align-items: start; gap: 18px; }
+.ab-admin-shell .ab-admin-mercadopago__filters { display: grid; grid-template-columns: 1fr; gap: 16px; padding: 18px; background: var(--matrix-panel-alt); }
+.ab-admin-workspace__filter-heading { display: grid; gap: 5px; padding-bottom: 12px; border-bottom: 1px solid var(--matrix-line); }
+.ab-admin-workspace__filter-heading strong { color: var(--admin-text); font-size: 15px; }
+.ab-admin-workspace__filter-heading span { color: var(--matrix-muted); font-size: 12px; }
+.ab-admin-shell .ab-admin-mercadopago__content { min-width: 0; padding: 18px; border: 1px solid var(--matrix-line); border-radius: 14px; background: var(--matrix-panel-alt); }
+.ab-admin-shell .ab-admin-mercadopago__summary article { min-height: 100px; padding: 16px; border-radius: 13px; background: var(--matrix-panel-alt); }
+.ab-admin-shell .ab-admin-mp-seller { gap: 14px; padding: 17px; border: 1px solid var(--matrix-line); border-left: 3px solid var(--matrix-accent); border-radius: 12px; }
+.ab-admin-shell .ab-admin-mp-seller.has-alerts { border-left-color: #e3a638; }
+.ab-admin-shell .ab-admin-mp-seller.has-critical { border-left-color: #e76868; }
+.ab-admin-mp-seller__payment-details { padding-top: 12px; border-top: 1px solid var(--matrix-line); }
+.ab-admin-mp-seller__payment-details summary { color: var(--matrix-accent); font-size: 13px; font-weight: 700; cursor: pointer; }
+.ab-admin-mp-seller__payments { margin-top: 12px; }
+.ab-admin-shell .ab-admin-finance__summary { gap: 10px; }
+.ab-admin-shell .ab-admin-finance__summary .ab-admin-summary__item { min-height: 110px; border-radius: 13px; background: var(--matrix-panel-alt); }
+.ab-admin-shell .ab-admin-finance__panel { padding: 20px; border: 1px solid var(--matrix-line); border-radius: 14px; background: var(--matrix-panel-alt); }
+.ab-admin-finance__panel > .ab-admin-dashboard__eyebrow { margin: 0 0 7px; }
+.ab-admin-finance__panel > h3 { margin: 0 0 16px; }
+.ab-admin-shell .ab-admin-finance-order { border-color: var(--matrix-line); border-radius: 10px; }
+@media (max-width: 900px) {
+  .ab-admin-mercadopago__workspace { grid-template-columns: 1fr; }
+  .ab-admin-shell .ab-admin-mercadopago__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-admin-workspace__filter-heading { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  .ab-admin-shell .ab-admin-mercadopago__filters { grid-template-columns: 1fr; }
+  .ab-admin-shell .ab-admin-mercadopago__content, .ab-admin-shell .ab-admin-finance__panel { padding: 13px; }
+}

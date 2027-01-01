@@ -3,16 +3,17 @@
 import MainLayout from "../../layouts/MainLayout.astro";
 import AdminNavigation from "../../components/AdminNavigation.astro";
 import "../../styles/admin.css";
+import "../../styles/admin-matrix.css";
 ---
 
-<MainLayout title="Operaciones" headerTitle="Operaciones" backHref="/admin/">
+<MainLayout title="Pedidos y entregas" headerTitle="Pedidos y entregas" backHref="/admin/">
   <AdminNavigation>
   <section class="ab-dark-panel ab-admin-operations">
     <div class="ab-admin-dashboard__head">
       <div>
-        <p class="ab-admin-dashboard__eyebrow">Operación</p>
-        <h2>Órdenes y publicaciones</h2>
-        <p class="ab-admin-dashboard__subtitle">Seguimiento de pagos, entregas y alertas del catálogo.</p>
+        <p class="ab-admin-dashboard__eyebrow">CENTRO DE OPERACIONES / SEGUIMIENTO</p>
+        <h2>Pedidos y entregas</h2>
+        <p class="ab-admin-dashboard__subtitle">Consultá el estado de cada pedido y detectá los registros que necesitan atención.</p>
       </div>
       <div class="ab-admin-dashboard__actions">
         <a class="ab-secondary-button ab-is-hidden" id="admin-operations-back-claims" href="/admin/posventa" data-astro-reload>Volver a reclamos</a>
@@ -22,15 +23,20 @@ import "../../styles/admin.css";
 
     <p class="ab-muted-text" id="admin-operations-status" aria-live="polite">Cargando operaciones...</p>
 
+    <!-- La consulta puntual por orden puede encontrar registros anteriores. -->
+    <p class="ab-admin-scope-note" role="note">La vista general revisa hasta 500 órdenes recientes y 1.000 registros relacionados por fuente. Los resultados no representan todo el historial.</p>
     <div class="ab-admin-operations__summary" aria-label="Resumen operativo">
-      <article><strong id="admin-operations-total">0</strong><span>Órdenes revisadas</span></article>
-      <article><strong id="admin-operations-approved">0</strong><span>Aprobadas</span></article>
-      <article><strong id="admin-operations-pending">0</strong><span>Pendientes</span></article>
-      <article class="is-warning"><strong id="admin-operations-alerts">0</strong><span>Registros a revisar</span></article>
-      <article class="is-danger"><strong id="admin-operations-critical">0</strong><span>Alertas críticas</span></article>
+      <article><strong id="admin-operations-total">—</strong><span>Órdenes revisadas</span></article>
+      <article><strong id="admin-operations-approved">—</strong><span>Aprobadas</span></article>
+      <article><strong id="admin-operations-pending">—</strong><span>Pendientes</span></article>
+      <article class="is-warning"><strong id="admin-operations-alerts">—</strong><span>Registros a revisar</span></article>
+      <article class="is-danger"><strong id="admin-operations-critical">—</strong><span>Alertas críticas</span></article>
     </div>
 
+    <!-- Los filtros quedan junto al listado sin duplicar solicitudes ni datos. -->
+    <div class="ab-admin-operations__workspace">
     <div class="ab-admin-operations__filters">
+      <div class="ab-admin-operations__filter-heading"><strong>Explorar pedidos</strong><span>Elegí qué querés revisar</span></div>
       <label>
         <span>Estado de pago</span>
         <select id="admin-operations-state-filter">
@@ -69,6 +75,7 @@ import "../../styles/admin.css";
         <span id="admin-operations-visible-count">0 registros</span>
       </div>
       <div class="ab-admin-operations__list" id="admin-operations-list"></div>
+    </div>
     </div>
   </section>
   </AdminNavigation>

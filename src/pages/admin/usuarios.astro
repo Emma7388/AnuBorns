@@ -3,16 +3,18 @@
 import MainLayout from "../../layouts/MainLayout.astro";
 import AdminNavigation from "../../components/AdminNavigation.astro";
 import "../../styles/admin.css";
+import "../../styles/admin-matrix.css";
+import "../../styles/admin-people.css";
 ---
 
-<MainLayout title="Usuarios" headerTitle="Usuarios" backHref="/admin/">
+<MainLayout title="Personas y accesos" headerTitle="Personas y accesos" backHref="/admin/">
   <AdminNavigation>
   <section class="ab-dark-panel ab-admin-users">
     <div class="ab-admin-dashboard__head">
       <div>
-        <p class="ab-admin-dashboard__eyebrow">Gestión</p>
-        <h2>Usuarios</h2>
-        <p class="ab-admin-dashboard__subtitle">Perfiles, accesos, actividad y trazabilidad en una sola vista.</p>
+        <p class="ab-admin-dashboard__eyebrow">CENTRO DE CONTROL / CUENTAS</p>
+        <h2>Personas y accesos</h2>
+        <p class="ab-admin-dashboard__subtitle">Buscá una persona y elegila para revisar su cuenta, actividad y permisos.</p>
       </div>
       <div class="ab-admin-dashboard__actions">
         <button type="button" class="ab-admin-primary-button" id="admin-user-overview-refresh-button" disabled>
@@ -23,7 +25,7 @@ import "../../styles/admin.css";
 
     <div class="ab-admin-users__toolbar">
       <label class="ab-admin-users__search">
-        <span>Buscar usuario</span>
+        <span>Encontrar una persona</span>
         <input
           id="admin-user-search"
           type="search"
@@ -34,7 +36,7 @@ import "../../styles/admin.css";
       <div class="ab-admin-users__actions">
         <button type="button" class="ab-cta-button" id="admin-user-search-button">
           <img src="/icons/buscar.svg" alt="" aria-hidden="true" />
-          <span>Buscar</span>
+          <span>Buscar persona</span>
         </button>
         <button type="button" class="ab-secondary-button" id="admin-user-clear-button">
           <span>Limpiar</span>
@@ -42,11 +44,16 @@ import "../../styles/admin.css";
       </div>
     </div>
 
-    <p class="ab-muted-text" id="admin-users-status" aria-live="polite">Cargando usuarios...</p>
+    <p class="ab-admin-users__help">Buscá por nombre, email, DNI o teléfono. Si dejás el campo vacío y tocás Buscar, se cargan los primeros resultados.</p>
+    <p class="ab-muted-text" id="admin-users-status" aria-live="polite">Escribí una búsqueda para comenzar.</p>
 
+    <!-- El resumen se consulta a pedido y conserva el alcance de los datos recibidos. -->
+    <details class="ab-admin-users__insights">
+      <summary>Ver resumen de accesos y auditoría</summary>
+      <p class="ab-admin-users__help">El resumen se actualiza al buscar y puede corresponder a los resultados de esa búsqueda.</p>
     <div class="ab-admin-users__oversight">
       <section class="ab-admin-users__mp-summary" aria-labelledby="admin-users-mp-summary-title">
-        <button type="button" class="ab-admin-users__panel-open" data-admin-summary-modal="mercadopago" aria-label="Ver detalle de Mercado Pago">
+        <button type="button" class="ab-admin-users__panel-open" data-admin-summary-modal="mercadopago" aria-label="Ver detalle de Mercado Pago" disabled>
           Ver
         </button>
         <div class="ab-admin-users__mp-chart" id="admin-users-mp-chart" aria-hidden="true"></div>
@@ -54,10 +61,10 @@ import "../../styles/admin.css";
           <p class="ab-admin-dashboard__eyebrow">Mercado Pago</p>
           <h3 id="admin-users-mp-summary-title">Conexión vendedores</h3>
           <div class="ab-admin-users__mp-counts">
-            <span><strong id="admin-users-mp-connected">0</strong> conectados</span>
-            <span><strong id="admin-users-mp-disconnected">0</strong> sin MP</span>
+            <span><strong id="admin-users-mp-connected">—</strong> conectados</span>
+            <span><strong id="admin-users-mp-disconnected">—</strong> sin MP</span>
           </div>
-          <small id="admin-users-mp-total">0 usuarios</small>
+          <small id="admin-users-mp-total">Buscá para cargar datos</small>
         </div>
       </section>
 
@@ -68,12 +75,12 @@ import "../../styles/admin.css";
             <h3 id="admin-users-admins-title">Administradores activos</h3>
           </div>
           <div class="ab-admin-users__section-actions">
-            <span id="admin-users-admin-count">0</span>
-            <button type="button" class="ab-admin-users__panel-open" data-admin-summary-modal="access" aria-label="Ver detalle de accesos">Ver</button>
+            <span id="admin-users-admin-count">—</span>
+            <button type="button" class="ab-admin-users__panel-open" data-admin-summary-modal="access" aria-label="Ver detalle de accesos" disabled>Ver</button>
           </div>
         </div>
         <div class="ab-admin-users__admin-list" id="admin-users-admin-list">
-          <p class="ab-muted-text">Cargando administradores...</p>
+          <p class="ab-muted-text">Buscá para cargar datos.</p>
         </div>
       </section>
 
@@ -84,21 +91,23 @@ import "../../styles/admin.css";
             <h3 id="admin-users-audit-title">Auditoría reciente</h3>
           </div>
           <div class="ab-admin-users__section-actions">
-            <span id="admin-users-audit-count">0</span>
-            <button type="button" class="ab-admin-users__panel-open" data-admin-summary-modal="audit" aria-label="Ver detalle de trazabilidad">Ver</button>
+            <span id="admin-users-audit-count">—</span>
+            <button type="button" class="ab-admin-users__panel-open" data-admin-summary-modal="audit" aria-label="Ver detalle de trazabilidad" disabled>Ver</button>
           </div>
         </div>
         <div class="ab-admin-users__audit-list" id="admin-users-audit-list">
-          <p class="ab-muted-text">Cargando eventos...</p>
+          <p class="ab-muted-text">Buscá para cargar datos.</p>
         </div>
       </section>
     </div>
+    </details>
 
     <div class="ab-admin-users__layout">
       <div class="ab-admin-users__side">
+        <div class="ab-admin-users__results-heading"><strong>Resultados</strong><span>Elegí una persona para abrir su ficha</span></div>
         <div class="ab-admin-users__list" id="admin-users-list"></div>
       </div>
-      <aside class="ab-admin-users__detail" id="admin-user-detail" aria-live="polite">
+      <aside class="ab-admin-users__detail" id="admin-user-detail" aria-live="polite" hidden>
         <p class="ab-muted-text">Seleccioná un usuario para ver sus datos.</p>
       </aside>
     </div>

@@ -136,7 +136,9 @@ const renderChecks = (checks = []) => {
 
 const renderSelectedProcess = () => {
   const groups = getProcessGroups(state.checks);
-  const selectedGroup = groups.find((group) => group.area === state.selectedProcess);
+  // Al abrir, priorizar el proceso con errores o advertencias sin ocultar los demás.
+  const selectedGroup = groups.find((group) => group.area === state.selectedProcess)
+    ?? [...groups].sort((a, b) => statusRank(getWorstStatus(b.checks)) - statusRank(getWorstStatus(a.checks)))[0];
   state.selectedProcess = selectedGroup?.area ?? "";
   renderTabs(state.checks);
   renderChecks(selectedGroup?.checks ?? []);
@@ -340,7 +342,8 @@ const loadHealth = async () => {
   if (!response.ok) {
     if (renderAdminAccessState({ root: adminRoot, response, payload })) return;
     setStatus(payload?.error ?? "No se pudo cargar el estado operativo.");
-    renderSummary({ ok: 0, warnings: 0, errors: 1 });
+    // Un error de consulta no equivale a un conteo de chequeos reales.
+    [okElement, warningElement, errorElement].forEach((node) => { if (node) node.textContent = "—"; });
     renderChecks([]);
     renderNotes([]);
     renderMetrics({});

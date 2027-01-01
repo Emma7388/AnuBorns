@@ -3176,3 +3176,33 @@ main[data-ab-pathname="/admin/publicidad"] .ab-dark-panel {
 ):not(:focus-visible):not(.is-selected) {
   box-shadow: var(--dark-card-shadow);
 }
+
+
+/* Identidad Matrix discreta y exclusiva del área administrativa oscura. */
+:root[data-theme="dark"] .ab-admin-shell {
+  --admin-accent: #24cf92;
+  --admin-accent-soft: rgba(36, 207, 146, 0.12);
+  --admin-border: rgba(93, 172, 141, 0.24);
+  --admin-border-strong: rgba(93, 172, 141, 0.42);
+}
+:root[data-theme="dark"] .ab-admin-navigation {
+  background: #07110e;
+  backdrop-filter: none;
+}
+:root[data-theme="dark"] .ab-admin-navigation__heading span,
+:root[data-theme="dark"] .ab-admin-navigation__group,
+:root[data-theme="dark"] .ab-admin-dashboard__eyebrow {
+  color: #8edcba;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.07em;
+}
+/* Explica el límite de las consultas sin confundirlo con un error operativo. */
+.ab-admin-scope-note {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--admin-accent);
+  background: var(--admin-surface-soft);
+  color: var(--admin-text-soft);
+  font-size: 0.83rem;
+  line-height: 1.5;
+}

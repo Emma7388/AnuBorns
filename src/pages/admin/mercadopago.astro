@@ -3,6 +3,7 @@
 import MainLayout from "../../layouts/MainLayout.astro";
 import AdminNavigation from "../../components/AdminNavigation.astro";
 import "../../styles/admin.css";
+import "../../styles/admin-matrix.css";
 ---
 
 <MainLayout title="Mercado Pago" headerTitle="Mercado Pago" backHref="/admin/">
@@ -10,9 +11,9 @@ import "../../styles/admin.css";
   <section class="ab-dark-panel ab-admin-mercadopago">
     <div class="ab-admin-dashboard__head">
       <div>
-        <p class="ab-admin-dashboard__eyebrow">Pagos</p>
+        <p class="ab-admin-dashboard__eyebrow">FINANZAS / CONEXIONES</p>
         <h2>Mercado Pago</h2>
-        <p class="ab-admin-dashboard__subtitle">Conexiones de vendedores, cobros y verificaciones externas.</p>
+        <p class="ab-admin-dashboard__subtitle">Revisá conexiones e intentos de pago. La consulta en vivo se inicia solo cuando la solicites.</p>
       </div>
       <div class="ab-admin-dashboard__actions">
         <button class="ab-admin-primary-button" id="admin-mp-refresh" type="button"><span>Actualizar datos</span></button>
@@ -32,16 +33,21 @@ import "../../styles/admin.css";
       La carga inicial usa datos locales. La verificación externa sólo se ejecuta al pulsar “Verificar Mercado Pago”.
     </p>
 
+    <!-- Estos indicadores son una muestra acotada; no son totales históricos. -->
+    <p class="ab-admin-scope-note" role="note">Se consultan hasta 1.000 registros por fuente y la primera página de usuarios. Los indicadores pueden ser parciales.</p>
     <div class="ab-admin-mercadopago__summary" aria-label="Resumen de Mercado Pago">
-      <article><strong id="admin-mp-sellers">0</strong><span>Vendedores</span></article>
-      <article><strong id="admin-mp-connected">0</strong><span>Conectados</span></article>
-      <article class="is-warning"><strong id="admin-mp-reconnect">0</strong><span>Requieren conexión</span></article>
-      <article><strong id="admin-mp-local-pending">0</strong><span>Intentos locales</span></article>
+      <article><strong id="admin-mp-sellers">—</strong><span>Vendedores</span></article>
+      <article><strong id="admin-mp-connected">—</strong><span>Conectados</span></article>
+      <article class="is-warning"><strong id="admin-mp-reconnect">—</strong><span>Requieren conexión</span></article>
+      <article><strong id="admin-mp-local-pending">—</strong><span>Intentos locales</span></article>
       <article class="is-warning"><strong id="admin-mp-real-pending">—</strong><span>Pendientes MP</span></article>
-      <article class="is-danger"><strong id="admin-mp-review">0</strong><span>Registros a revisar</span></article>
+      <article class="is-danger"><strong id="admin-mp-review">—</strong><span>Registros a revisar</span></article>
     </div>
 
+    <!-- Los filtros y el listado comparten espacio sin ejecutar verificaciones externas. -->
+    <div class="ab-admin-mercadopago__workspace">
     <div class="ab-admin-mercadopago__filters">
+      <div class="ab-admin-workspace__filter-heading"><strong>Explorar conexiones</strong><span>Elegí qué querés revisar</span></div>
       <label>
         <span>Conexión</span>
         <select id="admin-mp-connection-filter">
@@ -74,9 +80,10 @@ import "../../styles/admin.css";
           <p class="ab-admin-dashboard__eyebrow">Lectura administrativa</p>
           <h3>Vendedores y cobros</h3>
         </div>
-        <span id="admin-mp-visible-count">0 registros</span>
+        <span id="admin-mp-visible-count">Cargando…</span>
       </div>
       <div class="ab-admin-mercadopago__list" id="admin-mp-list"></div>
+    </div>
     </div>
   </section>
   </AdminNavigation>

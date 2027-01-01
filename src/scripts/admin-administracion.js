@@ -177,9 +177,8 @@ const loadAdministration = async () => {
   if (!response.ok) {
     if (renderAdminAccessState({ root: adminRoot, response, payload })) return;
     setStatus(payload?.error ?? "No se pudo cargar la administración.");
-    renderSummary({ summary: {}, recent: [] });
-    renderChart({ recent: [] });
-    renderOrders({ recent: [] });
+    // La consulta fallida no debe representarse como ventas o comisiones en cero.
+    [approvedFeeElement, registeredFeeElement, feeOrdersElement].forEach((node) => { if (node) node.textContent = "—"; });
     return;
   }
 

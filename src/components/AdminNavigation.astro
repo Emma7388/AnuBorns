@@ -7,58 +7,33 @@ const normalizePath = (value) => {
 
 const currentPath = normalizePath(Astro.url.pathname);
 const sections = [
-  {
-    href: "/admin/",
-    path: "/admin",
-    label: "Panel general",
-    group: "Operación",
-    icon: "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z",
-  },
-  {
-    href: "/admin/usuarios",
-    path: "/admin/usuarios",
-    label: "Usuarios",
-    icon: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87m-2-12a4 4 0 0 1 0 7.75",
-  },
-  {
-    href: "/admin/operaciones",
-    path: "/admin/operaciones",
-    label: "Operaciones",
-    icon: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01",
-  },
-  {
-    href: "/admin/publicidad",
-    path: "/admin/publicidad",
-    label: "Publicidad",
-    icon: "M4 5h16v11H7l-3 3V5Zm5 4h7m-7 3h4",
-  },
-  {
-    href: "/admin/posventa",
-    path: "/admin/posventa",
-    label: "Cambios y reembolsos",
-    icon: "M4 7h12l-3-3m3 3-3 3M20 17H8l3-3m-3 3 3 3",
-  },
-  {
-    href: "/admin/mercadopago",
-    path: "/admin/mercadopago",
-    label: "Mercado Pago",
-    group: "Finanzas",
-    icon: "M3 7h18v12H3V7Zm0 4h18M7 15h3",
-  },
-  {
-    href: "/admin/administracion",
-    path: "/admin/administracion",
-    label: "Administración",
-    icon: "M4 19V9m5 10V5m5 14v-7m5 7V3",
-  },
+  { href: "/admin/", path: "/admin", label: "Resumen", group: "Inicio",
+    icon: "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" },
+  { href: "/admin/operaciones", path: "/admin/operaciones", label: "Pedidos y entregas", group: "Actividad",
+    icon: "M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01" },
+  { href: "/admin/posventa", path: "/admin/posventa", label: "Solicitudes y reclamos",
+    icon: "M4 7h12l-3-3m3 3-3 3M20 17H8l3-3m-3 3 3 3" },
+  { href: "/admin/publicidad", path: "/admin/publicidad", label: "Publicidad y firmas",
+    icon: "M4 5h16v11H7l-3 3V5Zm5 4h7m-7 3h4" },
+  { href: "/admin/usuarios", path: "/admin/usuarios", label: "Personas y accesos", group: "Cuentas",
+    icon: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87m-2-12a4 4 0 0 1 0 7.75" },
+  { href: "/admin/mercadopago", path: "/admin/mercadopago", label: "Mercado Pago", group: "Finanzas",
+    icon: "M3 7h18v12H3V7Zm0 4h18M7 15h3" },
+  { href: "/admin/administracion", path: "/admin/administracion", label: "Comisiones",
+    icon: "M4 19V9m5 10V5m5 14v-7m5 7V3" },
 ];
 ---
 
 <div class="ab-admin-shell">
   <aside class="ab-admin-navigation" aria-label="Secciones administrativas">
+    <!-- Identidad propia del panel; no representa un estado de conexión. -->
     <div class="ab-admin-navigation__heading">
-      <span>Panel interno</span>
-      <strong>Administración</strong>
+      <div class="ab-admin-navigation__brand" aria-hidden="true"><span>DS</span></div>
+      <div class="ab-admin-navigation__brand-text">
+        <span>DESOLUCIONES</span>
+        <strong>Centro de control</strong>
+        <small>Panel de administración</small>
+      </div>
     </div>
     <nav class="ab-admin-navigation__links">
       {sections.map((section) => {
@@ -83,6 +58,11 @@ const sections = [
     </nav>
   </aside>
   <div class="ab-admin-shell__content">
+    <!-- El indicador de sección es orientación visual, no una señal de salud. -->
+    <div class="ab-admin-context" aria-label="Ubicación administrativa">
+      <span>ADMINISTRACIÓN</span><span aria-hidden="true">/</span>
+      <strong>{sections.find((section) => section.path === currentPath)?.label ?? "Panel"}</strong>
+    </div>
     <slot />
   </div>
 </div>

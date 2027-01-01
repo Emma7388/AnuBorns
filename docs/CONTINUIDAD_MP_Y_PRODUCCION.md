@@ -11,6 +11,11 @@ Actualización local del 6 de diciembre de 2026: el contrato del repositorio pas
 - La lista de ventas relaciona cambios completados con las cantidades de los ítems del vendedor. Un cambio completo muestra «Cambio finalizado» y desactiva la acción de entrega en esa tarjeta; se conserva por separado el estado histórico de entrega original. Un cambio parcial no marca las demás unidades como completadas. Este ajuste no modifica pagos, stock ni datos históricos y no reemplaza las validaciones del servidor.
 - Pendiente: prueba en navegador de ambas paginaciones y del caso real, y build a cargo del usuario. El filtro de despacho sigue basado en el estado original de entrega; no se lo presenta como conciliado automáticamente con posventa.
 
+## Historial de posventa — 31 de diciembre de 2026
+
+- Compras y ventas mantienen arriba las gestiones abiertas y decisiones de stock pendientes. Los cambios y reembolsos finalizados o retirados pasan a un historial plegado al final de cada página; siguen disponibles para sus participantes.
+- Cambio de presentación: no modifica estados, pagos ni stock. Quedan pendientes la prueba visual en ambos roles y el build a cargo del usuario.
+
 ## Retomar por aquí
 
 ### Continuidad: checkout y tarifas de envío — 27 de diciembre de 2026

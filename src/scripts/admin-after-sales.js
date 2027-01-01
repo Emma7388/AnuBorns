@@ -30,30 +30,58 @@ function render() {
   const visible = cases.filter((item) => !filter?.value || filter.value === "all" || item.status === filter.value);
   if (!visible.length) { list.append(node("p", "No hay solicitudes para este filtro.")); return; }
   for (const claim of visible) {
-    const card = node("article", "", "ab-admin-operation");
-    card.append(node("h3", `${claim.kind === "exchange" ? "Cambio" : "Reembolso total"} · Compra #${String(claim.order_id).slice(0, 8).toUpperCase()}`));
-    card.append(node("p", `Estado: ${states[claim.status] || "En revisión"}`), node("p", `Motivo: ${claim.reason}`), node("p", `Cantidad: ${claim.quantity}`));
+    const card = node("article", "", "ab-admin-operation ab-admin-case");
+    const header = node("div", "", "ab-admin-case__header");
+    const heading = node("div", "", "ab-admin-case__heading");
+    heading.append(
+      node("span", claim.kind === "exchange" ? "CAMBIO DE PRODUCTO" : "REEMBOLSO TOTAL", "ab-admin-case__type"),
+      node("h3", `Compra #${String(claim.order_id).slice(0, 8).toUpperCase()}`)
+    );
+    const badge = node("span", states[claim.status] || "En revisión", "ab-admin-case__state");
+    header.append(heading, badge);
+    // Los datos se presentan por separado para facilitar la lectura en móvil.
+    const facts = node("dl", "", "ab-admin-case__facts");
+    for (const [label, value] of [["Motivo", claim.reason], ["Cantidad", claim.quantity]]) {
+      const fact = node("div");
+      fact.append(node("dt", label), node("dd", String(value ?? "—")));
+      facts.append(fact);
+    }
+    card.append(header, facts);
     // El enlace es administrativo; el endpoint vuelve a comprobar permisos.
     const orderId = String(claim.order_id || "").trim();
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
-      const operation = node("a", "Ver operación y movimientos", "ab-admin-primary-button");
+      const operation = node("a", "Ver operación y movimientos →", "ab-admin-primary-button ab-admin-case__operation");
       operation.href = `/admin/operaciones?order=${encodeURIComponent(orderId)}`;
       // Recarga completa: los scripts de administración no comparten DOM entre páginas.
       operation.setAttribute("data-astro-reload", "");
       card.append(operation);
     }
     if (claim.events?.length) {
-      const history = node("details"); history.append(node("summary", "Ver historial"));
-      const items = node("ul");
+      const history = node("details", "", "ab-admin-case__history"); history.append(node("summary", "Ver historial"));
+      const items = node("ol", "", "ab-admin-case__timeline");
+      // El historial largo conserva todos sus eventos y permite desplazarse con teclado.
+      items.tabIndex = 0;
+      items.setAttribute("aria-label", "Historial de la solicitud; desplazate para ver todos los eventos");
+      if (claim.events.length > 4) history.append(node("p", "Deslizá para ver todos los movimientos.", "ab-admin-case__history-hint"));
       for (const event of claim.events) {
         const date = new Date(event.created_at);
-        const when = Number.isNaN(date.valueOf()) ? "" : ` · ${date.toLocaleString("es-AR")}`;
-        items.append(node("li", `${events[event.event] || "Actualización"}${when}${event.note ? `: ${event.note}` : ""}`));
+        const entry = node("li", "", "ab-admin-case__event");
+        const description = node("div");
+        description.append(node("strong", events[event.event] || "Actualización"));
+        if (event.note) description.append(node("p", event.note));
+        entry.append(description);
+        if (!Number.isNaN(date.valueOf())) {
+          const time = node("time", date.toLocaleString("es-AR"));
+          time.dateTime = date.toISOString();
+          entry.append(time);
+        }
+        items.append(entry);
       }
       history.append(items); card.append(history);
     }
     if (claim.status === "needs_review") {
       const note = node("textarea"); note.maxLength = 1000; note.placeholder = "Escribí una respuesta visible para comprador y vendedor";
+      note.setAttribute("aria-label", "Respuesta visible para comprador y vendedor");
       const save = node("button", "Guardar respuesta", "ab-admin-primary-button"); save.type = "button";
       const resume = node("button", "Guardar y reanudar", "ab-secondary-button"); resume.type = "button"; resume.disabled = !claim.resume_status;
       const submit = async (_button, shouldResume) => {
@@ -66,7 +94,11 @@ function render() {
         finally { finish(); }
       };
       save.addEventListener("click", () => void submit(save, false)); resume.addEventListener("click", () => void submit(resume, true));
-      card.append(node("p", "La respuesta será visible para ambas partes."), note, save, resume);
+      const reply = node("div", "", "ab-admin-case__reply");
+      const actions = node("div", "", "ab-admin-case__actions");
+      actions.append(save, resume);
+      reply.append(node("p", "La respuesta será visible para ambas partes."), note, actions);
+      card.append(reply);
     }
     list.append(card);
   }

@@ -43,6 +43,7 @@ test("la navegación administrativa evita reutilizar módulos ligados a un DOM a
   const files = [
     "src/components/Header.astro",
     "src/components/AdminNavigation.astro",
+    "src/components/AdminShortcuts.astro",
     "src/pages/admin/index.astro",
     "src/pages/admin/administracion.astro",
     "src/pages/admin/mercadopago.astro",

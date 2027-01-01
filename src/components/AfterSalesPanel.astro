@@ -9,6 +9,13 @@ const { role } = Astro.props;
   <div data-after-sales-cases></div>
   {role === "seller" && <div data-after-sales-stock></div>}
 </section>
+<!-- Las gestiones cerradas se llevan al final de la página, plegadas por defecto. -->
+<section class="ab-dark-panel ab-after-sales" data-after-sales-history-panel hidden>
+  <details class="ab-after-sales-history">
+    <summary>Ver cambios y reembolsos finalizados</summary>
+    <div data-after-sales-history-list></div>
+  </details>
+</section>
 {role === "buyer" && (
   <dialog class="ab-after-sales-dialog" data-after-sales-dialog aria-labelledby="after-sales-title">
     <form data-after-sales-form>
@@ -57,6 +64,8 @@ const { role } = Astro.props;
   /* Tarjetas compactas con jerarquía clara, sin agregar marcos anidados. */
   .ab-after-sales { margin-top: 16px; padding: clamp(14px, 2vw, 22px); border: 0; }
   .ab-after-sales[hidden] { display: none; }
+  .ab-after-sales-history > summary { width: fit-content; max-width: 100%; padding: 10px 14px; border: 1px solid var(--button-elevated-border); border-radius: 10px; background: var(--action-secondary); color: #fff; box-shadow: var(--button-elevated-shadow); cursor: pointer; font-weight: 700; }
+  .ab-after-sales-history > summary:focus-visible { outline: 2px solid var(--color-link); outline-offset: 3px; }
   .ab-after-sales h2 { margin: 0 0 16px; font-size: clamp(1.05rem, 2vw, 1.3rem); }
   .ab-after-sales :global(.ab-after-sales-case) { min-width: 0; margin-top: 12px; padding: clamp(16px, 2.2vw, 22px); border-radius: 16px; background: var(--color-surface-solid); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.17); }
   .ab-after-sales :global(.ab-after-sales-case__heading) { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--color-border-subtle); }

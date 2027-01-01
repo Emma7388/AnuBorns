@@ -6,6 +6,7 @@ import { requireAdmin } from "../../../lib/adminAuth.js";
 import { readJsonBody } from "../../../lib/serverRequest.js";
 import { checkRateLimit } from "../../../lib/serverRateLimit.js";
 import { getSupabaseAdmin } from "../../../lib/supabaseServer.js";
+import { ADVERTISING_PAGE_SIZE, applyAdvertisingPage, parseAdvertisingPage } from "../../../lib/adminAdvertisingPagination.js";
 
 const ADVERTISEMENT_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 const cleanReason = (value) => String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
@@ -17,11 +18,23 @@ export const GET = async ({ request }) => {
   if (!supabaseAdmin) return jsonResponse({ error: "Servicio no disponible." }, 503);
   const admin = await requireAdmin(supabaseAdmin, request);
   if (!admin.ok) return jsonResponse({ error: admin.error }, admin.status);
+  // La paginación y los filtros se aplican en la base, no sobre un recorte local.
+  const params = new URL(request.url).searchParams;
+  const paging = parseAdvertisingPage(params);
+  if (!paging) return jsonResponse({ error: "Filtro o página inválidos." }, 400);
+  const { page } = paging;
+  const nowIso = new Date().toISOString();
   const fields = "id,user_id,brand_name,image_url,link_to_catalog,status,starts_at,expires_at,review_note,created_at,updated_at";
-  const fetchAds = (withArchive) => supabaseAdmin.from("advertisements").select(withArchive ? fields + ",archived_at" : fields).order("created_at", { ascending: false }).limit(200);
+  const fetchAds = (withArchive) => {
+    if (!withArchive && paging.status === "retired") return Promise.resolve({ data: [], error: null });
+    const query = supabaseAdmin.from("advertisements").select(withArchive ? fields + ",archived_at" : fields);
+    return applyAdvertisingPage(query, paging, withArchive, nowIso);
+  };
   let { data: advertisements, error } = await fetchAds(true);
   if (isArchiveColumnUnavailable(error)) ({ data: advertisements, error } = await fetchAds(false));
   if (error) return jsonResponse({ error: "No se pudieron cargar las publicidades." }, 500);
+  const hasNext = advertisements.length > ADVERTISING_PAGE_SIZE;
+  advertisements = advertisements.slice(0, ADVERTISING_PAGE_SIZE);
   const ids = (advertisements ?? []).map((item) => item.id);
   const { data: payments, error: paymentsError } = ids.length
     ? await supabaseAdmin.from("advertisement_payments").select("id,advertisement_id,amount,currency,status,payment_status,payment_id,approved_at,created_at")
@@ -35,7 +48,7 @@ export const GET = async ({ request }) => {
     paymentsByAdvertisement.set(payment.advertisement_id, list);
   }
   const now = Date.now();
-  return jsonResponse({ advertisements: (advertisements ?? []).map((item) => ({
+  return jsonResponse({ page, hasNext, paymentsMayBeIncomplete: (payments ?? []).length >= 500, advertisements: (advertisements ?? []).map((item) => ({
     ...item,
     status: item.status === "approved" && Date.parse(item.expires_at ?? "") <= now ? "expired" : item.status,
     payments: paymentsByAdvertisement.get(item.id) ?? [],

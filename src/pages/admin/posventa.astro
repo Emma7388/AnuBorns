@@ -3,37 +3,52 @@
 import MainLayout from "../../layouts/MainLayout.astro";
 import AdminNavigation from "../../components/AdminNavigation.astro";
 import "../../styles/admin.css";
+import "../../styles/admin-matrix.css";
+import "../../styles/admin-requests.css";
 ---
-<MainLayout title="Cambios y reembolsos" backHref="/admin/">
+<MainLayout title="Solicitudes y reclamos" backHref="/admin/">
   <AdminNavigation>
-    <section class="ab-dark-panel" data-admin-after-sales>
+    <!-- La interfaz agrupa bandejas sin cambiar sus controles ni sus permisos. -->
+    <header class="ab-admin-requests-intro">
+      <p class="ab-admin-dashboard__eyebrow">CENTRO DE ATENCIÓN</p>
+      <h2>Solicitudes y reclamos</h2>
+      <p>Elegí una bandeja para revisar cambios, solicitudes públicas o bajas.</p>
+    </header>
+    <div class="ab-admin-request-tabs" data-admin-request-tabs role="tablist" aria-label="Bandejas de solicitudes" hidden>
+      <button type="button" id="request-tab-cases" role="tab" aria-controls="request-panel-cases" aria-selected="true" data-request-tab="cases"><strong>Cambios y reembolsos</strong><small data-request-tab-status="cases">Cargando…</small></button>
+      <button type="button" id="request-tab-public" role="tab" aria-controls="request-panel-public" aria-selected="false" tabindex="-1" data-request-tab="public"><strong>Solicitudes públicas</strong><small data-request-tab-status="public">Cargando…</small></button>
+      <button type="button" id="request-tab-closures" role="tab" aria-controls="request-panel-closures" aria-selected="false" tabindex="-1" data-request-tab="closures"><strong>Bajas de servicio</strong><small data-request-tab-status="closures">Cargando…</small></button>
+    </div>
+    <section class="ab-dark-panel" id="request-panel-cases" role="tabpanel" aria-labelledby="request-tab-cases" data-request-panel="cases" data-admin-after-sales>
       <div class="ab-admin-dashboard__head">
         <div><h2>Cambios y reembolsos</h2><p class="ab-admin-dashboard__subtitle">Consultá las solicitudes e intervení cuando las partes pidan ayuda.</p></div>
         <button id="admin-after-sales-refresh" class="ab-admin-primary-button" type="button">Actualizar</button>
       </div>
-      <label>Estado <select id="admin-after-sales-filter"><option value="all">Todos</option><option value="needs_review">Necesitan revisión</option><option value="requested">Nuevas</option><option value="completed">Finalizadas</option></select></label>
+      <label class="ab-admin-requests__filter"><span>Filtrar por estado</span><select id="admin-after-sales-filter"><option value="all">Todos</option><option value="needs_review">Necesitan revisión</option><option value="requested">Nuevas</option><option value="completed">Finalizadas</option></select></label>
       <p id="admin-after-sales-status" aria-live="polite">Cargando solicitudes...</p>
       <div id="admin-after-sales-list" class="ab-admin-after-sales-list"></div>
     </section>
     <!-- Solicitudes públicas pendientes, visibles únicamente para administración. -->
-    <section class="ab-dark-panel" data-admin-withdrawals>
-      <h2>Solicitudes públicas</h2>
-      <p>Revisá las solicitudes de compra y baja de servicio; verificá la identidad y la operación antes de actuar.</p>
-      <button type="button" class="ab-admin-primary-button" data-admin-withdrawals-refresh>Actualizar solicitudes</button>
-      <p data-admin-withdrawals-status aria-live="polite">Cargando...</p>
+    <section class="ab-dark-panel" id="request-panel-public" role="tabpanel" aria-labelledby="request-tab-public" data-request-panel="public" data-admin-withdrawals>
+      <div class="ab-admin-dashboard__head">
+        <div><h2>Solicitudes públicas</h2><p class="ab-admin-dashboard__subtitle">Revisá solicitudes de compra y baja; verificá la identidad y la operación antes de actuar.</p></div>
+        <button type="button" class="ab-admin-primary-button" data-admin-withdrawals-refresh>Actualizar</button>
+      </div>
+      <p id="admin-public-requests-status" data-admin-withdrawals-status aria-live="polite">Cargando...</p>
       <div data-admin-withdrawals-list></div>
     </section>
     <!-- Bandeja de bajas: revisar no desactiva cuentas ni retira publicidad. -->
-    <section class="ab-dark-panel" data-admin-service-cancellations>
-      <h2>Solicitudes de baja</h2>
-      <p>Revisá cada solicitud antes de gestionar la baja. Marcarla revisada no modifica el servicio.</p>
-      <button type="button" class="ab-admin-primary-button" data-admin-service-cancellations-refresh>Actualizar solicitudes</button>
-      <p data-admin-service-cancellations-status aria-live="polite">Cargando...</p>
+    <section class="ab-dark-panel" id="request-panel-closures" role="tabpanel" aria-labelledby="request-tab-closures" data-request-panel="closures" data-admin-service-cancellations>
+      <div class="ab-admin-dashboard__head">
+        <div><h2>Solicitudes de baja</h2><p class="ab-admin-dashboard__subtitle">Marcar una solicitud como revisada no modifica la cuenta ni el servicio.</p></div>
+        <button type="button" class="ab-admin-primary-button" data-admin-service-cancellations-refresh>Actualizar</button>
+      </div>
+      <p id="admin-closure-requests-status" data-admin-service-cancellations-status aria-live="polite">Cargando...</p>
       <div data-admin-service-cancellations-list></div>
     </section>
   </AdminNavigation>
 </MainLayout>
-<script>import "../../scripts/admin-after-sales.js"; import "../../scripts/admin-withdrawals.js"; import "../../scripts/admin-service-cancellations.js";</script>
+<script>import "../../scripts/admin-request-tabs.js"; import "../../scripts/admin-after-sales.js"; import "../../scripts/admin-withdrawals.js"; import "../../scripts/admin-service-cancellations.js";</script>
 <style>
   .ab-admin-after-sales-list { display: grid; gap: 10px; }
   .ab-admin-after-sales-list :global(textarea) { display: block; width: 100%; min-height: 70px; padding: 8px; border: 1px solid var(--color-border-soft); border-radius: 8px; background: var(--color-field-bg); color: var(--color-text); font: inherit; }

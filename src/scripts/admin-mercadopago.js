@@ -121,7 +121,7 @@ const renderSeller = (seller) => {
         </div>
         <div class="ab-admin-mp-seller__head-actions">
           <span class="ab-admin-overview__status ${connectionClass(seller.connection.state)}">${escapeHtml(connectionLabel(seller.connection.state))}</span>
-          <a class="ab-secondary-button" href="${escapeHtml(userHref)}"><span>Ver usuario</span></a>
+          <a class="ab-secondary-button" href="${escapeHtml(userHref)}" data-astro-reload><span>Ver usuario</span></a>
         </div>
       </div>
       <div class="ab-admin-mp-seller__facts">
@@ -131,11 +131,9 @@ const renderSeller = (seller) => {
         <span><small>Actividad</small><strong>${escapeHtml(`${seller.products_count} publicaciones · ${seller.sales_count} ventas`)}</strong></span>
       </div>
       <div class="ab-admin-operation__alerts">${renderIssues(seller.issues)}</div>
-      <div class="ab-admin-mp-seller__payments">
-        ${seller.pending_orders.length
-          ? seller.pending_orders.map(renderPendingOrder).join("")
-          : `<p class="ab-muted-text">Sin intentos locales pendientes.</p>`}
-      </div>
+      ${seller.pending_orders.length
+        ? `<details class="ab-admin-mp-seller__payment-details"><summary>Ver intentos locales (${seller.pending_orders.length})</summary><div class="ab-admin-mp-seller__payments">${seller.pending_orders.map(renderPendingOrder).join("")}</div></details>`
+        : `<p class="ab-muted-text">Sin intentos locales pendientes.</p>`}
     </article>
   `;
 };

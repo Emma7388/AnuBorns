@@ -23,7 +23,16 @@ async function load() {
       card.append(el('h3',row.kind === 'account' ? 'Baja de cuenta' : 'Baja de publicidad'),el('p',`Código: ${row.id}`),el('p',`Usuario: ${row.user_id}`),el('p',`Fecha: ${new Date(row.created_at).toLocaleString('es-AR')}`));
       if (row.advertisement_id) card.append(el('p',`Publicidad: ${row.advertisement_id}`));
       // Una revisión no completa la baja: mantenerla visible hasta su resolución.
-      card.append(el('p',row.completed_at ? 'Baja confirmada' : row.status === 'pending' ? 'Pendiente de revisión' : 'Revisada; baja aún no confirmada'));
+      // Sin la función habilitada el servidor no informa completed_at: no inferir el resultado.
+      const closureStatus = row.kind === 'account' && result.readinessEnabled !== true && row.status !== 'pending'
+        ? 'Revisada; estado de la baja no disponible'
+        : row.completed_at ? 'Baja confirmada' : row.status === 'pending' ? 'Pendiente de revisión' : 'Revisada; baja aún no confirmada';
+      card.append(el('p',closureStatus));
+      if (row.kind === 'account' && result.readinessEnabled !== true) {
+        const notice = el('p','La gestión de bajas está desactivada en este servidor. No se pueden comprobar operaciones ni confirmar la baja hasta habilitarla.');
+        notice.className = 'ab-admin-overview__notice is-warning';
+        card.append(notice);
+      }
       if (row.status === 'pending') {
         const review = el('button','Marcar revisada'); review.type = 'button'; review.className = 'ab-admin-primary-button';
         review.addEventListener('click',async()=>{ review.disabled = true; try { const done = await api({method:'POST',body:JSON.stringify({id:row.id})}); if(done) await load(); } catch(error) { if(message) message.textContent = error.message; review.disabled = false; } });

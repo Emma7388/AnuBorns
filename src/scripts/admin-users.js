@@ -2,6 +2,7 @@
 import { supabase } from "../lib/supabaseClient";
 import { renderAdminAccessState } from "../lib/adminPageAccess.js";
 import { escapeHtml, formatCurrency, formatDateTime } from "../lib/displayFormat.js";
+import { selectAdminUser } from "../lib/adminUserSelection.js";
 
 const adminRoot = document.querySelector(".ab-admin-users");
 const searchInput = document.getElementById("admin-user-search");
@@ -22,6 +23,7 @@ const overviewRefreshButton = document.getElementById("admin-user-overview-refre
 
 const state = {
   query: "",
+  hasSearched: false,
   users: [],
   selectedId: "",
   total: 0,
@@ -225,6 +227,7 @@ let summaryModalTitle = null;
 let summaryModalDescription = null;
 let summaryModalBody = null;
 let summaryModalKind = "";
+let usersRequestVersion = 0;
 
 const getLastPasswordResetText = (user) => {
   const lastSentAt = String(user?.password_reset?.last_sent_at ?? "").trim();
@@ -608,6 +611,8 @@ const renderUserOverview = (user) => {
 
 const renderDetail = (user) => {
   if (!detailElement) return;
+  // La ficha solo se abre al elegir una persona de los resultados.
+  detailElement.hidden = !user;
   if (overviewRefreshButton) {
     const loading = Boolean(user?.id && state.overviewLoadingIds.has(user.id));
     overviewRefreshButton.disabled = !user?.id || loading;
@@ -623,6 +628,7 @@ const renderDetail = (user) => {
   const mpConnected = Boolean(user.mercado_pago?.connected);
   detailElement.innerHTML = `
     <div class="ab-admin-users__detail-head">
+      <button type="button" class="ab-secondary-button ab-admin-users__back" data-admin-users-back>← Volver a resultados</button>
       <h2>${escapeHtml(name)}</h2>
       <p>${escapeHtml(user.email || "Sin email")}</p>
       <div class="ab-admin-users__detail-actions">
@@ -657,14 +663,20 @@ const renderDetail = (user) => {
 
 const renderUsers = () => {
   if (!listElement) return;
+  const side = listElement.closest(".ab-admin-users__side");
   if (!state.users.length) {
-    listElement.innerHTML = `<div class="ab-cart-empty"><p>No se encontraron usuarios.</p></div>`;
+    if (side) side.hidden = false;
+    adminRoot?.classList.remove("is-user-open");
+    listElement.innerHTML = state.hasSearched
+      ? `<div class="ab-cart-empty"><p>No se encontraron usuarios.</p></div>`
+      : `<div class="ab-admin-users__empty"><strong>Encontrá una cuenta</strong><p>Buscá por nombre, email, DNI o teléfono para comenzar.</p></div>`;
     renderDetail(null);
     return;
   }
 
-  const selectedUser = state.users.find((user) => user.id === state.selectedId) ?? state.users[0];
-  state.selectedId = selectedUser?.id ?? "";
+  const selectedUser = selectAdminUser(state.users, state.selectedId);
+  if (side) side.hidden = Boolean(selectedUser);
+  adminRoot?.classList.toggle("is-user-open", Boolean(selectedUser));
 
   listElement.innerHTML = state.users
     .map((user) => {
@@ -783,8 +795,10 @@ const renderAudit = () => {
 };
 
 const fetchUsers = async () => {
+  const version = ++usersRequestVersion;
   setStatus("Cargando usuarios...");
   const { data: sessionData } = await supabase.auth.getSession();
+  if (version !== usersRequestVersion) return;
   const token = sessionData?.session?.access_token;
   if (!token) {
     renderAdminAccessState({ root: adminRoot, response: { status: 401 } });
@@ -800,6 +814,7 @@ const fetchUsers = async () => {
     },
   });
   const payload = await response.json().catch(() => ({}));
+  if (version !== usersRequestVersion) return;
   if (!response.ok) {
     if (renderAdminAccessState({ root: adminRoot, response, payload })) return;
     setStatus(payload?.error ?? "No se pudieron cargar los usuarios.");
@@ -823,6 +838,8 @@ const fetchUsers = async () => {
   }
 
   state.users = Array.isArray(payload?.users) ? payload.users : [];
+  state.hasSearched = true;
+  document.querySelectorAll("[data-admin-summary-modal]").forEach((button) => { button.disabled = false; });
   state.total = Number(payload?.total) || state.users.length;
   state.admins = Array.isArray(payload?.admins) ? payload.admins : [];
   state.recentAudit = Array.isArray(payload?.recent_audit) ? payload.recent_audit : [];
@@ -835,7 +852,7 @@ const fetchUsers = async () => {
     filtered: Boolean(state.query),
   };
   if (!state.users.some((user) => user.id === state.selectedId)) {
-    state.selectedId = state.users[0]?.id ?? "";
+    state.selectedId = "";
   }
   const loadedCount = state.users.length;
   const totalText = state.total === 1 ? "1 usuario" : `${state.total} usuarios`;
@@ -850,7 +867,7 @@ const fetchUsers = async () => {
   renderAudit();
 };
 
-const getSelectedUser = () => state.users.find((user) => user.id === state.selectedId) ?? null;
+const getSelectedUser = () => selectAdminUser(state.users, state.selectedId);
 
 const getAccessToken = async () => {
   const { data: sessionData } = await supabase.auth.getSession();
@@ -1073,10 +1090,28 @@ searchInput?.addEventListener("keydown", (event) => {
   if (event.key === "Enter") runSearch();
 });
 clearButton?.addEventListener("click", () => {
+  usersRequestVersion += 1;
   if (searchInput) searchInput.value = "";
   state.query = "";
   state.selectedId = "";
-  fetchUsers().catch(() => setStatus("No se pudieron cargar los usuarios."));
+  state.users = [];
+  state.hasSearched = false;
+  document.querySelectorAll("[data-admin-summary-modal]").forEach((button) => { button.disabled = true; });
+  state.admins = [];
+  state.recentAudit = [];
+  state.auditReady = false;
+  state.controlsReady = false;
+  state.mercadoPagoSummary = { total: 0, connected: 0, disconnected: 0, filtered: false };
+  if (mpConnectedElement) mpConnectedElement.textContent = "—";
+  if (mpDisconnectedElement) mpDisconnectedElement.textContent = "—";
+  if (mpTotalElement) mpTotalElement.textContent = "Buscá para cargar datos";
+  if (adminCountElement) adminCountElement.textContent = "—";
+  if (auditCountElement) auditCountElement.textContent = "—";
+  if (adminListElement) adminListElement.replaceChildren();
+  if (auditListElement) auditListElement.replaceChildren();
+  if (mpChartElement) mpChartElement.style.setProperty("--mp-connected-angle", "0deg");
+  setStatus("Escribí una búsqueda para comenzar.");
+  renderUsers();
 });
 listElement?.addEventListener("click", (event) => {
   const button = event.target.closest("[data-user-id]");
@@ -1085,8 +1120,16 @@ listElement?.addEventListener("click", (event) => {
   state.overviewTab = "summary";
   state.isEditing = false;
   renderUsers();
+  detailElement?.querySelector("[data-admin-users-back]")?.focus();
 });
 detailElement?.addEventListener("click", (event) => {
+  if (event.target.closest("[data-admin-users-back]")) {
+    state.selectedId = "";
+    state.isEditing = false;
+    renderUsers();
+    listElement?.querySelector("[data-user-id]")?.focus();
+    return;
+  }
   const overviewTab = event.target.closest("[data-admin-overview-tab]");
   if (overviewTab) {
     state.overviewTab = overviewTab.getAttribute("data-admin-overview-tab") ?? "summary";
@@ -1159,4 +1202,6 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-fetchUsers().catch(() => setStatus("No se pudieron cargar los usuarios."));
+// Los enlaces de administración con búsqueda explícita siguen funcionando.
+if (initialQuery) fetchUsers().catch(() => setStatus("No se pudieron cargar los usuarios."));
+else renderUsers();

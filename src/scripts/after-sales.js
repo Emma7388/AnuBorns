@@ -7,6 +7,11 @@ const role = panel?.getAttribute("data-after-sales-panel");
 const list = panel?.querySelector("[data-after-sales-cases]");
 const message = panel?.querySelector("[data-after-sales-message]");
 const stockList = panel?.querySelector("[data-after-sales-stock]");
+const historyPanel = document.querySelector("[data-after-sales-history-panel]");
+const historyList = historyPanel?.querySelector("[data-after-sales-history-list]");
+// El componente conserva sus estilos al ubicarse después de compras o ventas.
+const historyPlacement = document.querySelector("[data-after-sales-history-placement]");
+if (historyPanel && historyPlacement) historyPlacement.append(historyPanel);
 const dialog = document.querySelector("[data-after-sales-dialog]");
 const form = document.querySelector("[data-after-sales-form]");
 const refundDialog = document.querySelector("[data-after-sales-refund-dialog]");
@@ -260,7 +265,11 @@ async function refresh() {
   if (!available) return;
   const cases = (result.cases ?? []).filter((item) => item.role === role);
   activeCases = cases.filter((item) => !["completed", "withdrawn"].includes(item.status));
-  list.replaceChildren(...cases.map(renderCase));
+  // Las solicitudes cerradas siguen accesibles sin desplazar los listados.
+  const closedCases = cases.filter((item) => ["completed", "withdrawn"].includes(item.status));
+  list.replaceChildren(...activeCases.map(renderCase));
+  historyList?.replaceChildren(...closedCases.map(renderCase));
+  if (historyPanel) historyPanel.hidden = closedCases.length === 0;
   let holds = [];
   if (role === "seller" && stockList) {
     const stock = await request("/api/after-sales-actions?view=stock");
@@ -273,7 +282,7 @@ async function refresh() {
       stockList.append(card);
     }
   }
-  panel.hidden = cases.length === 0 && holds.length === 0;
+  panel.hidden = activeCases.length === 0 && holds.length === 0;
   exposeRequestButtons();
 }
 
