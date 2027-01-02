@@ -4,6 +4,7 @@ import MainLayout from "../../layouts/MainLayout.astro";
 import AdminNavigation from "../../components/AdminNavigation.astro";
 import "../../styles/admin.css";
 import "../../styles/admin-matrix.css";
+import "../../styles/admin-experience.css";
 ---
 
 <MainLayout title="Mercado Pago" headerTitle="Mercado Pago" backHref="/admin/">
@@ -30,7 +31,7 @@ import "../../styles/admin-matrix.css";
 
     <p class="ab-muted-text" id="admin-mp-status" aria-live="polite">Cargando conexiones...</p>
     <p class="ab-admin-mercadopago__notice" role="note">
-      La carga inicial usa datos locales. La verificación externa sólo se ejecuta al pulsar “Verificar Mercado Pago”.
+      Los datos locales se actualizan cada 90 segundos mientras esta página está abierta. Para consultar Mercado Pago, pulsá “Verificar Mercado Pago”.
     </p>
 
     <!-- Estos indicadores son una muestra acotada; no son totales históricos. -->

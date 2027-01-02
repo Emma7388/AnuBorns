@@ -1119,7 +1119,11 @@ clearButton?.addEventListener("click", () => {
   if (auditCountElement) auditCountElement.textContent = "—";
   if (adminListElement) adminListElement.replaceChildren();
   if (auditListElement) auditListElement.replaceChildren();
-  if (mpChartElement) mpChartElement.style.setProperty("--mp-connected-angle", "0deg");
+  // Al limpiar, el gráfico vuelve a indicar que todavía no hay una muestra.
+  if (mpChartElement) {
+    mpChartElement.style.setProperty("--mp-connected-angle", "0deg");
+    mpChartElement.removeAttribute("title");
+  }
   setStatus("Escribí una búsqueda para comenzar.");
   renderUsers();
 });

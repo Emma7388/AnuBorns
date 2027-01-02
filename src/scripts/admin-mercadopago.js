@@ -27,6 +27,7 @@ const listElement = document.getElementById("admin-mp-list");
 const visibleCount = document.getElementById("admin-mp-visible-count");
 
 let snapshot = { verification_mode: "local", summary: {}, sellers: [] };
+let loadingSnapshot = false;
 
 const clean = cleanText;
 const escapeHtml = (value) => escapeText(clean(value));
@@ -163,19 +164,22 @@ const renderList = () => {
 };
 
 const loadMercadoPago = async ({ verify = false } = {}) => {
+  if (loadingSnapshot) return;
+  loadingSnapshot = true;
   if (statusElement) statusElement.textContent = verify ? "Consultando Mercado Pago en vivo..." : "Cargando datos locales...";
   if (refreshButton) refreshButton.disabled = true;
   if (verifyButton) verifyButton.disabled = true;
+  try {
   const { data: sessionData } = await supabase.auth.getSession();
   const token = sessionData?.session?.access_token;
   if (!token) {
     renderAdminAccessState({ root: adminRoot, response: { status: 401 } });
     if (refreshButton) refreshButton.disabled = false;
     if (verifyButton) verifyButton.disabled = false;
+    loadingSnapshot = false;
     return;
   }
 
-  try {
     const response = await fetch(`/api/admin/mercadopago${verify ? "?verify=1" : ""}`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
@@ -194,6 +198,7 @@ const loadMercadoPago = async ({ verify = false } = {}) => {
   } catch (error) {
     if (statusElement) statusElement.textContent = error?.message || "No se pudo cargar Mercado Pago.";
   } finally {
+    loadingSnapshot = false;
     if (refreshButton) refreshButton.disabled = false;
     if (verifyButton) verifyButton.disabled = false;
   }
@@ -232,4 +237,8 @@ searchInput?.addEventListener("input", renderList);
 refreshButton?.addEventListener("click", () => loadMercadoPago({ verify: false }));
 verifyButton?.addEventListener("click", () => loadMercadoPago({ verify: true }));
 encryptButton?.addEventListener("click", encryptOAuthTokens);
+// El refresco automático sólo consulta nuestra base; la verificación externa sigue siendo manual.
+window.setInterval(() => {
+  if (document.visibilityState === "visible" && snapshot.verification_mode !== "live") void loadMercadoPago({ verify: false });
+}, 90_000);
 loadMercadoPago({ verify: false });

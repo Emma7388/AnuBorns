@@ -4,6 +4,7 @@ import MainLayout from "../../layouts/MainLayout.astro";
 import AdminNavigation from "../../components/AdminNavigation.astro";
 import "../../styles/admin.css";
 import "../../styles/admin-matrix.css";
+import "../../styles/admin-experience.css";
 ---
 
 <MainLayout title="Administración financiera" headerTitle="Finanzas" backHref="/admin/">
@@ -15,6 +16,7 @@ import "../../styles/admin-matrix.css";
         <h2>Comisiones</h2>
         <p class="ab-admin-dashboard__subtitle">Consultá los importes registrados y las operaciones aprobadas dentro de la muestra disponible.</p>
       </div>
+      <button class="ab-admin-primary-button" id="admin-finance-refresh" type="button">Actualizar datos</button>
     </div>
 
     <p class="ab-muted-text" id="admin-finance-status" aria-live="polite">Cargando administración...</p>
@@ -37,6 +39,12 @@ import "../../styles/admin-matrix.css";
     </div>
 
     <div class="ab-admin-finance__grid">
+      <!-- Gráfico de las últimas operaciones disponibles, no una serie histórica completa. -->
+      <article class="ab-admin-finance__panel ab-admin-finance__panel--activity">
+        <div class="ab-admin-finance__panel-heading"><div><p class="ab-admin-dashboard__eyebrow">ACTIVIDAD RECIENTE</p><h3>Comisión por operación</h3></div><span class="ab-admin-finance__sample">Últimas 10 de la muestra</span></div>
+        <p class="ab-admin-finance__caption">Importes registrados por orden; no representan liquidaciones confirmadas.</p>
+        <div id="admin-finance-activity" class="ab-admin-finance-activity" aria-live="polite"></div>
+      </article>
       <article class="ab-admin-finance__panel ab-admin-finance__panel--chart">
         <p class="ab-admin-dashboard__eyebrow">DISTRIBUCIÓN</p>
         <h3>Comisiones por estado</h3>

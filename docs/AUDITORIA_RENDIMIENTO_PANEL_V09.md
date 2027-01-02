@@ -285,3 +285,108 @@ scripts de instalación y pasó la suite `node --test`. Aún falta el build a
 cargo del usuario y validar en ejecución y despliegue; esta prueba no resuelve
 los 20 avisos altos restantes. El proyecto original conserva su lockfile previo.
 
+# Encabezados públicos de caché
+
+Una comprobación HEAD de `/` y `/comprar` devolvió HTTP 200, Brotli y
+`public, max-age=0, must-revalidate`. Para `/brand/header-animated.webp`
+y `/theme-init.js` se observó la misma política de revalidación; el WebP mide
+1.555.710 bytes. Un CSS versionado bajo `/_astro/` devolvió Brotli y
+`public, max-age=31536000, immutable`. `x-vercel-cache: MISS` corresponde
+solo a esas solicitudes y no demuestra la tasa global de caché. No se
+modificaron políticas ni se aplicó caché pública a respuestas privadas.
+
+# Compatibilidad de tar en la cadena de Vercel
+
+La consulta al registro indica que `@mapbox/node-pre-gyp` 2.0.3 requiere
+`tar ^7.4.0`, mientras numerosos avisos de tar identifican correcciones en
+8.x. No se fuerza una versión mayor fuera de ese rango: requiere validar la
+compatibilidad de la cadena de empaquetado o una actualización compatible del
+proveedor. El hecho de que el aviso aparezca en el árbol no demuestra por sí
+solo que un usuario de la web pueda explotar esa ruta.
+
+# Control de secretos versionados
+
+El escáner local `node scripts/audit-repository-secrets.mjs` terminó sin
+hallazgos en los archivos versionados. Examina patrones y no garantiza que no
+existan secretos con otros formatos ni revisa automáticamente todo el historial.
+
+# Uso de Vercel compartido por el usuario
+
+Captura del intervalo «últimos 30 días» (aproximadamente del 2 de diciembre de
+2026 al 1 de enero de 2027, según el panel). Los límites son los que mostraba
+esa pantalla y pueden variar; el intervalo visible no demuestra por sí solo el
+ciclo de facturación ni identifica todos los proyectos incluidos.
+
+| Métrica | Uso mostrado | Límite mostrado |
+| --- | ---: | ---: |
+| Fast Data Transfer | 909,65 MB | 100 GB |
+| Fast Origin Transfer | 37,47 MB | 10 GB |
+| CDN Requests | 21.739 | 1.000.000 |
+| Function Invocations | 6.037 | 1.000.000 |
+| Fluid Provisioned Memory | 2,9 GB-h | 360 GB-h |
+| Fluid Active CPU | 7 min | 4 h |
+| Deployment Storage | 1,2 GB | 10 GB |
+| Functions Storage | 57,31 MB | 10 GB |
+| Web Analytics Events | 822 | 50.000 |
+| Speed Insights Events | 0 | 10.000 |
+
+El panel muestra 46 builds completados y ninguno fallido en ese intervalo,
+15 minutos de cola más compilación frente a 100 horas y 1 h 34 min de CPU de
+build, cuya cuota no se mostró. La transferencia a usuarios es mayormente de
+salida: 866,02 MB frente a 43,64 MB de entrada. El uso observado está por
+debajo de los límites visibles, pero no equivale a una factura ni predice
+consumo con tráfico real. El incremento de almacenamiento de despliegues
+merece seguimiento; no se eliminaron despliegues ni se asumió su causa.
+Speed Insights informó cero eventos, por lo que no aporta INP real en la muestra.
+Las pruebas k6 y otras actividades de desarrollo pueden estar incluidas.
+
+# Actualización puntual aplicada en el proyecto
+
+Tras la confirmación del usuario de que los builds principal y aislado
+finalizaron, se aplicaron el lockfile candidato y el override de cross-spawn.
+Las versiones instaladas verificadas fueron Vite 8.4.6 y cross-spawn 7.1.2.
+`pnpm install --frozen-lockfile` informó «Done», pero el proceso no cerró y se
+interrumpió; posteriormente se comprobaron ambas versiones y pasó la suite
+automática completa. La auditoría del lockfile informó 0 críticos, 20 altos,
+18 moderados y 6 bajos. Esto no acredita ausencia de vulnerabilidades.
+
+El usuario debe ejecutar un nuevo build del proyecto principal con estas
+dependencias y verificar la aplicación antes del despliegue. Los avisos altos,
+incluidos los de tar, requieren análisis y compatibilidad; no se forzó una
+versión mayor fuera del rango declarado por su consumidor.
+
+# Build del proyecto principal con dependencias actualizadas
+
+El usuario informó que `pnpm run build` terminó en «Complete» en el proyecto
+principal después de la actualización puntual. La suite automática también
+había pasado. Esto valida la compilación, pero no sustituye una prueba del
+despliegue ni elimina los avisos altos de dependencias registrados.
+
+Las pruebas funcionales anteriores incluyeron el flujo de cambio de producto,
+la baja y recuperación de una cuenta de prueba, validaciones de cobertura de
+envío y ensayos SQL de concurrencia y reembolso con rollback. No deben
+confundirse con las pruebas de carga: k6 solo ejercitó navegación pública y no
+simuló compras, publicaciones o pagos simultáneos. Los ensayos aislados de
+reembolso no demuestran por sí solos un reembolso real completo en Mercado Pago.
+
+
+
+## Unificación visual del panel administrativo
+
+Las siete páginas del administrador cargan admin-experience.css después de sus estilos específicos. La capa unifica tipografía, superficies, controles, estados, foco y animación en temas claro y oscuro; respeta movimiento reducido y mantiene los estados de advertencia y peligro. Los chequeos usan navegación por proceso y tarjetas adaptables, y los diálogos de usuarios reciben estilos propios sin afectar otras páginas. No cambia permisos ni operaciones.
+
+Validación: las siete rutas respondieron HTTP 200 en una copia aislada y el CSS se analizó correctamente; las pruebas automatizadas del proyecto pasaron. Quedan pendientes el build en el proyecto principal y la revisión visual y funcional autenticada en escritorio, tablet y móvil.
+
+
+### Tableros de Comisiones y Mercado Pago
+
+Comisiones incorpora una visualización por orden de las diez operaciones más recientes disponibles de una sola moneda; conserva la advertencia de que la muestra no equivale a una liquidación. Las dos pantallas actualizan datos locales cada 90 segundos solo con la pestaña visible; la verificación externa de Mercado Pago permanece manual. La presentación incluye animaciones con soporte de movimiento reducido.
+
+Comprobación: las rutas y módulos de ambas páginas respondieron en una copia aislada y las pruebas automatizadas pasaron. Falta verificar las pantallas autenticadas y el build del proyecto principal.
+
+
+### Revisión visual integral del administrador
+
+Se unifican superficies, navegación, tipografía, estados y movimiento en Resumen, Pedidos y entregas, Solicitudes y reclamos, Publicidad y firmas, Personas y accesos, Mercado Pago y Comisiones. Resumen prioriza el estado operativo; Personas muestra un gráfico neutro antes de cargar una muestra. Se conserva el significado de advertencias, el funcionamiento de filtros y acciones, el acceso autorizado y la preferencia de movimiento reducido.
+
+Las siete rutas respondieron en una copia aislada y las pruebas automatizadas pasaron. Quedan pendientes el build del proyecto principal y la verificación visual y funcional autenticada en los distintos tamaños y temas.

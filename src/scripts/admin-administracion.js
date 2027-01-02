@@ -11,6 +11,9 @@ const feeOrdersElement = document.getElementById("admin-fee-orders");
 const detailElement = document.getElementById("admin-finance-detail");
 const chartElement = document.getElementById("admin-finance-chart");
 const ordersElement = document.getElementById("admin-finance-orders");
+const activityElement = document.getElementById("admin-finance-activity");
+const refreshButton = document.getElementById("admin-finance-refresh");
+let loading = false;
 
 const setStatus = (message) => {
   if (statusElement) statusElement.textContent = message;
@@ -102,6 +105,50 @@ const renderOrders = (payload) => {
     .join("");
 };
 
+// Cada barra representa una orden de la muestra, sin interpolar datos faltantes.
+const renderActivity = (payload) => {
+  if (!activityElement) return;
+  const currency = payload?.currency ?? "ARS";
+  const rows = (Array.isArray(payload?.recent) ? payload.recent : [])
+    .filter((order) => (order.currency || "ARS") === currency)
+    .slice(0, 10).reverse();
+  if (!rows.length) {
+    const empty = document.createElement("p");
+    empty.className = "ab-admin-finance-activity__empty";
+    empty.textContent = "Todavía no hay operaciones para mostrar.";
+    activityElement.replaceChildren(empty);
+    return;
+  }
+  const max = Math.max(...rows.map((order) => Math.max(0, Number(order.marketplace_fee) || 0)), 1);
+  const bars = document.createElement("div");
+  bars.className = "ab-admin-finance-activity__bars";
+  rows.forEach((order) => {
+    const amount = Math.max(0, Number(order.marketplace_fee) || 0);
+    const column = document.createElement("div");
+    column.className = "ab-admin-finance-activity__column";
+    column.title = `${String(order.id ?? "").slice(0, 8).toUpperCase()} · ${formatMoney(amount, currency)} · ${formatDate(order.created_at)}`;
+    column.setAttribute("role", "img");
+    column.setAttribute("aria-label", column.title);
+    const value = document.createElement("span");
+    value.className = "ab-admin-finance-activity__value";
+    value.textContent = formatMoney(amount, currency);
+    const track = document.createElement("span");
+    track.className = "ab-admin-finance-activity__track";
+    const bar = document.createElement("span");
+    bar.style.height = `${Math.round((amount / max) * 100)}%`;
+    track.append(bar);
+    const label = document.createElement("span");
+    label.className = "ab-admin-finance-activity__label";
+    label.textContent = String(order.id ?? "").slice(0, 4).toUpperCase();
+    column.append(value, track, label);
+    bars.append(column);
+  });
+  const caption = document.createElement("p");
+  caption.className = "ab-admin-finance__caption";
+  caption.textContent = `Una barra por orden · moneda ${currency} · consultá el detalle abajo`;
+  activityElement.replaceChildren(bars, caption);
+};
+
 const renderChart = (payload) => {
   if (!chartElement) return;
   const currency = payload?.currency ?? "ARS";
@@ -160,6 +207,10 @@ const renderChart = (payload) => {
 };
 
 const loadAdministration = async () => {
+  if (loading) return;
+  loading = true;
+  if (refreshButton) refreshButton.disabled = true;
+  try {
   setStatus("Cargando administración...");
   const { data: sessionData } = await supabase.auth.getSession();
   const token = sessionData?.session?.access_token;
@@ -185,9 +236,17 @@ const loadAdministration = async () => {
   renderSummary(payload);
   renderChart(payload);
   renderOrders(payload);
-  setStatus(`Administración actualizada · ${formatDate(payload.generated_at)}`);
+  renderActivity(payload);
+  setStatus(`Datos locales actualizados · ${formatDate(payload.generated_at)} · actualización automática cada 90 s`);
+  } catch {
+    setStatus("No se pudo actualizar la administración. Intentá nuevamente.");
+  } finally {
+    loading = false;
+    if (refreshButton) refreshButton.disabled = false;
+  }
 };
 
-loadAdministration().catch(() => {
-  setStatus("No se pudo cargar la administración.");
-});
+refreshButton?.addEventListener("click", loadAdministration);
+// Evita consultas cuando la pestaña está oculta; no contacta a Mercado Pago.
+window.setInterval(() => { if (document.visibilityState === "visible") void loadAdministration(); }, 90_000);
+void loadAdministration();

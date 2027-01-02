@@ -1,0 +1,292 @@
+/* Sistema visual común de administración: superficies, tipografía y estados. */
+.ab-admin-shell {
+  --ux-accent: #087756;
+  --ux-accent-ink: #06261a;
+  --ux-text: #14251e;
+  --ux-muted: #536a5e;
+  --ux-surface: #ffffff;
+  --ux-raised: #f1f7f3;
+  --ux-line: #cedfd4;
+  --ux-elevated: #e3f2e9;
+  --matrix-accent: var(--ux-accent);
+  --matrix-muted: var(--ux-muted);
+  --matrix-panel: var(--ux-surface);
+  --matrix-panel-alt: var(--ux-raised);
+  --matrix-line: var(--ux-line);
+  --admin-text: var(--ux-text);
+  --admin-text-soft: var(--ux-text);
+  --admin-text-muted: var(--ux-muted);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+:root[data-theme="dark"] .ab-admin-shell {
+  --ux-accent: #65e9a7;
+  --ux-accent-ink: #032417;
+  --ux-text: #ecf8f0;
+  --ux-muted: #a5bfb0;
+  --ux-surface: #08120f;
+  --ux-raised: #0e1c16;
+  --ux-line: #294537;
+  --ux-elevated: #163326;
+  --admin-surface: var(--ux-surface);
+  --admin-surface-strong: var(--ux-surface);
+  --admin-surface-muted: var(--ux-raised);
+  --admin-surface-soft: #0b1912;
+  --admin-border: var(--ux-line);
+  --admin-border-strong: #3c5c4a;
+  --admin-accent-soft: rgba(101, 233, 167, .12);
+}
+.ab-admin-shell *, .ab-admin-shell *::before, .ab-admin-shell *::after { box-sizing: border-box; }
+.ab-admin-shell :is(h1, h2, h3, h4, strong, b) { font-family: inherit; font-weight: 650; }
+.ab-admin-shell :is(p, li, label, input, select, textarea, button) { font-family: inherit; }
+.ab-admin-shell :is(h2, h3, h4) { text-align: left; }
+.ab-admin-shell .ab-admin-dashboard__head h2 { font-size: clamp(25px, 2.4vw, 34px); font-weight: 650; letter-spacing: -.025em; }
+.ab-admin-shell .ab-admin-dashboard__subtitle { font-size: 14px; font-weight: 400; line-height: 1.55; }
+.ab-admin-shell .ab-admin-dashboard__eyebrow { font-family: ui-monospace, Consolas, monospace; font-size: 10px; font-weight: 600; letter-spacing: .09em; }
+.ab-admin-shell__content > .ab-dark-panel, .ab-admin-shell .ab-admin-navigation {
+  border-color: var(--ux-line); border-radius: 18px; background-color: var(--ux-surface);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, .09);
+}
+.ab-admin-shell .ab-admin-navigation { padding: 20px 14px; background-image: none; }
+.ab-admin-shell .ab-admin-navigation__brand { transform: none; border-radius: 12px; background: var(--ux-elevated); }
+.ab-admin-shell .ab-admin-navigation__link { min-height: 46px; border-radius: 10px; font-size: 13px; font-weight: 550; }
+.ab-admin-shell .ab-admin-navigation__link.is-current { background: var(--ux-elevated); }
+
+/* Una sola familia de botones para todo el panel; los deshabilitados no animan. */
+.ab-admin-shell :is(.ab-admin-primary-button, .ab-cta-button, .ab-secondary-button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: auto; min-height: 43px; max-width: 100%; padding: 10px 15px;
+  border: 1px solid var(--ux-line); border-radius: 10px; font-family: inherit;
+  font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center;
+  text-decoration: none; cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease;
+}
+.ab-admin-shell :is(.ab-admin-primary-button, .ab-cta-button) { border-color: var(--ux-accent); background: var(--ux-accent); color: #fff; }
+:root[data-theme="dark"] .ab-admin-shell :is(.ab-admin-primary-button, .ab-cta-button) { color: var(--ux-accent-ink); }
+.ab-admin-shell .ab-secondary-button { background: transparent; color: var(--ux-text); }
+.ab-admin-shell .ab-admin-users__danger-button { border-color: #bf5555 !important; color: #a12b2b !important; }
+:root[data-theme="dark"] .ab-admin-shell .ab-admin-users__danger-button { border-color: #c45d5d !important; color: #ffb9b9 !important; }
+.ab-admin-shell :is(.ab-admin-primary-button, .ab-cta-button, .ab-secondary-button):not(:disabled):is(:hover, :focus-visible) {
+  transform: translateY(-2px); border-color: var(--ux-accent); box-shadow: 0 8px 18px rgba(7, 107, 70, .18); filter: none;
+}
+.ab-admin-shell :is(.ab-admin-primary-button, .ab-cta-button, .ab-secondary-button):disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+.ab-admin-shell :is(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
+.ab-admin-shell :is(input, select, textarea) { border-color: var(--ux-line); border-radius: 9px; font-weight: 400; }
+
+/* Métricas y fichas usan la misma escala y evitan bordes laterales decorativos. */
+.ab-admin-shell :is(.ab-admin-summary__item, .ab-admin-operations__summary article, .ab-admin-mercadopago__summary article) {
+  min-height: 110px; padding: 18px; border: 1px solid var(--ux-line); border-radius: 14px;
+  background: var(--ux-raised); text-align: left;
+}
+.ab-admin-shell :is(.ab-admin-summary__item, .ab-admin-operations__summary article, .ab-admin-mercadopago__summary article) strong { font-size: clamp(25px, 2.4vw, 34px); font-weight: 650; font-variant-numeric: tabular-nums; }
+.ab-admin-shell :is(.ab-admin-summary__item, .ab-admin-operations__summary article, .ab-admin-mercadopago__summary article) span { color: var(--ux-muted); font-size: 12px; font-weight: 500; }
+.ab-admin-shell :is(.ab-admin-operations__summary, .ab-admin-mercadopago__summary) article { border-left-width: 1px; }
+.ab-admin-shell :is(.ab-admin-operations__summary, .ab-admin-mercadopago__summary) article.is-warning { border-color: #b78326; }
+.ab-admin-shell :is(.ab-admin-operations__summary, .ab-admin-mercadopago__summary) article.is-danger { border-color: #c65353; }
+.ab-admin-shell :is(.ab-admin-operation, .ab-admin-mp-seller, .ab-admin-finance-order, .ab-admin-ad-card, .ab-admin-user-card, .ab-admin-case) { border-radius: 13px; background: var(--ux-surface); }
+:root[data-theme="dark"] .ab-admin-shell :is(.ab-admin-operation, .ab-admin-mp-seller, .ab-admin-finance-order, .ab-admin-ad-card, .ab-admin-user-card, .ab-admin-case) { background: var(--ux-surface); }
+.ab-admin-shell :is(.ab-admin-operation, .ab-admin-mp-seller, .ab-admin-finance-order, .ab-admin-ad-card, .ab-admin-user-card, .ab-admin-case) :is(p, li, small) { font-weight: 400; }
+
+/* Chequeos: navegación por proceso a la izquierda y tarjetas legibles a la derecha. */
+.ab-admin-shell .ab-admin-health-workspace { grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); gap: 16px; overflow: visible; }
+.ab-admin-shell .ab-admin-health-tabs { display: grid; grid-template-columns: 1fr; align-content: start; gap: 5px; max-height: 510px; overflow-y: auto; padding: 3px 7px 3px 3px; }
+.ab-admin-shell .ab-admin-health-tab {
+  display: grid; width: 100%; max-width: none; min-height: 43px; padding: 9px 11px;
+  border: 1px solid transparent; border-left-width: 3px; border-radius: 9px;
+  background: transparent; color: var(--ux-text); font-weight: 500;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+.ab-admin-shell .ab-admin-health-tab--ok { border-left-color: #169467; }
+.ab-admin-shell .ab-admin-health-tab--warning { border-left-color: #cf8e25; }
+.ab-admin-shell .ab-admin-health-tab--error { border-left-color: #d45454; }
+.ab-admin-shell .ab-admin-health-tab:is(:hover, :focus-visible, .is-selected) { background: var(--ux-elevated); border-color: var(--ux-accent); box-shadow: none; }
+.ab-admin-shell .ab-admin-health-tab small { background: var(--ux-surface); color: var(--ux-muted); font-size: 11px; }
+.ab-admin-shell .ab-admin-health-section .ab-admin-health-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ab-admin-shell .ab-admin-health-card {
+  grid-template-columns: minmax(0, 1fr); grid-template-areas: "state" "title" "detail" "action";
+  align-content: start; gap: 10px; min-height: 158px; padding: 17px;
+  border: 1px solid var(--ux-line); border-radius: 13px; background: var(--ux-surface);
+}
+:root[data-theme="dark"] .ab-admin-shell .ab-admin-health-card { background: var(--ux-surface); }
+.ab-admin-shell .ab-admin-health-card__top { display: flex; justify-content: space-between; align-items: center; }
+.ab-admin-shell .ab-admin-health-card__top span { color: var(--ux-muted); font-size: 11px; font-weight: 500; }
+.ab-admin-shell .ab-admin-health-card__top strong { font-size: 11px; font-weight: 600; }
+.ab-admin-shell .ab-admin-health-card h3 { font-size: 15px; font-weight: 650; text-align: left; }
+.ab-admin-shell .ab-admin-health-card p { color: var(--ux-muted); font-size: 13px; font-weight: 400; line-height: 1.5; }
+.ab-admin-shell .ab-admin-health-notes:empty { display: none; }
+
+/* Superficies internas también se normalizan en claro y oscuro. */
+.ab-admin-shell :is(.ab-admin-metrics, .ab-admin-operations__content, .ab-admin-mercadopago__content, .ab-admin-finance__panel, .ab-admin-users__side, .ab-admin-users__detail, .ab-admin-advertising__toolbar, .ab-admin-users__insights) { border-color: var(--ux-line); background: var(--ux-raised); }
+.ab-admin-shell :is(.ab-admin-request-tabs > button, .ab-admin-shortcut) { border-color: var(--ux-line); border-radius: 12px; background: var(--ux-raised); color: var(--ux-text); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.ab-admin-shell :is(.ab-admin-request-tabs > button, .ab-admin-shortcut):is(:hover, :focus-visible) { transform: translateY(-2px); border-color: var(--ux-accent); box-shadow: 0 8px 18px rgba(7,107,70,.12); }
+.ab-admin-shell .ab-admin-request-tabs > button[aria-selected="true"] { border-color: var(--ux-accent); background: var(--ux-elevated); }
+.ab-admin-shell :is(.ab-admin-overview__tabs button, .ab-admin-users__panel-open) {
+  min-height: 40px; border: 1px solid var(--ux-line); border-radius: 9px; background: transparent;
+  color: var(--ux-text); font: 500 12px/1.3 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer; transition: transform .18s ease, border-color .18s ease, background-color .18s ease;
+}
+.ab-admin-shell :is(.ab-admin-overview__tabs button, .ab-admin-users__panel-open):not(:disabled):is(:hover, :focus-visible, .is-active) {
+  border-color: var(--ux-accent); background: var(--ux-elevated); color: var(--ux-text); transform: translateY(-2px);
+}
+.ab-admin-shell .ab-admin-users__panel-open:disabled { opacity: .55; cursor: not-allowed; }
+.ab-admin-shell .ab-admin-scope-note { border-left: 3px solid var(--ux-accent); border-radius: 8px; background: var(--ux-raised); color: var(--ux-muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
+
+/* Estos dos diálogos se montan fuera del panel; se limitan al administrador. */
+:is(.ab-admin-summary-modal, .ab-orders-modal:has(#admin-password-reset-title)) .ab-orders-modal__panel {
+  border: 1px solid #cedfd4; border-radius: 18px; background: #fff; color: #14251e;
+  font-family: "Segoe UI", system-ui, sans-serif; box-shadow: 0 24px 65px rgba(0, 0, 0, .25);
+}
+:root[data-theme="dark"] :is(.ab-admin-summary-modal, .ab-orders-modal:has(#admin-password-reset-title)) .ab-orders-modal__panel {
+  border-color: #294537; background: #08120f; color: #ecf8f0;
+}
+:is(.ab-admin-summary-modal, .ab-orders-modal:has(#admin-password-reset-title)) :is(h2, h3, strong, button, input) { font-family: "Segoe UI", system-ui, sans-serif; }
+:is(.ab-admin-summary-modal, .ab-orders-modal:has(#admin-password-reset-title)) :is(.ab-cta-button, .ab-secondary-button) {
+  min-height: 43px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+:is(.ab-admin-summary-modal, .ab-orders-modal:has(#admin-password-reset-title)) :is(.ab-cta-button, .ab-secondary-button):not(:disabled):is(:hover, :focus-visible) {
+  transform: translateY(-2px); box-shadow: 0 8px 18px rgba(7, 107, 70, .18);
+}
+@media (max-width: 900px) {
+  .ab-admin-shell .ab-admin-health-workspace { grid-template-columns: minmax(0, 1fr); }
+  .ab-admin-shell .ab-admin-health-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 230px; }
+}
+@media (max-width: 620px) {
+  .ab-admin-shell .ab-admin-health-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-admin-shell .ab-admin-health-section .ab-admin-health-grid { grid-template-columns: minmax(0, 1fr); }
+  .ab-admin-shell .ab-admin-health-card { min-height: 0; }
+  .ab-admin-shell :is(.ab-admin-summary__item, .ab-admin-operations__summary article, .ab-admin-mercadopago__summary article) { min-height: 90px; padding: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.ab-admin-summary-modal, .ab-orders-modal:has(#admin-password-reset-title)) :is(.ab-cta-button, .ab-secondary-button) { transition: none; transform: none; }
+  .ab-admin-shell :is(.ab-admin-primary-button, .ab-cta-button, .ab-secondary-button, .ab-admin-health-tab, .ab-admin-request-tabs > button, .ab-admin-shortcut, .ab-admin-overview__tabs button, .ab-admin-users__panel-open) { transition: none; }
+  .ab-admin-shell :is(.ab-admin-primary-button, .ab-cta-button, .ab-secondary-button, .ab-admin-request-tabs > button, .ab-admin-shortcut, .ab-admin-overview__tabs button, .ab-admin-users__panel-open):is(:hover, :focus-visible) { transform: none; }
+}
+
+/* Tablero financiero: la escala cromática distingue datos y conserva ambos temas. */
+.ab-admin-shell { --dash-violet: #7665d5; --dash-blue: #137b8d; --dash-pink: #bd4c83; }
+:root[data-theme="dark"] .ab-admin-shell { --dash-violet: #aa97ff; --dash-blue: #57d6dd; --dash-pink: #ed7ab6; }
+.ab-admin-shell :is(.ab-admin-finance__summary, .ab-admin-mercadopago__summary) { gap: 12px; }
+.ab-admin-shell :is(.ab-admin-finance__summary .ab-admin-summary__item, .ab-admin-mercadopago__summary article) {
+  position: relative; overflow: hidden; display: flex; flex-direction: column-reverse; justify-content: center; align-items: flex-start; gap: 7px;
+  min-height: 116px; padding: 18px; border: 1px solid var(--ux-line); border-radius: 14px; background: var(--ux-surface);
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+:root[data-theme="dark"] .ab-admin-shell :is(.ab-admin-finance__summary .ab-admin-summary__item, .ab-admin-mercadopago__summary article) { background: #11171a; }
+.ab-admin-shell :is(.ab-admin-finance__summary .ab-admin-summary__item, .ab-admin-mercadopago__summary article)::before { display: none; }
+.ab-admin-shell :is(.ab-admin-finance__summary .ab-admin-summary__item, .ab-admin-mercadopago__summary article):hover { transform: translateY(-3px); border-color: var(--dash-violet); box-shadow: 0 12px 30px rgba(0,0,0,.12); }
+.ab-admin-shell :is(.ab-admin-finance__summary .ab-admin-summary__item, .ab-admin-mercadopago__summary article) strong { font-size: clamp(26px,2.4vw,36px); font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ab-admin-shell :is(.ab-admin-finance__summary .ab-admin-summary__item, .ab-admin-mercadopago__summary article) span { color: var(--ux-muted); font-size: 12px; font-weight: 550; }
+.ab-admin-shell .ab-admin-mercadopago__summary article.is-warning { border-bottom: 2px solid #c6871d; }
+.ab-admin-shell .ab-admin-mercadopago__summary article.is-danger { border-bottom: 2px solid #c65353; }
+.ab-admin-shell .ab-admin-finance__grid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(260px,1fr); gap: 14px; }
+.ab-admin-shell .ab-admin-finance__panel { min-width: 0; padding: 22px; border: 1px solid var(--ux-line); border-radius: 16px; background: var(--ux-surface); box-shadow: 0 12px 32px rgba(0,0,0,.06); }
+:root[data-theme="dark"] .ab-admin-shell .ab-admin-finance__panel { background: #11171a; }
+.ab-admin-shell .ab-admin-finance__panel--activity { grid-column: 1; }
+.ab-admin-shell .ab-admin-finance__panel--chart { grid-column: 2; }
+.ab-admin-shell .ab-admin-finance__panel--orders { grid-column: 1 / -1; }
+.ab-admin-shell .ab-admin-finance__panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ab-admin-shell .ab-admin-finance__panel h3 { text-align: left; font-size: 16px; font-weight: 650; }
+.ab-admin-shell :is(.ab-admin-finance__caption,.ab-admin-finance__sample) { color: var(--ux-muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
+.ab-admin-shell .ab-admin-finance__sample { flex-shrink: 0; padding: 5px 8px; border: 1px solid var(--ux-line); border-radius: 7px; }
+.ab-admin-shell .ab-admin-finance-activity__bars { display: flex; align-items: stretch; gap: clamp(6px,1vw,16px); height: 190px; margin-top: 24px; border-bottom: 1px solid var(--ux-line); }
+.ab-admin-shell .ab-admin-finance-activity__column { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ab-admin-shell .ab-admin-finance-activity__value { color: var(--ux-muted); font-size: 10px; font-weight: 500; white-space: nowrap; }
+.ab-admin-shell .ab-admin-finance-activity__track { flex: 1; width: min(100%,28px); display: flex; align-items: flex-end; border-radius: 6px 6px 0 0; background: var(--ux-raised); }
+.ab-admin-shell .ab-admin-finance-activity__track > span { width: 100%; min-height: 2px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg,var(--dash-blue),var(--dash-violet) 70%,var(--dash-pink)); animation: admin-bar-enter .45s ease both; transform-origin: bottom; }
+.ab-admin-shell .ab-admin-finance-activity__label { color: var(--ux-muted); font: 10px/1.2 ui-monospace,monospace; }
+.ab-admin-shell .ab-admin-finance-activity__empty { padding: 42px 0; color: var(--ux-muted); }
+.ab-admin-shell .ab-admin-finance-order { transition: transform .2s ease,border-color .2s ease; }
+.ab-admin-shell .ab-admin-finance-order:hover { transform: translateX(3px); border-color: var(--dash-violet); }
+.ab-admin-shell :is(.ab-admin-mp-seller,.ab-admin-mp-payment) { transition: transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+.ab-admin-shell :is(.ab-admin-mp-seller,.ab-admin-mp-payment):hover { transform: translateY(-2px); border-color: var(--dash-blue); box-shadow: 0 10px 28px rgba(0,0,0,.1); }
+@keyframes admin-bar-enter { from { transform: scaleY(0); opacity: .35; } to { transform: scaleY(1); opacity: 1; } }
+@media(max-width: 800px) { .ab-admin-shell .ab-admin-finance__grid { grid-template-columns: minmax(0,1fr); } .ab-admin-shell :is(.ab-admin-finance__panel--activity,.ab-admin-finance__panel--chart,.ab-admin-finance__panel--orders) { grid-column: auto; } }
+@media(max-width: 620px) { .ab-admin-shell .ab-admin-finance-activity__bars { overflow-x: auto; } .ab-admin-shell .ab-admin-finance-activity__column { flex: 0 0 42px; } .ab-admin-shell .ab-admin-finance__panel-heading { flex-wrap: wrap; } }
+@media(prefers-reduced-motion: reduce) { .ab-admin-shell :is(.ab-admin-finance__summary .ab-admin-summary__item,.ab-admin-mercadopago__summary article,.ab-admin-finance-order,.ab-admin-mp-seller,.ab-admin-mp-payment) { transition: none; } .ab-admin-shell :is(.ab-admin-finance__summary .ab-admin-summary__item,.ab-admin-mercadopago__summary article,.ab-admin-finance-order,.ab-admin-mp-seller,.ab-admin-mp-payment):hover { transform: none; } .ab-admin-shell .ab-admin-finance-activity__track > span { animation: none; } }
+
+/* Tablero integral: superficies neutras, acentos por función y jerarquía común. */
+.ab-admin-shell {
+  --ux-accent: #5140a4; --ux-accent-ink: #fff; --ux-text: #1c2330; --ux-muted: #515d6c;
+  --ux-surface: #fff; --ux-raised: #f4f5fa; --ux-line: #d9deea; --ux-elevated: #efedfa;
+  --dash-violet: #6954c7; --dash-blue: #087b89; --dash-pink: #aa4679;
+}
+:root[data-theme="dark"] .ab-admin-shell {
+  --ux-accent: #b3a2ff; --ux-accent-ink: #191229; --ux-text: #f0f2f8; --ux-muted: #abb4c5;
+  --ux-surface: #15171e; --ux-raised: #101218; --ux-line: #303440; --ux-elevated: #29243d;
+  --dash-violet: #af9cff; --dash-blue: #65d7db; --dash-pink: #f087b7;
+}
+.ab-admin-shell__content { min-width: 0; }
+.ab-admin-shell .ab-admin-navigation { background: var(--ux-surface); border: 1px solid var(--ux-line); box-shadow: 0 16px 40px rgba(22,26,40,.08); }
+.ab-admin-shell .ab-admin-navigation__heading { padding: 8px 6px 20px; border-color: var(--ux-line); }
+.ab-admin-shell .ab-admin-navigation__brand { background: linear-gradient(145deg,var(--dash-violet),var(--dash-blue)); color: white; border: 0; box-shadow: none; }
+.ab-admin-shell .ab-admin-navigation__link { border: 1px solid transparent; color: var(--ux-muted); }
+.ab-admin-shell .ab-admin-navigation__link:is(:hover,:focus-visible,.is-current) { color: var(--ux-text); background: var(--ux-elevated); border-color: var(--ux-line); box-shadow: none; }
+.ab-admin-shell .ab-admin-navigation__link.is-current::before { background: var(--dash-violet); }
+.ab-admin-shell :is(.ab-admin-navigation__group,.ab-admin-dashboard__eyebrow,.ab-admin-context) { color: var(--ux-muted); letter-spacing: .08em; }
+.ab-admin-shell .ab-admin-title-accent { color: var(--dash-violet); }
+.ab-admin-shell__content > .ab-dark-panel { background: var(--ux-surface); border-color: var(--ux-line); }
+.ab-admin-shell :is(.ab-admin-dashboard,.ab-admin-operations,.ab-admin-advertising,.ab-admin-users,.ab-admin-finance,.ab-admin-mercadopago) { gap: 22px; }
+.ab-admin-shell .ab-admin-dashboard__head { align-items: start; gap: 18px; padding-bottom: 20px; border-bottom: 1px solid var(--ux-line); }
+.ab-admin-shell .ab-admin-dashboard__head :is(h2,p), .ab-admin-shell .ab-admin-requests-intro :is(h2,p) { text-align: left; }
+.ab-admin-shell :is(.ab-admin-dashboard__head h2,.ab-admin-requests-intro h2) { font-size: clamp(26px,2.2vw,34px); font-weight: 650; letter-spacing: -.03em; }
+.ab-admin-shell :is(.ab-admin-dashboard__subtitle,.ab-admin-requests-intro > p:last-child) { color: var(--ux-muted); font-weight: 400; }
+
+/* Resumen: primero el estado, luego accesos y controles de diagnóstico. */
+.ab-admin-shell .ab-admin-dashboard { grid-template-columns: minmax(0,1fr); grid-template-areas: "hero" "status" "tasks" "health" "metrics"; }
+.ab-admin-shell .ab-admin-overview-panel .ab-admin-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.ab-admin-shell .ab-admin-overview-panel .ab-admin-summary__item { display: flex; flex-direction: column-reverse; justify-content: center; align-items: flex-start; min-height: 105px; gap: 8px; padding: 17px; background: var(--ux-raised); }
+.ab-admin-shell .ab-admin-overview-panel .ab-admin-summary__item span { flex: initial; }
+.ab-admin-shell .ab-admin-shortcuts__grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.ab-admin-shell .ab-admin-shortcut { min-height: 110px; padding: 16px; border: 1px solid var(--ux-line); background: var(--ux-raised); }
+.ab-admin-shell .ab-admin-shortcut__icon { background: var(--ux-elevated); color: var(--dash-violet); }
+.ab-admin-shell .ab-admin-shortcut > b { color: var(--dash-violet); }
+.ab-admin-shell :is(.ab-admin-metrics,.ab-admin-overview-panel) { padding: 20px; border: 1px solid var(--ux-line); border-radius: 16px; background: var(--ux-raised); }
+.ab-admin-shell .ab-admin-health-card { border-color: var(--ux-line); background: var(--ux-surface); }
+:root[data-theme="dark"] .ab-admin-shell .ab-admin-health-card { background: var(--ux-surface); }
+
+/* Indicadores de pedidos, personas y bandejas usan las mismas tarjetas. */
+.ab-admin-shell .ab-admin-operations__summary { gap: 12px; }
+.ab-admin-shell .ab-admin-operations__summary article { display: flex; flex-direction: column-reverse; justify-content: center; align-items: flex-start; gap: 8px; min-height: 108px; padding: 17px; border: 1px solid var(--ux-line); border-radius: 14px; background: var(--ux-raised); }
+.ab-admin-shell .ab-admin-operations__summary article.is-warning { border-bottom: 2px solid #c6871d; }
+.ab-admin-shell .ab-admin-operations__summary article.is-danger { border-bottom: 2px solid #c65353; }
+.ab-admin-shell :is(.ab-admin-operations__filters,.ab-admin-operations__content,.ab-admin-mercadopago__filters,.ab-admin-mercadopago__content,.ab-admin-advertising__toolbar,.ab-admin-users__toolbar,.ab-admin-users__side,.ab-admin-users__detail,.ab-admin-users__insights) { border-color: var(--ux-line); border-radius: 14px; background: var(--ux-raised); }
+.ab-admin-shell :is(.ab-admin-operation,.ab-admin-case,.ab-admin-ad-card,.ab-admin-user-card,.ab-admin-mp-seller) { border: 1px solid var(--ux-line); border-radius: 13px; background: var(--ux-surface); box-shadow: 0 6px 20px rgba(25,28,45,.05); transition: transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+:root[data-theme="dark"] .ab-admin-shell :is(.ab-admin-operation,.ab-admin-case,.ab-admin-ad-card,.ab-admin-user-card,.ab-admin-mp-seller) { background: var(--ux-surface); }
+.ab-admin-shell :is(.ab-admin-operation,.ab-admin-case,.ab-admin-ad-card,.ab-admin-user-card,.ab-admin-mp-seller):hover { transform: translateY(-2px); border-color: var(--dash-violet); box-shadow: 0 12px 28px rgba(25,28,45,.12); }
+.ab-admin-shell :is(.ab-admin-operation.has-alerts,.ab-admin-mp-seller.has-alerts) { border-left: 3px solid #c6871d; }
+.ab-admin-shell :is(.ab-admin-operation.has-critical,.ab-admin-mp-seller.has-critical) { border-left-color: #c65353; }
+.ab-admin-shell .ab-admin-request-tabs { gap: 12px; }
+.ab-admin-shell .ab-admin-request-tabs > button { position: relative; min-height: 100px; padding: 18px; background: var(--ux-raised); box-shadow: none; }
+.ab-admin-shell .ab-admin-request-tabs > button[aria-selected="true"] { background: var(--ux-elevated); border-color: var(--dash-violet); box-shadow: inset 0 -3px 0 var(--dash-violet); }
+.ab-admin-shell .ab-admin-request-tabs > button strong { font-size: 14px; }
+.ab-admin-shell .ab-admin-case__timeline { max-height: 230px; }
+.ab-admin-shell :is(.ab-admin-users__mp-summary,.ab-admin-users__oversight-panel) { min-width: 0; border: 1px solid var(--ux-line); border-radius: 13px; background: var(--ux-surface); }
+.ab-admin-shell .ab-admin-users__mp-chart:not([title]) { background: var(--ux-line); box-shadow: none; }
+.ab-admin-shell .ab-admin-ad-card__media { border-color: var(--ux-line); }
+.ab-admin-shell :is(.ab-admin-ad-card__facts,.ab-admin-ad-card__preview,.ab-admin-case__facts,.ab-admin-case__history) { border-color: var(--ux-line); }
+
+/* Interacciones de la misma familia comparten movimiento y foco visible. */
+.ab-admin-shell :is(.ab-admin-shortcut,.ab-admin-request-tabs > button,.ab-admin-health-card,.ab-admin-summary__item,.ab-admin-operations__summary article) { transition: transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+.ab-admin-shell :is(.ab-admin-shortcut,.ab-admin-request-tabs > button,.ab-admin-health-card,.ab-admin-summary__item,.ab-admin-operations__summary article):is(:hover,:focus-visible) { transform: translateY(-3px); border-color: var(--dash-violet); box-shadow: 0 10px 25px rgba(50,42,94,.12); }
+.ab-admin-shell :is(button,a,input,select,textarea,summary):focus-visible { outline-color: var(--dash-violet); }
+@media(max-width: 1100px) { .ab-admin-shell .ab-admin-shortcuts__grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width: 700px) { .ab-admin-shell .ab-admin-overview-panel .ab-admin-summary { grid-template-columns: 1fr; } .ab-admin-shell .ab-admin-shortcuts__grid { grid-template-columns: 1fr; } .ab-admin-shell .ab-admin-request-tabs > button { min-height: 68px; } }
+@media(prefers-reduced-motion: reduce) {
+  .ab-admin-shell :is(.ab-admin-shortcut,.ab-admin-request-tabs > button,.ab-admin-health-card,.ab-admin-summary__item,.ab-admin-operations__summary article,.ab-admin-operation,.ab-admin-case,.ab-admin-ad-card,.ab-admin-user-card,.ab-admin-mp-seller) { transition: none; }
+  .ab-admin-shell :is(.ab-admin-shortcut,.ab-admin-request-tabs > button,.ab-admin-health-card,.ab-admin-summary__item,.ab-admin-operations__summary article,.ab-admin-operation,.ab-admin-case,.ab-admin-ad-card,.ab-admin-user-card,.ab-admin-mp-seller):is(:hover,:focus-visible) { transform: none; }
+}
+
+/* Restablecimiento de cuenta: el diálogo vive fuera del contenedor del panel. */
+.ab-orders-modal:has(#admin-password-reset-title) .ab-orders-delete-btn {
+  min-height: 43px; padding: 10px 15px; border: 1px solid #5140a4; border-radius: 10px;
+  background: #5140a4; color: #fff; font: 600 13px/1.25 "Segoe UI", system-ui, sans-serif;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.ab-orders-modal:has(#admin-password-reset-title) .ab-orders-delete-btn--ghost { background: transparent; color: #1c2330; border-color: #d9deea; }
+:root[data-theme="dark"] .ab-orders-modal:has(#admin-password-reset-title) .ab-orders-delete-btn { border-color: #b3a2ff; background: #b3a2ff; color: #191229; }
+:root[data-theme="dark"] .ab-orders-modal:has(#admin-password-reset-title) .ab-orders-delete-btn--ghost { background: transparent; color: #f0f2f8; border-color: #606574; }
+.ab-orders-modal:has(#admin-password-reset-title) .ab-orders-delete-btn:not(:disabled):is(:hover,:focus-visible) { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(50,42,94,.18); }
+.ab-orders-modal:has(#admin-password-reset-title) .ab-orders-delete-btn:focus-visible { outline: 2px solid #7665d5; outline-offset: 3px; }
+@media(prefers-reduced-motion: reduce) { .ab-orders-modal:has(#admin-password-reset-title) .ab-orders-delete-btn { transition: none; } .ab-orders-modal:has(#admin-password-reset-title) .ab-orders-delete-btn:is(:hover,:focus-visible) { transform: none; } }
