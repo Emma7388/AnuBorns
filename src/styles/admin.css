@@ -1311,7 +1311,7 @@ main[data-ab-pathname="/admin/publicidad"] .ab-dark-panel {
   grid-area: chart;
 }
 
-.ab-admin-finance__panel:not(.ab-admin-finance__panel--chart):not(.ab-admin-finance__panel--orders) {
+.ab-admin-finance__panel--detail {
   grid-area: detail;
 }
 

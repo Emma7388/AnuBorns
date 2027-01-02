@@ -180,12 +180,16 @@
 .ab-admin-shell :is(.ab-admin-finance__summary .ab-admin-summary__item, .ab-admin-mercadopago__summary article) span { color: var(--ux-muted); font-size: 12px; font-weight: 550; }
 .ab-admin-shell .ab-admin-mercadopago__summary article.is-warning { border-bottom: 2px solid #c6871d; }
 .ab-admin-shell .ab-admin-mercadopago__summary article.is-danger { border-bottom: 2px solid #c65353; }
-.ab-admin-shell .ab-admin-finance__grid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(260px,1fr); gap: 14px; }
+/* Áreas explícitas para que cada panel ocupe su propio espacio. */
+.ab-admin-shell .ab-admin-finance__grid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(320px,1fr); grid-template-areas: "activity chart" "detail detail" "orders orders"; gap: 14px; }
 .ab-admin-shell .ab-admin-finance__panel { min-width: 0; padding: 22px; border: 1px solid var(--ux-line); border-radius: 16px; background: var(--ux-surface); box-shadow: 0 12px 32px rgba(0,0,0,.06); }
 :root[data-theme="dark"] .ab-admin-shell .ab-admin-finance__panel { background: #11171a; }
-.ab-admin-shell .ab-admin-finance__panel--activity { grid-column: 1; }
-.ab-admin-shell .ab-admin-finance__panel--chart { grid-column: 2; }
-.ab-admin-shell .ab-admin-finance__panel--orders { grid-column: 1 / -1; }
+.ab-admin-shell .ab-admin-finance__panel--activity { grid-area: activity; }
+.ab-admin-shell .ab-admin-finance__panel--chart { grid-area: chart; }
+.ab-admin-shell .ab-admin-finance__panel--detail { grid-area: detail; }
+.ab-admin-shell .ab-admin-finance__panel--orders { grid-area: orders; }
+/* El gráfico circular y su leyenda no deben exigir un ancho mínimo mayor que la tarjeta. */
+.ab-admin-shell .ab-admin-finance-chart { grid-template-columns: minmax(0,1fr); min-height: 0; }
 .ab-admin-shell .ab-admin-finance__panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .ab-admin-shell .ab-admin-finance__panel h3 { text-align: left; font-size: 16px; font-weight: 650; }
 .ab-admin-shell :is(.ab-admin-finance__caption,.ab-admin-finance__sample) { color: var(--ux-muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
@@ -202,7 +206,7 @@
 .ab-admin-shell :is(.ab-admin-mp-seller,.ab-admin-mp-payment) { transition: transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
 .ab-admin-shell :is(.ab-admin-mp-seller,.ab-admin-mp-payment):hover { transform: translateY(-2px); border-color: var(--dash-blue); box-shadow: 0 10px 28px rgba(0,0,0,.1); }
 @keyframes admin-bar-enter { from { transform: scaleY(0); opacity: .35; } to { transform: scaleY(1); opacity: 1; } }
-@media(max-width: 800px) { .ab-admin-shell .ab-admin-finance__grid { grid-template-columns: minmax(0,1fr); } .ab-admin-shell :is(.ab-admin-finance__panel--activity,.ab-admin-finance__panel--chart,.ab-admin-finance__panel--orders) { grid-column: auto; } }
+@media(max-width: 800px) { .ab-admin-shell .ab-admin-finance__grid { grid-template-columns: minmax(0,1fr); grid-template-areas: "activity" "chart" "detail" "orders"; } }
 @media(max-width: 620px) { .ab-admin-shell .ab-admin-finance-activity__bars { overflow-x: auto; } .ab-admin-shell .ab-admin-finance-activity__column { flex: 0 0 42px; } .ab-admin-shell .ab-admin-finance__panel-heading { flex-wrap: wrap; } }
 @media(prefers-reduced-motion: reduce) { .ab-admin-shell :is(.ab-admin-finance__summary .ab-admin-summary__item,.ab-admin-mercadopago__summary article,.ab-admin-finance-order,.ab-admin-mp-seller,.ab-admin-mp-payment) { transition: none; } .ab-admin-shell :is(.ab-admin-finance__summary .ab-admin-summary__item,.ab-admin-mercadopago__summary article,.ab-admin-finance-order,.ab-admin-mp-seller,.ab-admin-mp-payment):hover { transform: none; } .ab-admin-shell .ab-admin-finance-activity__track > span { animation: none; } }
 

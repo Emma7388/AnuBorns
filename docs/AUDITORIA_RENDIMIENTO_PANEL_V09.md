@@ -390,3 +390,8 @@ Comprobación: las rutas y módulos de ambas páginas respondieron en una copia 
 Se unifican superficies, navegación, tipografía, estados y movimiento en Resumen, Pedidos y entregas, Solicitudes y reclamos, Publicidad y firmas, Personas y accesos, Mercado Pago y Comisiones. Resumen prioriza el estado operativo; Personas muestra un gráfico neutro antes de cargar una muestra. Se conserva el significado de advertencias, el funcionamiento de filtros y acciones, el acceso autorizado y la preferencia de movimiento reducido.
 
 Las siete rutas respondieron en una copia aislada y las pruebas automatizadas pasaron. Quedan pendientes el build del proyecto principal y la verificación visual y funcional autenticada en los distintos tamaños y temas.
+
+
+### Corrección de distribución en Comisiones
+
+Se separaron las áreas de actividad, distribución, detalle y operaciones; en pantallas angostas se apilan. Una prueba protege las áreas de escritorio y móvil. Las pruebas pasaron en copia aislada; pendiente revisión visual autenticada y build del proyecto principal.
